@@ -49,7 +49,7 @@ class Settings:
 
     # Où chercher le code de B et de D (adaptateurs).
     # Si B ou D changent le nom de leur fichier, on change seulement ces deux lignes.
-    llm_module: str = "models.llm_client"      # doit contenir get_llm_client()
+    llm_module: str = "models.factory"      # doit contenir get_llm_client()
     pipeline_module: str = "agents.pipeline"   # doit contenir run_pipeline()
 
     # Fichier du journal d'audit (SQLite)
@@ -60,7 +60,7 @@ def get_settings() -> Settings:
     """Construit les réglages en lisant les variables d'environnement."""
     return Settings(
         llm_backend=os.getenv("LLM_BACKEND", "stub"),
-        llm_module=os.getenv("LLM_MODULE", "models.llm_client"),
+        llm_module=os.getenv("LLM_MODULE", "models.factory"),
         pipeline_module=os.getenv("PIPELINE_MODULE", "agents.pipeline"),
         audit_db_path=os.getenv("AUDIT_DB_PATH", "Backend/data/audit.db"),
         sandbox_mode=os.getenv("SANDBOX_MODE", "docker"),
