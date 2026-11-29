@@ -4,17 +4,22 @@ import time
 import statistics
 from .pipeline import run_pipeline
 from .llm_client_stub import LLMClientStub
+from .llm_protocol import LLMClient
 
-def generate_final_table():
+def generate_final_table(llm: LLMClient = None):
+    """Génère le tableau final de la Q3 avec le client fourni (stub ou vrai modèle)."""
     print("🚀 Génération du tableau final pour la Q3...\n")
+    
+    # Si aucun client n'est fourni, on utilise le stub par défaut
+    if llm is None:
+        llm = LLMClientStub()
+        print("⚠️ Utilisation du Stub (les chiffres sont simulés).")
     
     # 1. Charger le dataset
     dataset_path = os.path.join(os.path.dirname(__file__), "q3_dataset.json")
     with open(dataset_path, "r", encoding="utf-8") as f:
         data = json.load(f)
     tasks = data["tasks"]
-    
-    llm = LLMClientStub()
     
     # 2. Listes pour les statistiques
     single_times, single_in, single_out = [], [], []
@@ -49,7 +54,7 @@ def generate_final_table():
     avg_multi_out = statistics.mean(multi_out) if multi_out else 0
     
     # 5. Afficher le tableau Markdown
-    print("="*80)
+    print("\n" + "="*80)
     print("📊 TABLEAU FINAL POUR LE RAPPORT (Q3)")
     print("="*80)
     print("\n| Métrique | Single-Agent | Multi-Agent | Surcoût |")
@@ -70,4 +75,4 @@ def generate_final_table():
     print("✅ Tableau sauvegardé dans results/final_q3_table.json")
 
 if __name__ == "__main__":
-    generate_final_table()
+    generate_final_table() # Lance avec le stub par défaut
