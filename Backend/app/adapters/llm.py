@@ -1,10 +1,12 @@
-"""Adaptateur vers le modèle de B (models/llm_client.py, fonction get_llm_client()).
+"""Adaptateur vers le modèle de B (models/factory.py, fonction get_llm_client()).
 
-- Fichier de B présent  -> on l'utilise.
-- Fichier de B absent   -> faux modèle (StubLLM), sauf si LLM_BACKEND=real
-  (dans ce cas on refuse : on ne fait pas semblant d'avoir un vrai modèle).
+- Fichier de B présent  -> on l'utilise, en lui transmettant le choix de LLM_BACKEND
+  (stub, qwen_base, qwen_nf4 ou qwen_lora : ce sont les noms de B).
+- Fichier de B absent   -> faux modèle (StubLLM) si LLM_BACKEND=stub ; sinon on refuse
+  (on ne fait pas semblant d'avoir un vrai modèle).
 - Toute panne            -> AppError MODEL_ERROR (jamais de détail technique au client).
 """
+import inspect
 import logging
 from dataclasses import dataclass
 
@@ -41,15 +43,30 @@ class StubLLM:
         )
 
 
+def _accepts_backend_type(factory) -> bool:
+    """Vrai si get_llm_client accepte un paramètre backend_type (ou **kwargs), comme celle de B."""
+    try:
+        parameters = inspect.signature(factory).parameters.values()
+    except (TypeError, ValueError):
+        return False
+    return any(
+        p.name == "backend_type" or p.kind is inspect.Parameter.VAR_KEYWORD for p in parameters
+    )
+
+
 def get_llm():
     settings = get_settings()
     try:
         module = load_optional(settings.llm_module)
         if module is None:
-            if settings.llm_backend == "real":
+            if settings.llm_backend != "stub":
                 raise AppError("MODEL_ERROR", "Le modèle réel n'est pas disponible.")
             return StubLLM()
-        return module.get_llm_client()
+        factory = module.get_llm_client
+        if _accepts_backend_type(factory):
+            logger.info("Modèle demandé à la fabrique de B : %s", settings.llm_backend)
+            return factory(backend_type=settings.llm_backend)
+        return factory()
     except AppError:
         raise
     except Exception as exc:

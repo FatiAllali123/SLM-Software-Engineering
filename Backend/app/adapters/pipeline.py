@@ -111,6 +111,10 @@ def _int(value: Any, fallback: int) -> int:
 def _is_tool_error(exc: Exception) -> bool:
     return any(cls.__name__ == "ToolNotAllowedError" for cls in type(exc).__mro__)
 
+def _is_invalid_input_error(exc: Exception) -> bool:
+    """AgentInvalidInputError (de D) : le code envoyé est refusé pour cette tâche."""
+    return any(cls.__name__ == "AgentInvalidInputError" for cls in type(exc).__mro__)
+
 
 def run_task(task: str, code: str, language: str, mode: str, llm) -> TaskOutcome:
     guarded = _GuardedLLM(llm)
@@ -123,6 +127,10 @@ def run_task(task: str, code: str, language: str, mode: str, llm) -> TaskOutcome
     except Exception as exc:
         if _is_tool_error(exc):
             raise AppError("TOOL_NOT_ALLOWED", "Un agent a demandé un outil non autorisé.") from exc
+        if _is_tool_error(exc):
+            raise AppError("TOOL_NOT_ALLOWED", "Un agent a demandé un outil non autorisé.") from exc
+        if _is_invalid_input_error(exc):
+            raise AppError("INVALID_INPUT", "Le code envoyé est invalide pour cette tâche.") from exc
         logger.exception("Le pipeline a échoué")
         if guarded.failed:
             raise AppError("MODEL_ERROR", "Le modèle n'a pas répondu.") from exc
