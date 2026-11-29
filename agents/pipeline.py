@@ -34,7 +34,6 @@ def format_result_for_backend(task: str, raw_result: str) -> Dict[str, Any]:
                 pass
                 
         # Si le parsing échoue complètement, on renvoie le texte brut comme une issue
-        # (On pourrait aussi lever LLMOutputParseError, mais on préfère la robustesse)
         return {
             "issues": [{"line": 1, "severity": "low", "category": "quality", "message": raw_result}],
             "summary": "Analyse terminée (format non structuré)."
@@ -123,8 +122,27 @@ def run_pipeline(task: str, code: str, language: str, mode: str, llm: LLMClient,
         else: 
             raise ValueError(f"Tâche inconnue : {task}")
         
+        # --- CORRECTION ICI ---
         if agent_res.status == "error": 
-            raise AgentInvalidInputError(agent_res.error_message)
+            if "Erreur de syntaxe" in agent_res.error_message:
+                if task in ("analyze", "review"):
+                    # Pour /analyze et /review, on renvoie une issue au lieu d'une exception
+                    agent_res.status = "ok"
+                    agent_res.result = str({
+                        "issues": [{
+                            "line": 1,
+                            "severity": "high",
+                            "category": "bug",
+                            "message": agent_res.error_message
+                        }],
+                        "summary": "Erreur de syntaxe détectée."
+                    })
+                else:
+                    # Pour /generate-tests (ou autre), on lève l'exception
+                    raise AgentInvalidInputError(agent_res.error_message)
+            else:
+                raise AgentInvalidInputError(agent_res.error_message)
+        # ----------------------
         
         trace.append({
             "agent": task, 
@@ -146,6 +164,18 @@ def run_pipeline(task: str, code: str, language: str, mode: str, llm: LLMClient,
         )
         
         final_res = next((r for r in agent_responses if r.agent == target_agent), agent_responses[0])
+        
+        # --- CORRECTION POUR LE MODE MULTI-AGENT ---
+        if final_res.status == "error" and "Erreur de syntaxe" in final_res.error_message:
+            if task in ("analyze", "review"):
+                final_res.status = "ok"
+                final_res.result = str({
+                    "issues": [{"line": 1, "severity": "high", "category": "bug", "message": final_res.error_message}],
+                    "summary": "Erreur de syntaxe détectée."
+                })
+            else:
+                raise AgentInvalidInputError(final_res.error_message)
+        # -------------------------------------------
         
         for r in agent_responses:
             trace.append({
