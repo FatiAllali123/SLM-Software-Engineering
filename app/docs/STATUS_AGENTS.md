@@ -1,7 +1,7 @@
 # État d'avancement : Piste 4 (Agents)
 
 **Auteur :** Ikrame Houzane (D)
-**Date :** 29 novembre 2026
+**Date :** 30 novembre 2026
 **Branche :** `feature/agents-langgraph`
 **Statut :** ✅ Terminé. Toutes les expériences et intégrations sont validées.
 
@@ -30,23 +30,25 @@ L'architecture de la Piste 4 est complète et testée. Le code est push sur la b
 
 ### Expérience Q3 (Single vs Multi-Agent)
 - Le script `agents/final_q3_experiment.py` et le dataset `agents/q3_dataset.json` (10 tâches) sont prêts.
-- Les **vrais chiffres** ont été obtenus avec le modèle fine-tuné de Mina (A) sur Kaggle GPU T4.
+- Les **vrais chiffres** ont été obtenus avec le modèle fine-tuné de Mina (A, **Run 1**) sur Kaggle GPU T4.
 
-## 2. Résultats finaux de l'expérience Q3 (avec le vrai modèle de A)
+## 2. Résultats finaux de l'expérience Q3 (avec le Run 1 de A)
 
-L'expérience a été réalisée sur les 10 tâches du dataset `agents/q3_dataset.json` avec le modèle Qwen2.5-Coder-1.5B fine-tuné (adapter `run3` de A), sur Kaggle GPU T4.
+L'expérience a été réalisée sur les 10 tâches du dataset `agents/q3_dataset.json` avec le modèle Qwen2.5-Coder-1.5B fine-tuné (adapter `run1` de A, le modèle officiellement choisi par l'équipe), sur Kaggle GPU T4.
 
 | Métrique | Single-Agent | Multi-Agent | Surcoût |
 |---|---|---|---|
-| Temps moyen (s) | 27.30 | 86.66 | +217.4 % |
+| Temps moyen (s) | 28.39 | 90.32 | +218.1 % |
 | Tokens d'entrée moyens | 247.5 | 609.0 | +146.1 % |
 | Tokens de sortie moyens | 264.6 | 851.5 | +221.7 % |
 
-**Interprétation :** Le mode Multi-Agent consomme environ 2,5 à 3 fois plus de ressources que le Single-Agent. Il devra donc apporter une réelle plus-value en qualité pour être justifié dans le cadre du projet.
+**Interprétation :** Le mode Multi-Agent consomme environ 3 fois plus de ressources que le Single-Agent. Il devra donc apporter une réelle plus-value en qualité pour être justifié dans le cadre du projet.
 
 **Preuves :**
 - **Données brutes :** [final_q3_table.json](data/final_q3_table.json)
-- **Notebook Kaggle (reproductible) :** [Q3_Final_Experiment_Run3](https://www.kaggle.com/code/ikramehouzane/q3-final-experiment-run3)
+- **Notebook Kaggle (reproductible) :** [Q3_Final_Experiment_Run1](https://www.kaggle.com/code/ikramehouzane/q3-final-experiment-run1)
+- **Capture d'écran :** 
+  ![Preuve Q3 avec le Run 1](images/preuve_q3_run1.png)
 
 ## 3. Preuves d'intégration avec le modèle réel (Qwen + LoRA)
 
