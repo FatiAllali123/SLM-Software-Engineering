@@ -1,7 +1,9 @@
 import ast
-from .schemas import AgentResponse
+
 from .llm_protocol import LLMClient
 from .prompts import DOCUMENTATION_PROMPT_TEMPLATE
+from .schemas import AgentResponse
+
 
 def run_documentation(code: str, client: LLMClient) -> AgentResponse:
     try:
@@ -14,9 +16,8 @@ def run_documentation(code: str, client: LLMClient) -> AgentResponse:
 
     functions_without_docstring = []
     for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef):
-            if not ast.get_docstring(node):
-                functions_without_docstring.append(node.name)
+        if isinstance(node, ast.FunctionDef) and not ast.get_docstring(node):
+            functions_without_docstring.append(node.name)
 
     if not functions_without_docstring:
         return AgentResponse(

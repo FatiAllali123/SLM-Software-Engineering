@@ -1,10 +1,12 @@
 import re
+from typing import ClassVar
+
 
 class SecretFilter:
     """Filtre professionnel pour masquer les secrets avant l'envoi au LLM."""
     
     # Liste de motifs (Regex) pour détecter les secrets courants
-    PATTERNS = [
+    PATTERNS: ClassVar[list] = [
         # Mots de passe (ex: password = "mon_super_mot_de_passe")
         (re.compile(r'(?i)(password|passwd|pwd)\s*=\s*["\']([^"\']+)["\']'), r'\1 = "[SECRET_MASQUÉ]"'),
         

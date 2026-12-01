@@ -1,17 +1,19 @@
-import os
-from typing import TypedDict, List
-from langgraph.graph import StateGraph, END
-from .llm_protocol import LLMClient
+from typing import TypedDict
+
+from langgraph.graph import END, StateGraph
+
 from .analysis import run_analysis
-from .test_generation import run_test_generation
 from .documentation import run_documentation
+from .llm_protocol import LLMClient
+from .logger import logger  # <-- NOUVEL IMPORT
 from .review import run_review
 from .schemas import AgentResponse
-from .logger import logger  # <-- NOUVEL IMPORT
+from .test_generation import run_test_generation
+
 
 class GraphState(TypedDict):
     code: str
-    results: List[AgentResponse]
+    results: list[AgentResponse]
 
 def build_graph(client: LLMClient):
     workflow = StateGraph(GraphState)
@@ -55,7 +57,7 @@ def build_graph(client: LLMClient):
     
     return workflow.compile()
 
-def run_multi_agent(code: str, client: LLMClient) -> List[AgentResponse]:
+def run_multi_agent(code: str, client: LLMClient) -> list[AgentResponse]:
     app = build_graph(client)
     final_state = app.invoke({"code": code, "results": []})
     return final_state["results"]

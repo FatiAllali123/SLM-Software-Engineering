@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Protocol
 
+
 # Section 9 du contrat de Fati
 @dataclass
 class LLMResponse:

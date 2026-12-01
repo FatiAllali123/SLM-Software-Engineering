@@ -1,5 +1,7 @@
-from pydantic import BaseModel, Field
-from typing import Any, Optional, Literal
+from typing import Literal
+
+from pydantic import BaseModel
+
 
 class AgentResponse(BaseModel):
     agent: str
@@ -9,7 +11,7 @@ class AgentResponse(BaseModel):
     tokens_out: int = 0
     latency_s: float = 0.0
     needs_approval: bool = False
-    error_message: Optional[str] = None
+    error_message: str | None = None
 
 class AgentRequest(BaseModel):
     code: str

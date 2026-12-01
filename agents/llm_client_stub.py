@@ -1,5 +1,7 @@
 import time
+
 from .llm_protocol import LLMResponse
+
 
 class LLMClientStub:
     def generate(self, prompt: str, max_new_tokens: int = 512, temperature: float = 0.0) -> LLMResponse:

@@ -1,22 +1,22 @@
-import time
 import json
-from typing import Dict, Any
-from .analysis import run_analysis
-from .test_generation import run_test_generation
-from .documentation import run_documentation
-from .review import run_review
-from .graph import run_multi_agent
-from .llm_protocol import LLMClient
-from .security import SecretFilter
-from .injection_filter import InjectionFilter
-from .exceptions import ToolNotAllowedError, AgentInvalidInputError, LLMOutputParseError
+import time
+from typing import Any
 
+from .analysis import run_analysis
+from .documentation import run_documentation
+from .exceptions import AgentInvalidInputError, ToolNotAllowedError
+from .graph import run_multi_agent
+from .injection_filter import InjectionFilter
+from .llm_protocol import LLMClient
+from .review import run_review
+from .security import SecretFilter
+from .test_generation import run_test_generation
 
 # La liste blanche demandée par Fati
 ALLOWED_TOOLS = {"analyze_code", "generate_tests", "review_code", "execute_code"}
 
 
-def format_result_for_backend(task: str, raw_result: str) -> Dict[str, Any]:
+def format_result_for_backend(task: str, raw_result: str) -> dict[str, Any]:
     if task == "analyze":
         # On tente de parser le JSON renvoyé par le LLM
         try:
@@ -60,7 +60,7 @@ def format_result_for_backend(task: str, raw_result: str) -> Dict[str, Any]:
     raise ValueError(f"Tâche inconnue : {task}")
 
 
-def run_pipeline(task: str, code: str, language: str, mode: str, llm: LLMClient, context_mode: str = "full") -> Dict[str, Any]:
+def run_pipeline(task: str, code: str, language: str, mode: str, llm: LLMClient, context_mode: str = "full") -> dict[str, Any]:
     start_time = time.time()
     trace = []
     

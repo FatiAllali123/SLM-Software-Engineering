@@ -1,10 +1,12 @@
 import json
 import os
-import time
 import statistics
-from .pipeline import run_pipeline
+import time
+
 from .llm_client_stub import LLMClientStub
 from .llm_protocol import LLMClient
+from .pipeline import run_pipeline
+
 
 def generate_final_table(llm: LLMClient = None):
     """Génère le tableau final de la Q3 avec le client fourni (stub ou vrai modèle)."""

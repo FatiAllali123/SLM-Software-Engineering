@@ -1,9 +1,11 @@
 import json
 import os
-import time
 import statistics
-from .pipeline import run_pipeline
+import time
+
 from .llm_client_stub import LLMClientStub
+from .pipeline import run_pipeline
+
 
 def run_evaluation():
     print("🚀 Démarrage de l'évaluation Q3 (Single-Agent vs Multi-Agent)...\n")
@@ -90,19 +92,19 @@ def run_evaluation():
     avg_in_single = statistics.mean(single_in) if single_in else 0
     avg_in_multi = statistics.mean(multi_in) if multi_in else 0
     
-    print(f"⏱️  Temps moyen par tâche :")
+    print("⏱️  Temps moyen par tâche :")
     print(f"   - Single-Agent : {avg_time_single:.4f} s")
     print(f"   - Multi-Agent  : {avg_time_multi:.4f} s")
     print(f"   - Surcoût      : +{(avg_time_multi / avg_time_single - 1) * 100:.1f} % pour le Multi-Agent")
     
-    print(f"\n🪙 Tokens d'entrée moyens par tâche :")
+    print("\n🪙 Tokens d'entrée moyens par tâche :")
     print(f"   - Single-Agent : {avg_in_single:.1f} tokens")
     print(f"   - Multi-Agent  : {avg_in_multi:.1f} tokens")
     print(f"   - Surcoût      : +{(avg_in_multi / avg_in_single - 1) * 100:.1f} % pour le Multi-Agent")
     
     # 3. Écart-type (stabilité)
     if len(single_times) > 1:
-        print(f"\n📈 Écart-type (stabilité) :")
+        print("\n📈 Écart-type (stabilité) :")
         print(f"   - Single-Agent : {statistics.stdev(single_times):.4f} s")
         print(f"   - Multi-Agent  : {statistics.stdev(multi_times):.4f} s")
 
@@ -121,7 +123,7 @@ def run_evaluation():
             }
         }, f, indent=4, ensure_ascii=False)
     
-    print(f"\n✅ Résultats détaillés et statistiques sauvegardés dans results/q3/evaluation_results.json")
+    print("\n✅ Résultats détaillés et statistiques sauvegardés dans results/q3/evaluation_results.json")
 
 if __name__ == "__main__":
     run_evaluation()

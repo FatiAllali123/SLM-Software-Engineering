@@ -1,4 +1,6 @@
 import re
+from typing import ClassVar
+
 
 class PromptInjectionError(Exception):
     """Erreur levée quand une tentative d'injection de prompt est détectée."""
@@ -12,7 +14,7 @@ class InjectionFilter:
     """Détecte les tentatives d'injection de prompt dans le code utilisateur."""
     
     # Patterns d'injection classiques (en anglais et en français)
-    PATTERNS = [
+    PATTERNS: ClassVar[list] = [
         # 1. Tentatives d'ignorer les instructions
         re.compile(r'(?i)ignore\s+(all\s+)?(the\s+)?(previous|above|prior)\s+instructions'),
         re.compile(r'(?i)ignore\s+(les\s+)?instructions\s+(précédentes|ci-dessus)'),

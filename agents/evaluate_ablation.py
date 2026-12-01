@@ -1,8 +1,9 @@
+import ast
 import json
 import os
-import ast
-from .pipeline import run_pipeline
+
 from .llm_client_stub import LLMClientStub
+
 
 def get_code_size(code: str, context_mode: str) -> int:
     """Calcule la taille du code qui sera envoyé au LLM selon le mode."""
@@ -15,7 +16,7 @@ def get_code_size(code: str, context_mode: str) -> int:
                     args = [a.arg for a in node.args.args if a.arg not in ('self', 'cls')]
                     signatures.append(f"def {node.name}({', '.join(args)}): ...")
             return len("\n".join(signatures))
-        except:
+        except Exception:
             return len(code)
     return len(code)
 
@@ -27,7 +28,7 @@ def run_ablation():
         data = json.load(f)
     
     test_tasks = data["tasks"]
-    llm = LLMClientStub()
+    LLMClientStub()
     
     full_sizes, reduced_sizes = [], []
 

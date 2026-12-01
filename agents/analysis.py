@@ -1,9 +1,10 @@
 import ast
 import json
-from typing import List, Dict, Any
-from .schemas import AgentResponse
+
 from .llm_protocol import LLMClient
 from .prompts import ANALYSIS_PROMPT_TEMPLATE, RETRY_ANALYSIS_PROMPT_TEMPLATE
+from .schemas import AgentResponse
+
 
 class AdvancedCodeVisitor(ast.NodeVisitor):
     """Un visiteur AST professionnel pour extraire des métriques de qualité."""

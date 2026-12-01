@@ -1,6 +1,7 @@
 import pytest
-from .pipeline import run_pipeline, AgentInvalidInputError
+
 from .llm_protocol import LLMResponse
+from .pipeline import AgentInvalidInputError, run_pipeline
 
 
 class FakeLLM:
@@ -66,8 +67,8 @@ def test_generate_tests_invalid_input_raises_exception():
 
 def test_tool_not_allowed():
     """Vérifie que l'exception ToolNotAllowedError est bien levée si on retire un outil de la liste blanche."""
-    from .exceptions import ToolNotAllowedError
     from . import pipeline as pipeline_module
+    from .exceptions import ToolNotAllowedError
 
     llm = FakeLLM()
 
@@ -119,9 +120,10 @@ def test_format_result_for_backend_analyze():
     assert formatted["issues"][0]["line"] == 5
 def test_agent_logger_writes_to_file():
     """Vérifie que le logger écrit bien dans le fichier JSONL."""
-    from .logger import AgentLogger
-    import os
     import json
+    import os
+
+    from .logger import AgentLogger
     
     # On utilise un dossier temporaire pour ne pas polluer les vrais logs
     test_logger = AgentLogger(log_dir="logs_test")
