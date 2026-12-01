@@ -1,0 +1,16 @@
+# Fichiers exclus de l'image du backend (contexte = racine du dépôt)
+.git
+.github
+**/__pycache__
+**/*.pyc
+**/.venv
+**/.pytest_cache
+.env
+**/*.db
+Backend/data
+Backend/tests
+Backend/sandbox_image
+benchmarking
+finetuning
+app
+tests
