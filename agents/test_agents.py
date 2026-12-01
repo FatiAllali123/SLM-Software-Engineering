@@ -173,3 +173,30 @@ def test_analysis_retry_on_invalid_json():
     assert "Analyse par retry réussie" in response.result
     # On vérifie que les tokens sont bien la somme des deux appels
     assert response.tokens_in == 25
+def test_mcp_read_file():
+    """Vérifie que l'outil MCP de lecture de fichier fonctionne et est sécurisé."""
+    from .mcp_server import read_file
+    import os
+    
+    # Créer un fichier temporaire pour le test
+    test_file = "test_mcp_temp.txt"
+    with open(test_file, "w", encoding="utf-8") as f:
+        f.write("Contenu de test MCP")
+    
+    # Test nominal
+    result = read_file(test_file)
+    assert "Contenu de test MCP" in result
+    
+    # Test de sécurité (accès interdit)
+    bad_result = read_file("../secret.txt")
+    assert "Accès refusé" in bad_result
+    
+    # Nettoyage
+    os.remove(test_file)
+
+def test_mcp_list_files():
+    """Vérifie que l'outil MCP de listage de fichiers fonctionne."""
+    from .mcp_server import list_files
+    
+    result = list_files(".")
+    assert "agents" in result or "mcp_server.py" in result
