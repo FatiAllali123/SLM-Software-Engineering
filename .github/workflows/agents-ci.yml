@@ -1,0 +1,49 @@
+name: "Agents CI/CD Pipeline"
+
+# On déclenche le pipeline à chaque push ou pull request sur les branches qui touchent au dossier agents
+on:
+  push:
+    branches: [ "main", "feature/agents-langgraph" ]
+    paths:
+      - 'agents/**'
+      - '.github/workflows/agents-ci.yml'
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - 'agents/**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    # 1. Récupération du code
+    - name: 📥 Checkout repository
+      uses: actions/checkout@v4
+
+    # 2. Installation de Python
+    - name: 🐍 Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    # 3. Installation des dépendances
+    - name: 📦 Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pytest pydantic langgraph mcp
+        # Si tu as un requirements.txt dans agents/
+        if [ -f agents/requirements.txt ]; then pip install -r agents/requirements.txt; fi
+
+    # 4. Vérification du style de code (Linting)
+    - name: 🧹 Lint with Ruff
+      run: |
+        pip install ruff
+        # On vérifie qu'il n'y a pas d'erreurs critiques dans le dossier agents
+        ruff check agents/ --output-format=github
+
+    # 5. Lancement des tests unitaires
+    - name: 🧪 Run tests
+      run: |
+        python -m pytest agents/ -v
