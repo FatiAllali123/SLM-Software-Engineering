@@ -175,8 +175,9 @@ def test_analysis_retry_on_invalid_json():
     assert response.tokens_in == 25
 def test_mcp_read_file():
     """Vérifie que l'outil MCP de lecture de fichier fonctionne et est sécurisé."""
-    from .mcp_server import read_file
     import os
+
+    from .mcp_server import read_file
     
     # Créer un fichier temporaire pour le test
     test_file = "test_mcp_temp.txt"
