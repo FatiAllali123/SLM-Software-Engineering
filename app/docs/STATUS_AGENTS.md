@@ -1,9 +1,9 @@
 # État d'avancement : Piste 4 (Agents)
 
 **Auteur :** Ikrame Houzane (D)
-**Date :** 30 novembre 2026
+**Date :** 1er décembre 2026
 **Branche :** `feature/agents-langgraph`
-**Statut :** ✅ Terminé. Toutes les expériences et intégrations sont validées.
+**Statut :** ✅ Terminé. Toutes les expériences, l'intégration, le CI/CD et le MCP sont validés.
 
 ## 1. Ce qui est fait et sécurisé
 
@@ -16,17 +16,22 @@ L'architecture de la Piste 4 est complète et testée. Le code est push sur la b
 - **Gestion des erreurs** : Lève `AgentInvalidInputError` (code `INVALID_INPUT`) pour les erreurs de syntaxe sur `/generate-tests`. Pour `/analyze` et `/review`, renvoie une issue structurée.
 
 ### Les Agents (Basés sur le module `ast` et le LLM)
-- **Analyse (`analysis.py`)** : Analyseur statique avancé (`AdvancedCodeVisitor`) qui extrait les fonctions, arguments, numéros de ligne, et détecte les problèmes (docstring manquante, fonctions trop longues, `print`). Inclut une logique de **retry** si le LLM renvoie un JSON invalide.
-- **Génération de tests (`test_generation.py`)** : Générateur intelligent de squelettes `pytest` (`PytestSkeletonGenerator`). Valide la sortie du LLM avec `ast.parse` (si le LLM hallucine, garde le squelette sûr).
-- **Documentation (`documentation.py`)** : Agent bonus qui génère des docstrings pour les fonctions qui n'en ont pas.
-- **Revue (`review.py`)** : Détecte les mauvaises pratiques et renvoie un verdict honnête (`approve` ou `request_changes`).
+- **Analyse (`analysis.py`)** : Analyseur statique avancé (`AdvancedCodeVisitor`) qui extrait les fonctions, arguments, numéros de ligne, et détecte les problèmes. Inclut une logique de **retry** si le LLM renvoie un JSON invalide.
+- **Génération de tests (`test_generation.py`)** : Générateur intelligent de squelettes `pytest` (`PytestSkeletonGenerator`). Valide la sortie du LLM avec `ast.parse`.
+- **Documentation (`documentation.py`)** : Agent bonus qui génère des docstrings.
+- **Revue (`review.py`)** : Détecte les mauvaises pratiques et renvoie un verdict honnête.
 - **Modes** : `single_agent` (1 appel) ou `multi_agent` (4 appels successifs via le graphe LangGraph).
 
+### Intégration MCP (Model Context Protocol)
+- **Serveur MCP (`mcp_server.py`)** : Expose des outils sécurisés en lecture seule (`read_file`, `list_files`) aux agents. Les outils sont protégés contre les tentatives de sortie du dossier.
+- **Conformité** : Répond à la section 2 du sujet ("MCP Integration").
+
 ### Qualité, Sécurité et Tests
-- **20 tests unitaires** passent au vert (dans `agents/test_agents.py` et `agents/test_pipeline.py`).
+- **22 tests unitaires** passent au vert (dans `agents/test_agents.py` et `agents/test_pipeline.py`).
 - **Sécurité** : Filtres `SecretFilter` (masque les mots de passe/clés API) et `InjectionFilter` (bloque les tentatives de prompt injection).
-- **LLMOps** : Prompts versionnés (`PROMPT_VERSION = "v1.0"`) et logger JSONL (`agents/logger.py`) qui trace chaque étape.
+- **LLMOps** : Prompts versionnés (`PROMPT_VERSION = "v1.0"`) et logger JSONL (`agents/logger.py`).
 - **Contrat d'API** : L'exception `ToolNotAllowedError` est levée si un outil hors liste blanche est demandé.
+- **CI/CD** : Workflow GitHub Actions (`.github/workflows/agents-ci.yml`) qui lance Ruff (linting) et pytest (22 tests) à chaque push. Statut : ✅ (coche verte).
 
 ### Expérience Q3 (Single vs Multi-Agent)
 - Le script `agents/final_q3_experiment.py` et le dataset `agents/q3_dataset.json` (10 tâches) sont prêts.
@@ -71,6 +76,8 @@ L'API FastAPI de Fati a été testée en local avec mon module d'agents. La requ
 ### Travaux en cours
 - **Documentation** : Préparation de la section "Agents" pour le rapport final (README).
 - **Démo de 5 minutes** : Préparation du script de démonstration en direct.
+
+### Dépendances externes
 - **Attente de Fati (C)** : Confirmation finale de l'intégration de bout en bout après qu'elle ait branché `run_pipeline` dans sa route `/analyze`.
 
 ## 6. Instructions pour les autres membres
