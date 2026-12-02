@@ -88,7 +88,8 @@ def read_recent(limit: int = 20, db_path=None) -> list[dict]:
         return []
     with closing(sqlite3.connect(path, timeout=5)) as conn:
         rows = conn.execute(
-            f"SELECT {', '.join(COLUMNS)} FROM audit_log ORDER BY id DESC LIMIT ?", (limit,)
+                 # Justification de l'alerte B608 : COLUMNS est une constante du programme ; limit passe par le parametre ?
+                f"SELECT {', '.join(COLUMNS)} FROM audit_log ORDER BY id DESC LIMIT ?", (limit,)  # nosec B608 
         ).fetchall()
     return [dict(zip(COLUMNS, row)) for row in rows]
 
