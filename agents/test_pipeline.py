@@ -43,12 +43,13 @@ def test_analyze_invalid_input_returns_issue():
         mode="single_agent",
         llm=llm
     )
-    # On vérifie que le pipeline a bien répondu avec une issue
     assert res["result"]["issues"] is not None
     assert len(res["result"]["issues"]) > 0
     assert "Erreur de syntaxe" in res["result"]["issues"][0]["message"]
     assert res["result"]["issues"][0]["severity"] == "high"
     assert res["result"]["issues"][0]["category"] == "bug"
+    # NOUVEAU : vérifier que le LLM n'a pas été appelé
+    assert res["metrics"]["llm_calls"] == 0
 
 
 def test_generate_tests_invalid_input_raises_exception():

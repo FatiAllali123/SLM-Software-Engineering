@@ -122,27 +122,40 @@ def run_pipeline(task: str, code: str, language: str, mode: str, llm: LLMClient,
         else: 
             raise ValueError(f"Tâche inconnue : {task}")
         
-        # --- CORRECTION ICI ---
+        # --- CORRECTION 1 : Gestion des erreurs de syntaxe ---
         if agent_res.status == "error": 
             if "Erreur de syntaxe" in agent_res.error_message:
                 if task in ("analyze", "review"):
-                    # Pour /analyze et /review, on renvoie une issue au lieu d'une exception
                     agent_res.status = "ok"
-                    agent_res.result = str({
-                        "issues": [{
-                            "line": 1,
-                            "severity": "high",
-                            "category": "bug",
-                            "message": agent_res.error_message
-                        }],
-                        "summary": "Erreur de syntaxe détectée."
-                    })
+                    if task == "review":
+                        # Pour /review : uniquement la phrase, gravité high
+                        agent_res.result = str({
+                            "findings": [{
+                                "line": 1,
+                                "severity": "high",
+                                "message": agent_res.error_message
+                            }],
+                            "verdict": "request_changes",
+                            "summary": "Erreur de syntaxe détectée."
+                        })
+                    else:
+                        # Pour /analyze : issue structurée
+                        agent_res.result = str({
+                            "issues": [{
+                                "line": 1,
+                                "severity": "high",
+                                "category": "bug",
+                                "message": agent_res.error_message
+                            }],
+                            "summary": "Erreur de syntaxe détectée."
+                        })
                 else:
-                    # Pour /generate-tests (ou autre), on lève l'exception
                     raise AgentInvalidInputError(agent_res.error_message)
             else:
                 raise AgentInvalidInputError(agent_res.error_message)
-        # ----------------------
+        
+        # --- CORRECTION 2 : llm_calls à 0 si pas d'appel LLM ---
+        llm_calls = 1 if agent_res.tokens_in > 0 else 0
         
         trace.append({
             "agent": task, 
@@ -152,7 +165,7 @@ def run_pipeline(task: str, code: str, language: str, mode: str, llm: LLMClient,
             "latency_ms": int(agent_res.latency_s * 1000)
         })
         result_data = format_result_for_backend(task, agent_res.result)
-        total_in, total_out, llm_calls = agent_res.tokens_in, agent_res.tokens_out, 1
+        total_in, total_out = agent_res.tokens_in, agent_res.tokens_out
 
     elif mode == "multi_agent":
         agent_responses = run_multi_agent(code_to_analyze, llm)
@@ -169,13 +182,28 @@ def run_pipeline(task: str, code: str, language: str, mode: str, llm: LLMClient,
         if final_res.status == "error" and "Erreur de syntaxe" in final_res.error_message:
             if task in ("analyze", "review"):
                 final_res.status = "ok"
-                final_res.result = str({
-                    "issues": [{"line": 1, "severity": "high", "category": "bug", "message": final_res.error_message}],
-                    "summary": "Erreur de syntaxe détectée."
-                })
+                if task == "review":
+                    final_res.result = str({
+                        "findings": [{
+                            "line": 1,
+                            "severity": "high",
+                            "message": final_res.error_message
+                        }],
+                        "verdict": "request_changes",
+                        "summary": "Erreur de syntaxe détectée."
+                    })
+                else:
+                    final_res.result = str({
+                        "issues": [{
+                            "line": 1,
+                            "severity": "high",
+                            "category": "bug",
+                            "message": final_res.error_message
+                        }],
+                        "summary": "Erreur de syntaxe détectée."
+                    })
             else:
                 raise AgentInvalidInputError(final_res.error_message)
-        # -------------------------------------------
         
         for r in agent_responses:
             trace.append({
@@ -189,7 +217,8 @@ def run_pipeline(task: str, code: str, language: str, mode: str, llm: LLMClient,
         result_data = format_result_for_backend(task, final_res.result)
         total_in = sum(r.tokens_in for r in agent_responses)
         total_out = sum(r.tokens_out for r in agent_responses)
-        llm_calls = len(agent_responses)
+        # On compte les agents qui ont réellement appelé le LLM
+        llm_calls = sum(1 for r in agent_responses if r.tokens_in > 0)
 
     else:
         raise ValueError(f"Mode inconnu : {mode}")
