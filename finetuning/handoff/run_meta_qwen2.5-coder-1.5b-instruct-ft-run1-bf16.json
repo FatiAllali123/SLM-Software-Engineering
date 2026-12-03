@@ -1,0 +1,51 @@
+{
+  "variant": "ft_bf16",
+  "slug": "qwen2.5-coder-1.5b-instruct-ft-run1-bf16",
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "gpu": "Tesla T4",
+  "precision": "bf16",
+  "adapter": {
+    "dir": "/kaggle/input/datasets/minada43/adapter-run1-zip",
+    "base_model_name_or_path": "unsloth/Qwen2.5-Coder-1.5B-Instruct-bnb-4bit",
+    "r": 16,
+    "lora_alpha": 16,
+    "target_modules": [
+      "down_proj",
+      "v_proj",
+      "k_proj",
+      "q_proj",
+      "gate_proj",
+      "o_proj",
+      "up_proj"
+    ],
+    "sha256": "02ec15117c3bb9e0e84b5a0a7eec98f0bf1d14f438d6fa592d56a3cbe90ab9f3"
+  },
+  "generation_params": {
+    "max_new_tokens": 512,
+    "do_sample": false
+  },
+  "passk": {
+    "n_samples": 10,
+    "k_values": [
+      1,
+      5,
+      10
+    ],
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 50,
+    "seed": 42
+  },
+  "versions": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "peft": "0.21.2",
+    "accelerate": "1.15.0",
+    "datasets": "4.8.5",
+    "pandas": "2.3.3",
+    "psutil": "5.9.5"
+  },
+  "python": "3.13.16",
+  "note": "torchao uninstalled (preinstalled 0.10.0 incompatible with peft 0.21.2)",
+  "date_utc": "2026-11-11T11:45:17.701087"
+}
