@@ -83,7 +83,8 @@ def build_command(settings: Settings, container_name: str) -> List[str]:
         "--pids-limit", str(settings.sandbox_pids_limit),
         "--ulimit", "nofile=256:256",
         "--read-only",                            # système de fichiers en lecture seule
-                "--tmpfs", f"/tmp:rw,noexec,nosuid,size={settings.sandbox_tmpfs_mb}m",  # nosec B108 - /tmp est dans le conteneur, pas sur l'hote
+        # Justification de l'alerte B108 : /tmp est le dossier a l'interieur du conteneur, pas un fichier de l'hote
+        "--tmpfs", f"/tmp:rw,noexec,nosuid,size={settings.sandbox_tmpfs_mb}m",  # nosec B108 
         "--cap-drop", "ALL",                      # aucune capacité Linux
         "--security-opt", "no-new-privileges",
         "--user", SANDBOX_USER,                   # jamais administrateur
