@@ -1,0 +1,11 @@
+test,identical,tokens_in,tokens_out,latency_ms
+P1,True,51,209,11349
+P2,True,59,204,9965
+P7,True,54,124,5981
+P9,True,57,146,7058
+P10,True,80,44,2270
+P13,True,74,138,6768
+P14,True,56,199,9693
+V2,True,104,70,3506
+HumanEval/0,True,170,165,7982
+HumanEval/6,True,158,213,10300

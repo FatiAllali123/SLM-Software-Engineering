@@ -1,0 +1,40 @@
+task_id,status,error,tokens_in,tokens_out,latency_ms
+HumanEval/0,PASS,,170,165,8092
+HumanEval/1,PASS,,161,198,9559
+HumanEval/2,PASS,,131,91,4606
+HumanEval/3,PASS,,165,152,7397
+HumanEval/4,PASS,,163,161,7895
+HumanEval/5,PASS,,138,129,6382
+HumanEval/6,FAIL,"Traceback (most recent call last):
+  File ""/tmp/tmpwf78hq36/test_humaneval.py"", line 44, in <module>
+    check(parse_nested_parens)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File ""/tmp/tmpwf78hq36/test_humaneval.py"", line 39, in check
+    assert candidate('(()()) ((())) () ((())()())') == [2, 3, 1, 3]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+",158,213,10445
+HumanEval/7,PASS,,139,105,5218
+HumanEval/8,PASS,,158,158,7690
+HumanEval/9,PASS,,146,144,6994
+HumanEval/10,PASS,,188,185,8896
+HumanEval/11,PASS,,128,110,5396
+HumanEval/12,PASS,,148,155,7565
+HumanEval/13,PASS,,118,101,4998
+HumanEval/14,PASS,,105,77,3884
+HumanEval/15,PASS,,114,81,3981
+HumanEval/16,PASS,,116,76,3830
+HumanEval/17,PASS,,218,226,11046
+HumanEval/18,PASS,,134,139,6845
+HumanEval/19,FAIL,"Traceback (most recent call last):
+  File ""/tmp/tmp9r3yjzd0/test_humaneval.py"", line 30, in <module>
+    check(sort_numbers)
+    ~~~~~^^^^^^^^^^^^^^
+  File ""/tmp/tmp9r3yjzd0/test_humaneval.py"", line 24, in check
+    assert candidate('three') == 'three'
+           ~~~~~~~~~^^^^^^^^^
+  File ""/tmp/tmp9r3yjzd0/test_humaneval.py"", line 12, in sort_numbers
+    return ' '.join(sorted(nums))
+           ~~~~~~~~^^^^^^^^^^^^^^
+TypeError: sequence item 0: expected str instance, int found
+",151,190,9335
