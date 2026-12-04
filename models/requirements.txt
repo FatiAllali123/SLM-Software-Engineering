@@ -1,0 +1,10 @@
+
+# Dependencies for real LLM backends
+torch
+transformers
+peft
+accelerate
+safetensors
+
+# Optional: required only for NF4 / 4-bit quantization
+# bitsandbytes

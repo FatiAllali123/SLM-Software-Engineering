@@ -2,10 +2,6 @@
 import time
 from pathlib import Path
 
-import torch
-from transformers import AutoTokenizer, AutoModelForCausalLM
-from peft import PeftModel
-
 from .base import BaseBackend
 
 
@@ -21,8 +17,15 @@ class QwenRun1Backend(BaseBackend):
         adapter_dir=None,
         max_new_tokens=512,
     ):
+        # Imports lourds différés
+        import torch
+        from transformers import AutoTokenizer, AutoModelForCausalLM
+        from peft import PeftModel
+
+        self.torch = torch
         self.model_name = model_name
         self.max_new_tokens = max_new_tokens
+
 
         # Racine du projet
         project_root = Path(__file__).resolve().parents[2]
@@ -49,10 +52,10 @@ class QwenRun1Backend(BaseBackend):
             )
 
         # Même graine que dans Kaggle
-        torch.manual_seed(42)
+        self.torch.manual_seed(42)
 
         # Vérification de la disponibilité du GPU
-        if not torch.cuda.is_available():
+        if not self.torch.cuda.is_available():
             raise RuntimeError(
                 "QwenRun1Backend nécessite un GPU CUDA."
             )
@@ -66,7 +69,7 @@ class QwenRun1Backend(BaseBackend):
         self.model = AutoModelForCausalLM.from_pretrained(
             self.model_name,
             device_map="auto",
-            torch_dtype=torch.bfloat16,
+            torch_dtype=self.torch.bfloat16,
         )
 
         # Chargement de l'adaptateur LoRA
@@ -115,12 +118,12 @@ class QwenRun1Backend(BaseBackend):
 
         tokens_in = inputs["input_ids"].shape[1]
 
-        if torch.cuda.is_available():
-            torch.cuda.synchronize()
+        if self.torch.cuda.is_available():
+            self.torch.cuda.synchronize()
 
         start_time = time.perf_counter()
 
-        with torch.inference_mode():
+        with self.torch.inference_mode():
             outputs = self.model.generate(
                 **inputs,
                 max_new_tokens=(
@@ -131,8 +134,8 @@ class QwenRun1Backend(BaseBackend):
                 do_sample=False,
             )
 
-        if torch.cuda.is_available():
-            torch.cuda.synchronize()
+        if self.torch.cuda.is_available():
+            self.torch.cuda.synchronize()
 
         latency_s = time.perf_counter() - start_time
 
