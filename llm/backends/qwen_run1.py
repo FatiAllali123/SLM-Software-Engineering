@@ -78,6 +78,12 @@ class QwenRun1Backend(BaseBackend):
         # Fusion des poids LoRA dans le modèle
         self.model = self.model.merge_and_unload()
 
+        # Enregistrement de la précision réelle du modèle
+        self.precision = str(
+            next(self.model.parameters()).dtype
+        ).replace("torch.", "")
+
+
         # Mode évaluation
         self.model.eval()
 
