@@ -4,9 +4,10 @@ Ce module utilise le serveur MCP pour lister et lire les fichiers d'un dépôt,
 puis appelle l'agent d'analyse sur chaque fichier Python.
 """
 import logging
-from .mcp_client import list_files, read_file, MCPError
+
 from .analysis import run_analysis
 from .llm_protocol import LLMClient
+from .mcp_client import MCPError, list_files, read_file
 
 logger = logging.getLogger("repo_analyzer")
 

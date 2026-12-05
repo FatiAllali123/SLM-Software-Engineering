@@ -1,9 +1,11 @@
 """Tests d'intégration pour l'analyse de dépôt via MCP."""
 import os
+
 import pytest
-from .mcp_client import list_files, read_file, MCPError
-from .repo_analyzer import analyze_repository
+
 from .llm_client_stub import LLMClientStub
+from .mcp_client import MCPError, list_files, read_file
+from .repo_analyzer import analyze_repository
 
 
 def test_mcp_client_list_files():
