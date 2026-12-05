@@ -2,7 +2,6 @@
 # Création et sélection des backends LLM.
 
 import os
-from pathlib import Path
 
 
 # Seuils initiaux de sélection automatique (en Go).
@@ -22,6 +21,11 @@ def get_llm_client(backend_type=None, **backend_kwargs):
         - qwen_lora
         - qwen_run1
         - auto
+
+    En mode auto :
+        - GPU avec VRAM suffisante : Qwen + Run1 en BF16.
+        - GPU avec VRAM limitée : Qwen + Run1 en NF4.
+        - Sans GPU : Qwen + Run1 en FP32 sur CPU.
     """
 
     # 1. Lire la variable d'environnement.
@@ -110,14 +114,17 @@ def get_llm_client(backend_type=None, **backend_kwargs):
 
                 from llm.backends.qwen_lora import QwenLoRABackend
 
+                # Préparer les paramètres du backend NF4.
+                lora_kwargs = dict(backend_kwargs)
+
+                # Chemin par défaut de l'adaptateur Run1.
+                from pathlib import Path
+
                 project_root = Path(__file__).resolve().parents[1]
 
                 adapter_path = (
                     project_root / "finetuning" / "adapters"
                 )
-
-                # Préparer les paramètres du backend NF4.
-                lora_kwargs = dict(backend_kwargs)
 
                 adapters = lora_kwargs.pop(
                     "adapters",
@@ -153,12 +160,14 @@ def get_llm_client(backend_type=None, **backend_kwargs):
 
             print(
                 "\nAucun GPU CUDA détecté. "
-                "Utilisation de Qwen Base sur CPU."
+                "Utilisation de Qwen Run1 sur CPU en FP32."
             )
 
-            from llm.backends.qwen_base import QwenBaseBackend
+            from llm.backends.qwen_run1 import QwenRun1Backend
 
-            backend = QwenBaseBackend(**backend_kwargs)
+            # Le backend détecte automatiquement le CPU
+            # et charge Qwen + Run1 en FP32.
+            backend = QwenRun1Backend(**backend_kwargs)
 
         return RealLLMClient(backend)
 

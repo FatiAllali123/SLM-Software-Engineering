@@ -7,8 +7,10 @@ from .base import BaseBackend
 
 class QwenRun1Backend(BaseBackend):
     """
-    Backend reproduisant le protocole de validation Kaggle Run1 :
-    Qwen2.5-Coder-1.5B-Instruct + LoRA fusionné + BF16.
+    Backend Qwen2.5-Coder-1.5B-Instruct + LoRA Run1 fusionné.
+
+    - GPU CUDA : BF16
+    - CPU      : FP32
     """
 
     def __init__(
@@ -25,7 +27,6 @@ class QwenRun1Backend(BaseBackend):
         self.torch = torch
         self.model_name = model_name
         self.max_new_tokens = max_new_tokens
-
 
         # Racine du projet
         project_root = Path(__file__).resolve().parents[2]
@@ -54,25 +55,40 @@ class QwenRun1Backend(BaseBackend):
         # Même graine que dans Kaggle
         self.torch.manual_seed(42)
 
-        # Vérification de la disponibilité du GPU
-        if not self.torch.cuda.is_available():
-            raise RuntimeError(
-                "QwenRun1Backend nécessite un GPU CUDA."
-            )
+        # Détection du matériel et choix de la précision
+        if torch.cuda.is_available():
+            self.device = torch.device("cuda")
+            dtype = torch.bfloat16
+
+            print("GPU CUDA détecté : chargement en BF16.")
+
+        else:
+            self.device = torch.device("cpu")
+            dtype = torch.float32
+
+            print("Aucun GPU CUDA : chargement sur CPU en FP32.")
 
         # Chargement du tokenizer
         self.tokenizer = AutoTokenizer.from_pretrained(
             self.model_name
         )
 
-        # Chargement du modèle de base en BF16
-        self.model = AutoModelForCausalLM.from_pretrained(
-            self.model_name,
-            device_map="auto",
-            torch_dtype=self.torch.bfloat16,
-        )
+        # Chargement du modèle de base
+        if self.device.type == "cuda":
+            self.model = AutoModelForCausalLM.from_pretrained(
+                self.model_name,
+                device_map="auto",
+                torch_dtype=dtype,
+            )
+        else:
+            self.model = AutoModelForCausalLM.from_pretrained(
+                self.model_name,
+                torch_dtype=dtype,
+            )
 
-        # Chargement de l'adaptateur LoRA
+            self.model = self.model.to(self.device)
+
+        # Chargement de l'adaptateur LoRA Run1
         self.model = PeftModel.from_pretrained(
             self.model,
             str(adapter_dir),
@@ -81,11 +97,10 @@ class QwenRun1Backend(BaseBackend):
         # Fusion des poids LoRA dans le modèle
         self.model = self.model.merge_and_unload()
 
-        # Enregistrement de la précision réelle du modèle
+        # Enregistrement de la précision réelle
         self.precision = str(
             next(self.model.parameters()).dtype
         ).replace("torch.", "")
-
 
         # Mode évaluation
         self.model.eval()
@@ -98,8 +113,8 @@ class QwenRun1Backend(BaseBackend):
 
         print("========== BACKEND RUN1 CHARGÉ ==========")
         print("Modèle :", self.model_name)
-        print("Précision :", next(self.model.parameters()).dtype)
-        print("Device :", self.model.device)
+        print("Précision :", self.precision)
+        print("Device :", self.device)
         print("Adaptateur fusionné : Oui")
 
     def generate(
@@ -108,7 +123,7 @@ class QwenRun1Backend(BaseBackend):
         max_new_tokens=None,
         temperature=None,
     ):
-        # Préparation des messages avec le template du tokenizer
+        # Préparation des messages
         inputs = self.tokenizer.apply_chat_template(
             messages,
             add_generation_prompt=True,
@@ -118,7 +133,8 @@ class QwenRun1Backend(BaseBackend):
 
         tokens_in = inputs["input_ids"].shape[1]
 
-        if self.torch.cuda.is_available():
+        # Synchronisation uniquement si le modèle utilise CUDA
+        if self.device.type == "cuda":
             self.torch.cuda.synchronize()
 
         start_time = time.perf_counter()
@@ -134,7 +150,7 @@ class QwenRun1Backend(BaseBackend):
                 do_sample=False,
             )
 
-        if self.torch.cuda.is_available():
+        if self.device.type == "cuda":
             self.torch.cuda.synchronize()
 
         latency_s = time.perf_counter() - start_time
