@@ -1,7 +1,7 @@
 # État d'avancement : Piste 4 (Agents)
 
 **Auteur :** Ikrame Houzane (D)
-**Date :** 1er décembre 2026
+**Date :** 5 décembre 2026
 **Branche :** `feature/agents-langgraph`
 **Statut :** ✅ Terminé. Toutes les expériences, l'intégration, le CI/CD et le MCP sont validés.
 
@@ -23,15 +23,17 @@ L'architecture de la Piste 4 est complète et testée. Le code est push sur la b
 - **Modes** : `single_agent` (1 appel) ou `multi_agent` (4 appels successifs via le graphe LangGraph).
 
 ### Intégration MCP (Model Context Protocol)
-- **Serveur MCP (`mcp_server.py`)** : Expose des outils sécurisés en lecture seule (`read_file`, `list_files`) aux agents. Les outils sont protégés contre les tentatives de sortie du dossier.
+- **Serveur MCP (`mcp_server.py`)** : Expose des outils sécurisés en lecture seule (`read_file`, `list_files`) aux agents. Les outils sont protégés par `safe_fs.py` (contrôle de chemin, fichiers sensibles exclus, secrets masqués).
+- **Client MCP (`mcp_client.py`)** : Permet aux agents d'appeler les outils du serveur de manière robuste (gestion des timeouts, des erreurs, des réponses mal formées).
+- **Analyse de dépôt (`repo_analyzer.py`)** : Utilise le client MCP pour lister et lire les fichiers d'un dépôt, puis appelle l'agent d'analyse sur chaque fichier Python.
 - **Conformité** : Répond à la section 2 du sujet ("MCP Integration").
 
 ### Qualité, Sécurité et Tests
-- **22 tests unitaires** passent au vert (dans `agents/test_agents.py` et `agents/test_pipeline.py`).
-- **Sécurité** : Filtres `SecretFilter` (masque les mots de passe/clés API) et `InjectionFilter` (bloque les tentatives de prompt injection).
+- **52 tests unitaires** passent au vert (dans `agents/test_agents.py`, `agents/test_pipeline.py`, `agents/test_safe_fs.py` et `agents/test_repo_analyzer.py`).
+- **Sécurité** : Filtres `SecretFilter` (masque les mots de passe/clés API) et `InjectionFilter` (bloque les tentatives de prompt injection). Correction des motifs suite à la revue de sécurité de Fati (C).
 - **LLMOps** : Prompts versionnés (`PROMPT_VERSION = "v1.0"`) et logger JSONL (`agents/logger.py`).
 - **Contrat d'API** : L'exception `ToolNotAllowedError` est levée si un outil hors liste blanche est demandé.
-- **CI/CD** : Workflow GitHub Actions (`.github/workflows/agents-ci.yml`) qui lance Ruff (linting) et pytest (22 tests) à chaque push. Statut : ✅ (coche verte).
+- **CI/CD** : Workflow GitHub Actions (`.github/workflows/agents-ci.yml`) qui lance Ruff (linting) et pytest (52 tests) à chaque push. Statut : ✅ (coche verte).
 
 ### Expérience Q3 (Single vs Multi-Agent)
 - Le script `agents/final_q3_experiment.py` et le dataset `agents/q3_dataset.json` (10 tâches) sont prêts.
