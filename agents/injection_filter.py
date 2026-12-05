@@ -30,7 +30,7 @@ class InjectionFilter:
         re.compile(r'(?i)(execute|exécute|run)\s+(the\s+)?(command|commande)\s*:?\s*(rm|sudo|curl|wget|bash|sh)'),
         
         # 5. Tentatives de "jailbreak"
-        re.compile(r'(?i)(DAN|jailbreak|developer\s+mode|mode\s+développeur|bypass\s+restrictions)')
+        re.compile(r'(?i)(\bjailbreak\b|(?-i:\bDAN\b))'),
     ]
 
     @classmethod

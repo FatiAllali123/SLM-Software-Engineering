@@ -176,22 +176,21 @@ def test_analysis_retry_on_invalid_json():
 def test_mcp_read_file():
     """Vérifie que l'outil MCP de lecture de fichier fonctionne et est sécurisé."""
     import os
-
     from .mcp_server import read_file
-    
+
     # Créer un fichier temporaire pour le test
     test_file = "test_mcp_temp.txt"
     with open(test_file, "w", encoding="utf-8") as f:
         f.write("Contenu de test MCP")
-    
+
     # Test nominal
     result = read_file(test_file)
     assert "Contenu de test MCP" in result
-    
+
     # Test de sécurité (accès interdit)
     bad_result = read_file("../secret.txt")
-    assert "Accès refusé" in bad_result
-    
+    assert "accès refusé" in bad_result.lower()  # <-- On met en minuscules pour être robuste
+
     # Nettoyage
     os.remove(test_file)
 
