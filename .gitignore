@@ -1,23 +1,50 @@
-__pycache__/
-*.pyc
-/results/
-test_contrat_fati.py
-test_salma_interface.py
-# Python cache
+# ============================================================
+# Python
+# ============================================================
 __pycache__/
 *.py[cod]
+*.so
 
-# Virtual environments
+# ============================================================
+# Environnements virtuels
+# ============================================================
 venv/
 .venv/
+env/
+ENV/
 
-# Jupyter
+# ============================================================
+# Caches (tests, linting, notebooks)
+# ============================================================
+.pytest_cache/
+.ruff_cache/
 .ipynb_checkpoints/
+.mypy_cache/
 
-# Environment variables
-.env
-
-
+# ============================================================
+# Résultats et logs (générés à l'exécution)
+# ============================================================
+/results/
 logs/
 logs_test/
+
+# ============================================================
+# Fichiers de test temporaires (ne doivent pas être versionnés)
+# ============================================================
+test_contrat_fati.py
+test_salma_interface.py
 test_salma_stub.py
+
+# ============================================================
+# Variables d'environnement et secrets
+# ============================================================
+.env
+.env.local
+*.key
+*.pem
+
+# ============================================================
+# Système d'exploitation
+# ============================================================
+.DS_Store
+Thumbs.db
