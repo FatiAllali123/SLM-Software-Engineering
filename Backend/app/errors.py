@@ -6,6 +6,7 @@ ERROR_HTTP_STATUS = {
     "UNSUPPORTED_LANGUAGE": 400,
     "CODE_TOO_LARGE": 413,
     "TOOL_NOT_ALLOWED": 403,
+    "PROMPT_INJECTION_DETECTED": 403,
     "SANDBOX_ERROR": 500,
     "MODEL_ERROR": 502,
     "INTERNAL_ERROR": 500,
@@ -27,4 +28,5 @@ class AppError(Exception):
     @property
     def status(self) -> str:
         # Un outil interdit est "blocked", les autres erreurs sont "error"
-        return "blocked" if self.code == "TOOL_NOT_ALLOWED" else "error"
+        return "blocked" if self.code in ("TOOL_NOT_ALLOWED", "PROMPT_INJECTION_DETECTED") else "error"
+    

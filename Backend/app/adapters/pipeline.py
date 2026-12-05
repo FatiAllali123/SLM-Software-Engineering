@@ -111,6 +111,11 @@ def _int(value: Any, fallback: int) -> int:
 def _is_tool_error(exc: Exception) -> bool:
     return any(cls.__name__ == "ToolNotAllowedError" for cls in type(exc).__mro__)
 
+
+def _is_injection_error(exc: Exception) -> bool:
+    """PromptInjectionError (de D) : une tentative d'injection de prompt a été détectée."""
+    return any(cls.__name__ == "PromptInjectionError" for cls in type(exc).__mro__)
+
 def _is_invalid_input_error(exc: Exception) -> bool:
     """AgentInvalidInputError (de D) : le code envoyé est refusé pour cette tâche."""
     return any(cls.__name__ == "AgentInvalidInputError" for cls in type(exc).__mro__)
@@ -131,6 +136,9 @@ def run_task(task: str, code: str, language: str, mode: str, llm) -> TaskOutcome
             raise AppError("TOOL_NOT_ALLOWED", "Un agent a demandé un outil non autorisé.") from exc
         if _is_invalid_input_error(exc):
             raise AppError("INVALID_INPUT", "Le code envoyé est invalide pour cette tâche.") from exc
+        if _is_injection_error(exc):
+            # Message fixe : on ne renvoie jamais le motif du filtre de D (il aiderait à le contourner).
+            raise AppError("PROMPT_INJECTION_DETECTED", "Entrée refusée : tentative d'injection de prompt détectée.") from exc
         logger.exception("Le pipeline a échoué")
         if guarded.failed:
             raise AppError("MODEL_ERROR", "Le modèle n'a pas répondu.") from exc
