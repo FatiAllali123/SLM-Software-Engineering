@@ -51,6 +51,16 @@ def format_result_for_backend(task: str, raw_result: str) -> dict[str, Any]:
             "summary": "Documentation générée."
         }
     elif task == "review":
+        # 1. On tente de parser le dictionnaire Python (cas des erreurs de syntaxe)
+        import ast
+        try:
+            data = ast.literal_eval(raw_result)
+            if isinstance(data, dict) and "findings" in data:
+                return data
+        except (ValueError, SyntaxError):
+            pass
+        
+        # 2. Sinon, fallback classique (revue normale)
         verdict = "approve" if "Aucun problème" in raw_result else "request_changes"
         return {
             "findings": [{"line": 1, "severity": "medium", "message": raw_result}],
