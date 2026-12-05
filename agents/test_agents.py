@@ -176,6 +176,7 @@ def test_analysis_retry_on_invalid_json():
 def test_mcp_read_file():
     """Vérifie que l'outil MCP de lecture de fichier fonctionne et est sécurisé."""
     import os
+
     from .mcp_server import read_file
 
     # Créer un fichier temporaire pour le test

@@ -6,7 +6,6 @@ taille limitée, secrets masqués dans le texte renvoyé, erreurs sans détail t
 """
 import os
 from pathlib import Path, PurePosixPath, PureWindowsPath
-from typing import Optional
 
 from .security import SecretFilter
 
@@ -35,7 +34,7 @@ def _is_sensitive(candidate: Path, root: Path) -> bool:
     )
 
 
-def resolve_inside_root(relative: str, root: Optional[Path] = None) -> Path:
+def resolve_inside_root(relative: str, root: Path | None = None) -> Path:
     root = (root or project_root()).resolve()
     if not isinstance(relative, str) or not relative or len(relative) > 300 or "\x00" in relative:
         raise AccessDenied()
@@ -57,7 +56,7 @@ def resolve_inside_root(relative: str, root: Optional[Path] = None) -> Path:
     return candidate
 
 
-def safe_read_file(path: str, root: Optional[Path] = None) -> str:
+def safe_read_file(path: str, root: Path | None = None) -> str:
     root = (root or project_root()).resolve()
     candidate = resolve_inside_root(path, root)
     if candidate.suffix.lower() not in ALLOWED_SUFFIXES:
@@ -71,7 +70,7 @@ def safe_read_file(path: str, root: Optional[Path] = None) -> str:
     return masked
 
 
-def safe_list_files(directory: str = ".", root: Optional[Path] = None) -> str:
+def safe_list_files(directory: str = ".", root: Path | None = None) -> str:
     root = (root or project_root()).resolve()
     candidate = resolve_inside_root(directory, root)
     if not candidate.is_dir():
