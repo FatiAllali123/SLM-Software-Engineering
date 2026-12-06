@@ -36,7 +36,13 @@ from .tasks import TASK_BY_PATH
 logger = logging.getLogger("backend.audit")
 
 ACTOR = "anonymous"
-BLOCKED_CODES = {"INVALID_INPUT", "UNSUPPORTED_LANGUAGE", "CODE_TOO_LARGE", "TOOL_NOT_ALLOWED"}
+BLOCKED_CODES = {
+    "INVALID_INPUT",
+    "UNSUPPORTED_LANGUAGE",
+    "CODE_TOO_LARGE",
+    "TOOL_NOT_ALLOWED",
+    "PROMPT_INJECTION_DETECTED",
+}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS audit_log (
