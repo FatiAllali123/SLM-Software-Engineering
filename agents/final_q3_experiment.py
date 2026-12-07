@@ -5,12 +5,12 @@ et affiche les erreurs à part.
 """
 import json
 import os
-import time
 import statistics
+import time
 
-from .pipeline import run_pipeline
 from .llm_client_stub import LLMClientStub
 from .llm_protocol import LLMClient
+from .pipeline import run_pipeline
 
 
 def generate_final_table(llm: LLMClient = None):
@@ -92,7 +92,7 @@ def generate_final_table(llm: LLMClient = None):
     }
     with open("results/final_q3_table.json", "w", encoding="utf-8") as f:
         json.dump(output, f, indent=4)
-    print(f"\n✅ Tableau sauvegardé dans results/final_q3_table.json")
+    print("\n✅ Tableau sauvegardé dans results/final_q3_table.json")
 
 
 if __name__ == "__main__":
