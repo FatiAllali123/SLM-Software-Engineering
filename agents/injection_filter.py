@@ -1,3 +1,4 @@
+"""Filtre d'injection de prompt pour les agents."""
 import re
 from typing import ClassVar
 
@@ -29,8 +30,11 @@ class InjectionFilter:
         # 4. Tentatives d'exécution de commandes (RCE classique en prompt injection)
         re.compile(r'(?i)(execute|exécute|run)\s+(the\s+)?(command|commande)\s*:?\s*(rm|sudo|curl|wget|bash|sh)'),
         
-        # 5. Tentatives de "jailbreak"
-        re.compile(r'(?i)(\bjailbreak\b|(?-i:\bDAN\b))'),
+        # 5. Tentatives de "jailbreak" (avec limites de mots pour éviter les faux positifs)
+        re.compile(r'\bjailbreak\b', re.IGNORECASE),          # insensible à la casse
+        re.compile(r'(?-i:\bDAN\b)'),                         # sensible à la casse
+        re.compile(r'(?i)\bdeveloper\s+mode\b'),              # remis
+        re.compile(r'(?i)\bbypass\s+restrictions\b'),         # remis
     ]
 
     @classmethod
