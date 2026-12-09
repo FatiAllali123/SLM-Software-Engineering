@@ -20,4 +20,12 @@ Taken from the Run 1 result files of our own evaluation (no new generation).
 - Otherwise FAIL: do not build on the adapter until the cause is found.
 
 ## Result
-(to fill after the run: date, who ran it, versions, X/10 identical, explanation of differences)
+## Result
+- Run by: B (integration, branch `feature/llm-client`); compared by A with `compare.py`
+- Date: ___
+- Configuration: as above (bf16 base, adapter merged, base tokenizer, no system message, greedy, 512 tokens, Kaggle T4)
+- Versions used by B: ___
+- Protocol prompts: ___/10 identical
+- Extra: all 15 benchmark prompts (P1–P15) were identical to the reference, with equal output token counts
+- Pass rule (at least 8/10 identical, every difference explained): ___
+- Not covered: speed (B measured 20.76 vs 25.21 tokens/s and 7.18 vs 5.91 s mean latency, timed differently, so not comparable), full HumanEval, and other precisions (fp16, nf4 not validated)
