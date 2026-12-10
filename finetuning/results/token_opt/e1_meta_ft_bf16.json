@@ -1,0 +1,32 @@
+{
+  "experiment": "E1",
+  "variant": "ft_bf16",
+  "preregistration_commit": "d24f0e685933447a5d5c3d95a6b4becccf5fd75f",
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "gpu": "Tesla T4",
+  "adapter": {
+    "dir": "/kaggle/input/datasets/minada43/adapter-run1-zip",
+    "sha256": "02ec15117c3bb9e0e84b5a0a7eec98f0bf1d14f438d6fa592d56a3cbe90ab9f3"
+  },
+  "generation_params": {
+    "max_new_tokens": 512,
+    "do_sample": false
+  },
+  "conditions": {
+    "SEP": "\n\n",
+    "O1": "Respond with only the code in a single Python code block. Do not add any explanation.",
+    "O2": "Be concise: give the answer first, then use at most three sentences of explanation."
+  },
+  "versions": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "peft": "0.21.2",
+    "accelerate": "1.15.0",
+    "datasets": "4.8.5",
+    "pandas": "2.3.3",
+    "numpy": "2.1.3",
+    "scipy": "1.16.3"
+  },
+  "python": "3.13.16",
+  "date_utc": "2026-12-09T10:55:09.279251+00:00"
+}
