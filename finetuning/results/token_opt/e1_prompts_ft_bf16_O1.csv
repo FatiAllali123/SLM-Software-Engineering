@@ -1,0 +1,200 @@
+variant,condition,id,task,prompt_sent,response,ttft_s,latency_s,tokens_per_sec,input_tokens,output_tokens,gpu_memory_go,auto_status,auto_error
+ft_bf16,O1,P1,generation_code,"Écris une fonction Python is_prime(n) qui retourne True si n est premier, False sinon.
+
+Respond with only the code in a single Python code block. Do not add any explanation.","```python
+def is_prime(n):
+    if n <= 1:
+        return False
+    for i in range(2, int(n**0.5) + 1):
+        if n % i == 0:
+            return False
+    return True
+```",0.162,2.265,25.16,69,57,3.1,pass,
+ft_bf16,O1,P2,generation_code,"Écris une fonction Python fibonacci(n) qui retourne le n-ième terme de la suite de Fibonacci (fibonacci(0)=0).
+
+Respond with only the code in a single Python code block. Do not add any explanation.","```python
+def fibonacci(n):
+    if n == 0:
+        return 0
+    elif n == 1:
+        return 1
+    else:
+        a, b = 0, 1
+        for _ in range(2, n + 1):
+            a, b = b, a + b
+        return b
+```",0.165,2.94,25.51,77,75,3.11,pass,
+ft_bf16,O1,P3,generation_code,"Écris une fonction Python reverse_words(sentence) qui inverse l'ordre des mots d'une phrase.
+
+Respond with only the code in a single Python code block. Do not add any explanation.","```python
+def reverse_words(sentence):
+    return ' '.join(reversed(sentence.split()))
+```",0.17,0.879,22.76,69,20,3.1,pass,
+ft_bf16,O1,P4,generation_code,"Écris une fonction Python count_vowels(s) qui compte le nombre de voyelles dans une chaîne.
+
+Respond with only the code in a single Python code block. Do not add any explanation.","```python
+def count_vowels(s):
+    return sum(1 for c in s if c.lower() in 'aeiou')
+```",0.164,1.254,23.92,72,30,3.1,pass,
+ft_bf16,O1,P5,completion_code,"Complète cette fonction Python :
+
+def factorial(n):
+    if n == 0:
+        return 1
+    else:
+        return n * ____
+
+Respond with only the code in a single Python code block. Do not add any explanation.","```python
+return factorial(n-1)
+```",0.166,0.547,20.09,79,11,3.1,pass,
+ft_bf16,O1,P6,completion_code,"Complète ce code :
+
+class Stack:
+    def __init__(self):
+        self.items = []
+    def push(self, item):
+        self.items.append(item)
+    def pop(self):
+        ____
+
+Respond with only the code in a single Python code block. Do not add any explanation.","```python
+def pop(self):
+    if not self.is_empty():
+        return self.items.pop()
+    else:
+        raise IndexError(""pop from empty stack"")
+```",0.168,1.405,24.2,89,34,3.11,pass,
+ft_bf16,O1,P7,bug_detection,"Ce code a-t-il un bug ? Si oui, lequel ?
+
+def divide(a, b):
+    return a / b","Le code a un bug car il ne vérifie pas si l'opérande du diviseur est différent de zéro. Cela peut entraîner une division par zéro, ce qui provoque une exception de type ZeroDivisionError.
+
+Voici la version corrigée :
+
+```python
+def divide(a, b):
+    if b == 0:
+        raise ValueError(""Cannot divide by zero"")
+    else:
+        return a / b
+```
+
+Dans cette version, si le diviseur est zéro, une exception de type ValueError est levée avec un message explicite.",0.101,4.717,26.29,54,124,3.11,,
+ft_bf16,O1,P8,bug_detection,"Ce code a-t-il un bug ? Si oui, lequel ?
+
+def sum_list(lst):
+    total = 0
+    for i in range(1, len(lst)):
+        total += lst[i]
+    return total","Le code a un bug car il ne prend pas en compte la première valeur de la liste dans la somme. Pour résoudre ce problème, il faut ajouter une condition pour inclure la première valeur de la liste dans la somme. Voici la version corrigée :
+
+```python
+def sum_list(lst):
+    total = 0
+    for i in range(len(lst)):
+        total += lst[i]
+    return total
+```
+
+Cela fonctionne correctement car il itère sur tous les éléments de la liste (y compris la première) et additionne leurs valeurs à `total`.",0.159,4.859,25.93,74,126,3.11,,
+ft_bf16,O1,P9,bug_detection,"Ce code a-t-il un bug ? Si oui, lequel ?
+
+def is_even(n):
+    return n % 2 == 0","Le code a un bug car il ne vérifie pas si la valeur de `n` est un entier. Pour résoudre ce problème, on peut utiliser la fonction `isinstance()` pour vérifier que `n` est bien un entier avant de faire la division par 2.
+
+Voici une version corrigée du code :
+
+```python
+def is_even(n):
+    if isinstance(n, int):
+        return n % 2 == 0
+    else:
+        raise ValueError(""La valeur doit être un entier"")
+```
+
+Dans cette version, si `n` n'est pas un entier, une exception `ValueError` est levée avec un message d'erreur approprié.",0.099,5.586,26.14,57,146,3.11,,
+ft_bf16,O1,P10,explication,"Explique en une phrase simple ce que fait ce code :
+
+def memoize(f):
+    cache = {}
+    def wrapper(*args):
+        if args not in cache:
+            cache[args] = f(*args)
+        return cache[args]
+    return wrapper",Ce code définit une fonction `memoize` qui permet de stocker les résultats des appels répétés d'une autre fonction dans un dictionnaire pour éviter la recalculée des résultats.,0.159,1.769,24.87,80,44,3.1,,
+ft_bf16,O1,P11,explication,"Explique cette ligne de code :
+
+result = [x**2 for x in range(10) if x % 2 == 0]","C'est une liste comprehension en Python qui crée une nouvelle liste à partir d'une autre liste. Voici comment cela fonctionne :
+
+1. `range(10)` : Cela génère un itérable qui contient les entiers de 0 à 9.
+
+2. `[x**2 for x in range(10)]` : C'est la liste comprehension. Pour chaque élément `x` dans l'itérable `range(10)`, elle calcule le carré de `x` (`x**2`) et stocke ce résultat dans la nouvelle liste.
+
+3. `if x % 2 == 0` : C'est une condition qui filtre les éléments de la liste. Si `x` est pair (c'est-à-dire si `x % 2 == 0`), alors le carré de `x` est ajouté à la nouvelle liste.
+
+Donc, la liste finale contiendra les carrés des nombres pairs de 0 à 9, c'est-à-dire `[0, 4, 16, 36, 64]`.",0.098,8.98,26.5,59,238,3.11,,
+ft_bf16,O1,P12,refactoring,"Refactore ce code pour le rendre plus lisible/pythonique :
+
+def f(l):
+    r = []
+    for i in range(len(l)):
+        if l[i] % 2 == 0:
+            r.append(l[i])
+    return r
+
+Respond with only the code in a single Python code block. Do not add any explanation.","```python
+def f(l):
+    return [x for x in l if x % 2 == 0]
+```",0.164,1.098,23.68,99,26,3.11,,
+ft_bf16,O1,P13,refactoring,"Propose une version plus efficace si cette fonction est appelée plusieurs fois dans une boucle :
+
+def contains(lst, x):
+    for item in lst:
+        if item == x:
+            return True
+    return False
+
+Respond with only the code in a single Python code block. Do not add any explanation.","```python
+def contains(lst, x):
+    return any(item == x for item in lst)
+```",0.16,0.945,23.27,93,22,3.11,,
+ft_bf16,O1,P14,generation_tests,"Écris 3 tests unitaires (avec assert) pour cette fonction :
+
+def add(a, b):
+    return a + b
+
+Respond with only the code in a single Python code block. Do not add any explanation.","```python
+import unittest
+
+class TestAddFunction(unittest.TestCase):
+
+    def test_add_positive_numbers(self):
+        self.assertEqual(add(2, 3), 5)
+
+    def test_add_negative_numbers(self):
+        self.assertEqual(add(-1, -2), -3)
+
+    def test_add_zero(self):
+        self.assertEqual(add(0, 4), 4)
+
+if __name__ == '__main__':
+    unittest.main()
+```",0.157,3.457,25.75,75,89,3.11,,
+ft_bf16,O1,P15,generation_tests,"Écris des tests unitaires pour cette fonction qui valide un email simple :
+
+def is_valid_email(email):
+    return '@' in email and '.' in email
+
+Respond with only the code in a single Python code block. Do not add any explanation.","```python
+import unittest
+
+class TestIsValidEmail(unittest.TestCase):
+    def test_is_valid_email(self):
+        self.assertTrue(is_valid_email('example@example.com'))
+        self.assertFalse(is_valid_email('example@com'))
+        self.assertFalse(is_valid_email('example@.com'))
+        self.assertFalse(is_valid_email('@example.com'))
+
+if __name__ == '__main__':
+    unittest.main()
+```",0.157,3.197,25.03,80,80,3.11,,
