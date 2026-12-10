@@ -1,0 +1,344 @@
+modele,source,id,task,compile_ok,exec_ok,pylint,cc,mi
+base,prompts,P1,generation_code,True,True,10.0,4.0,68.90953500996966
+base,prompts,P2,generation_code,True,True,9.0,4.0,88.65164467979245
+base,prompts,P3,generation_code,True,True,4.29,1.0,100.0
+base,prompts,P4,generation_code,True,True,6.25,3.0,100.0
+base,prompts,P5,completion_code,True,True,8.57,3.0,69.87409083132408
+base,prompts,P6,completion_code,True,True,9.09,1.4,68.19588652985465
+base,prompts,P12,refactoring,True,True,10.0,1.0,81.12095583420833
+base,prompts,P13,refactoring,True,True,10.0,1.0,88.5574946685516
+base,humaneval,HumanEval/0,humaneval,True,True,8.57,4.0,95.21435727015015
+base,humaneval,HumanEval/1,humaneval,True,True,8.57,5.0,79.25896463606645
+base,humaneval,HumanEval/2,humaneval,True,True,10.0,1.0,65.11035329571214
+base,humaneval,HumanEval/3,humaneval,True,True,8.75,3.0,96.41268794345224
+base,humaneval,HumanEval/4,humaneval,True,True,7.14,3.0,92.3308225614867
+base,humaneval,HumanEval/5,humaneval,True,True,10.0,3.0,100.0
+base,humaneval,HumanEval/6,humaneval,True,True,7.5,4.0,93.34205580801128
+base,humaneval,HumanEval/7,humaneval,True,True,10.0,3.0,87.85234636161907
+base,humaneval,HumanEval/8,humaneval,True,True,6.67,3.0,71.3248044092224
+base,humaneval,HumanEval/9,humaneval,True,True,5.0,3.0,100.0
+base,humaneval,HumanEval/10,humaneval,True,True,7.78,2.5,77.16101038522555
+base,humaneval,HumanEval/11,humaneval,True,True,4.29,5.0,98.2630983095334
+base,humaneval,HumanEval/12,humaneval,True,True,7.27,4.0,69.28921068613067
+base,humaneval,HumanEval/13,humaneval,True,True,3.33,2.0,98.92806439851111
+base,humaneval,HumanEval/14,humaneval,True,True,10.0,2.0,99.65108917260686
+base,humaneval,HumanEval/15,humaneval,True,True,10.0,1.0,72.06769654236032
+base,humaneval,HumanEval/16,humaneval,True,True,5.0,1.0,100.0
+base,humaneval,HumanEval/17,humaneval,True,True,6.67,5.0,90.14781076769219
+base,humaneval,HumanEval/18,humaneval,True,True,9.0,3.0,93.43752483305799
+base,humaneval,HumanEval/19,humaneval,True,True,1.25,3.0,100.0
+base,humaneval,HumanEval/20,humaneval,True,True,6.15,4.0,89.49231822053814
+base,humaneval,HumanEval/21,humaneval,True,True,10.0,2.0,98.57814007788718
+base,humaneval,HumanEval/22,humaneval,True,True,10.0,3.0,100.0
+base,humaneval,HumanEval/23,humaneval,True,True,10.0,1.0,100.0
+base,humaneval,HumanEval/24,humaneval,True,True,10.0,3.0,97.46404262530547
+base,humaneval,HumanEval/25,humaneval,True,True,7.33,5.0,86.03636089481884
+base,humaneval,HumanEval/26,humaneval,True,True,10.0,3.0,74.03933453534945
+base,humaneval,HumanEval/27,humaneval,True,True,10.0,3.0,100.0
+base,humaneval,HumanEval/28,humaneval,True,True,10.0,1.0,100.0
+base,humaneval,HumanEval/29,humaneval,True,True,10.0,3.0,100.0
+base,humaneval,HumanEval/30,humaneval,True,True,10.0,3.0,81.72183132055679
+base,humaneval,HumanEval/31,humaneval,True,True,10.0,4.0,67.90485356368035
+base,humaneval,HumanEval/32,humaneval,True,True,6.92,4.0,82.09998251940115
+base,humaneval,HumanEval/33,humaneval,True,True,0.0,4.0,85.07744259055418
+base,humaneval,HumanEval/34,humaneval,True,True,10.0,1.0,100.0
+base,humaneval,HumanEval/35,humaneval,True,True,10.0,1.0,100.0
+base,humaneval,HumanEval/36,humaneval,True,True,5.0,4.0,66.90704879184777
+base,humaneval,HumanEval/37,humaneval,True,True,3.0,3.0,88.83665197190783
+base,humaneval,HumanEval/38,humaneval,True,True,10.0,3.5,79.10310723350025
+base,humaneval,HumanEval/39,humaneval,True,True,7.65,4.0,58.879212401656545
+base,humaneval,HumanEval/40,humaneval,True,True,9.23,5.0,59.701659508617595
+base,humaneval,HumanEval/41,humaneval,True,True,0.0,1.0,75.95155777741317
+base,humaneval,HumanEval/42,humaneval,True,True,10.0,2.0,84.58174335197131
+base,humaneval,HumanEval/43,humaneval,True,True,10.0,3.0,75.60345168368548
+base,humaneval,HumanEval/44,humaneval,True,True,7.78,4.0,88.15560963503435
+base,humaneval,HumanEval/45,humaneval,True,True,10.0,1.0,87.57780306496
+base,humaneval,HumanEval/46,humaneval,True,True,7.78,5.0,63.70525388614926
+base,humaneval,HumanEval/47,humaneval,True,True,8.57,2.0,93.6967537991101
+base,humaneval,HumanEval/48,humaneval,True,True,10.0,1.0,50.35217716849601
+base,humaneval,HumanEval/49,humaneval,True,True,6.36,3.0,86.12957756811005
+base,humaneval,HumanEval/50,humaneval,True,True,10.0,2.0,85.16136508223657
+base,humaneval,HumanEval/51,humaneval,True,True,10.0,3.0,67.73115796691512
+base,humaneval,HumanEval/52,humaneval,True,True,10.0,2.0,88.42299174457497
+base,humaneval,HumanEval/53,humaneval,True,True,10.0,1.0,72.06769654236032
+base,humaneval,HumanEval/54,humaneval,True,True,10.0,1.0,72.06769654236032
+base,humaneval,HumanEval/55,humaneval,True,True,7.5,2.0,86.40299640535896
+base,humaneval,HumanEval/56,humaneval,True,True,10.0,6.0,86.76762926349713
+base,humaneval,HumanEval/57,humaneval,True,True,10.0,4.0,67.38414949359668
+base,humaneval,HumanEval/58,humaneval,True,True,10.0,1.0,81.99083716851001
+base,humaneval,HumanEval/59,humaneval,True,True,4.29,5.0,88.79420542164932
+base,humaneval,HumanEval/60,humaneval,True,True,10.0,1.0,57.383387077471
+base,humaneval,HumanEval/61,humaneval,True,True,10.0,5.0,88.26299387793046
+base,humaneval,HumanEval/62,humaneval,True,True,10.0,2.0,84.58174335197131
+base,humaneval,HumanEval/63,humaneval,True,True,5.45,4.0,64.03497972244963
+base,humaneval,HumanEval/64,humaneval,True,True,10.0,5.0,83.85486438094578
+base,humaneval,HumanEval/65,humaneval,True,True,8.0,2.0,87.92667826051304
+base,humaneval,HumanEval/66,humaneval,True,True,5.0,3.0,100.0
+base,humaneval,HumanEval/67,humaneval,True,True,5.0,1.0,69.4949678100041
+base,humaneval,HumanEval/68,humaneval,True,True,10.0,6.0,61.353857670823274
+base,humaneval,HumanEval/69,humaneval,True,True,7.5,4.0,89.18033088379273
+base,humaneval,HumanEval/70,humaneval,True,True,10.0,3.0,100.0
+base,humaneval,HumanEval/71,humaneval,True,True,5.71,4.0,93.60377499924483
+base,humaneval,HumanEval/72,humaneval,True,True,5.0,2.0,50.92097465064461
+base,humaneval,HumanEval/73,humaneval,True,True,6.67,3.0,90.86128591407613
+base,humaneval,HumanEval/74,humaneval,True,True,10.0,4.0,55.38860763013117
+base,humaneval,HumanEval/75,humaneval,True,True,7.78,6.0,83.45173772183371
+base,humaneval,HumanEval/76,humaneval,True,True,10.0,5.0,83.61111857241737
+base,humaneval,HumanEval/77,humaneval,True,True,10.0,1.0,51.059939114468
+base,humaneval,HumanEval/78,humaneval,True,True,5.0,3.0,50.9301854759162
+base,humaneval,HumanEval/79,humaneval,True,True,7.78,3.0,90.127836318574
+base,humaneval,HumanEval/80,humaneval,True,True,7.14,6.0,79.73548242209503
+base,humaneval,HumanEval/81,humaneval,True,True,9.29,14.0,79.2969852794968
+base,humaneval,HumanEval/82,humaneval,True,True,6.67,4.0,90.22725709082866
+base,humaneval,HumanEval/83,humaneval,True,True,5.0,2.0,91.90096823739748
+base,humaneval,HumanEval/84,humaneval,True,True,3.33,2.0,100.0
+base,humaneval,HumanEval/85,humaneval,True,True,10.0,3.0,80.85194998625511
+base,humaneval,HumanEval/86,humaneval,True,True,10.0,2.0,100.0
+base,humaneval,HumanEval/87,humaneval,True,True,10.0,3.0,71.3248044092224
+base,humaneval,HumanEval/88,humaneval,True,True,8.33,2.0,83.84649914688721
+base,humaneval,HumanEval/89,humaneval,True,True,8.57,4.0,87.92931257171143
+base,humaneval,HumanEval/90,humaneval,True,True,8.0,2.0,88.35947625961509
+base,humaneval,HumanEval/91,humaneval,True,True,8.57,3.0,93.19749250963298
+base,humaneval,HumanEval/92,humaneval,True,True,0.0,6.0,45.33285543283565
+base,humaneval,HumanEval/93,humaneval,True,True,6.67,4.0,86.15800077068272
+base,humaneval,HumanEval/94,humaneval,True,True,9.09,4.0,64.62757067977226
+base,humaneval,HumanEval/95,humaneval,True,True,5.0,5.0,83.07699811487917
+base,humaneval,HumanEval/96,humaneval,True,True,9.29,3.0,62.47738043390467
+base,humaneval,HumanEval/97,humaneval,True,True,6.0,1.0,75.06303511714054
+base,humaneval,HumanEval/98,humaneval,True,True,10.0,4.0,58.00923957657982
+base,humaneval,HumanEval/99,humaneval,True,True,8.0,2.0,67.80113938513199
+base,humaneval,HumanEval/100,humaneval,True,True,10.0,2.0,53.65359371175479
+base,humaneval,HumanEval/101,humaneval,True,True,5.0,2.0,64.97585037173553
+base,humaneval,HumanEval/102,humaneval,True,True,10.0,5.0,91.41215319572491
+base,humaneval,HumanEval/103,humaneval,True,True,6.67,2.0,68.90631802221273
+base,humaneval,HumanEval/104,humaneval,True,True,8.89,1.0,67.98489242029967
+base,humaneval,HumanEval/105,humaneval,True,True,5.19,4.0,72.95452349762294
+base,humaneval,HumanEval/106,humaneval,True,True,8.75,3.0,93.84143532956705
+base,humaneval,HumanEval/107,humaneval,True,True,9.09,4.0,79.485839720997
+base,humaneval,HumanEval/108,humaneval,True,True,8.33,3.0,91.04551102431988
+base,humaneval,HumanEval/109,humaneval,True,True,7.06,8.0,83.9547560737714
+base,humaneval,HumanEval/110,humaneval,True,True,5.0,6.0,70.64669313597997
+base,humaneval,HumanEval/111,humaneval,True,True,5.0,4.0,84.21557873357429
+base,humaneval,HumanEval/112,humaneval,True,True,5.0,3.0,100.0
+base,humaneval,HumanEval/113,humaneval,True,True,8.33,4.0,85.84270214972426
+base,humaneval,HumanEval/114,humaneval,True,True,5.56,3.0,98.60902421263637
+base,humaneval,HumanEval/115,humaneval,True,True,10.0,2.0,81.85633424453339
+base,humaneval,HumanEval/116,humaneval,True,True,10.0,1.0,100.0
+base,humaneval,HumanEval/117,humaneval,True,True,10.0,4.0,73.57117501632806
+base,humaneval,HumanEval/118,humaneval,True,True,10.0,5.0,68.40725705546355
+base,humaneval,HumanEval/119,humaneval,True,True,9.38,3.0,86.97499086171193
+base,humaneval,HumanEval/120,humaneval,True,True,7.5,1.0,100.0
+base,humaneval,HumanEval/121,humaneval,True,True,5.0,4.0,64.28801763794502
+base,humaneval,HumanEval/122,humaneval,True,True,10.0,3.0,58.0470512057429
+base,humaneval,HumanEval/123,humaneval,True,True,8.46,3.0,86.62320774361827
+base,humaneval,HumanEval/124,humaneval,True,True,7.37,13.0,77.9878496842776
+base,humaneval,HumanEval/125,humaneval,True,True,5.0,6.0,87.30119295351628
+base,humaneval,HumanEval/126,humaneval,True,True,8.57,4.0,74.82773797459788
+base,humaneval,HumanEval/127,humaneval,True,True,7.65,3.5,58.33668430882861
+base,humaneval,HumanEval/128,humaneval,True,True,6.67,4.0,62.82290769087545
+base,humaneval,HumanEval/129,humaneval,True,True,7.27,5.0,53.37765488550698
+base,humaneval,HumanEval/130,humaneval,True,True,8.46,6.0,81.8734395953343
+base,humaneval,HumanEval/131,humaneval,True,True,10.0,4.0,92.92614293384425
+base,humaneval,HumanEval/132,humaneval,True,True,10.0,6.0,87.39922526616739
+base,humaneval,HumanEval/133,humaneval,True,True,10.0,2.0,64.3595984114544
+base,humaneval,HumanEval/134,humaneval,True,True,4.29,4.0,78.7153197732458
+base,humaneval,HumanEval/135,humaneval,True,True,10.0,3.0,74.88675298233962
+base,humaneval,HumanEval/136,humaneval,True,True,10.0,7.0,92.36653272251408
+base,humaneval,HumanEval/137,humaneval,True,True,9.0,5.0,97.61544214321998
+base,humaneval,HumanEval/138,humaneval,True,True,5.0,2.0,65.34397890176396
+base,humaneval,HumanEval/139,humaneval,True,True,10.0,2.0,89.56161935245109
+base,humaneval,HumanEval/140,humaneval,True,True,8.24,7.0,86.16807142500596
+base,humaneval,HumanEval/141,humaneval,True,True,7.5,7.0,78.46413091148834
+base,humaneval,HumanEval/142,humaneval,True,True,6.25,4.0,88.51644663265314
+base,humaneval,HumanEval/143,humaneval,True,True,9.17,3.0,63.937755295426065
+base,humaneval,HumanEval/144,humaneval,True,True,6.67,1.0,86.24621092165407
+base,humaneval,HumanEval/146,humaneval,True,True,8.75,5.0,91.92253798022145
+base,humaneval,HumanEval/147,humaneval,True,True,7.14,6.0,81.46778503623403
+base,humaneval,HumanEval/148,humaneval,True,True,7.14,2.0,76.53127262941612
+base,humaneval,HumanEval/149,humaneval,True,True,6.0,3.0,100.0
+base,humaneval,HumanEval/150,humaneval,True,True,10.0,2.0,94.82532016807595
+base,humaneval,HumanEval/151,humaneval,True,True,10.0,5.0,48.82151683893276
+base,humaneval,HumanEval/152,humaneval,True,True,10.0,2.0,88.42299174457497
+base,humaneval,HumanEval/153,humaneval,True,True,9.23,3.0,66.96033565031739
+base,humaneval,HumanEval/154,humaneval,True,True,8.33,3.0,91.46862984561528
+base,humaneval,HumanEval/155,humaneval,True,True,10.0,3.0,94.81360932054666
+base,humaneval,HumanEval/156,humaneval,True,True,7.5,3.0,96.70864741225141
+base,humaneval,HumanEval/157,humaneval,True,True,6.67,1.0,53.222528635652594
+base,humaneval,HumanEval/158,humaneval,True,True,10.0,5.0,85.11572927699903
+base,humaneval,HumanEval/159,humaneval,True,True,7.5,1.0,48.94869598952729
+base,humaneval,HumanEval/160,humaneval,True,True,9.29,7.0,75.239088148182
+base,humaneval,HumanEval/161,humaneval,True,True,5.0,5.0,75.97796887855532
+base,humaneval,HumanEval/162,humaneval,True,True,10.0,2.0,100.0
+base,humaneval,HumanEval/163,humaneval,True,True,4.29,4.0,80.58356902405386
+Run 1,prompts,P1,generation_code,True,True,10.0,4.0,68.90953500996966
+Run 1,prompts,P2,generation_code,True,True,9.0,4.0,88.65164467979245
+Run 1,prompts,P3,generation_code,True,True,10.0,1.0,100.0
+Run 1,prompts,P4,generation_code,True,True,10.0,3.0,84.44724042799471
+Run 1,prompts,P5,completion_code,True,True,8.57,3.0,69.87409083132408
+Run 1,prompts,P6,completion_code,True,True,3.33,1.5,75.40570535355832
+Run 1,prompts,P12,refactoring,True,True,10.0,3.0,84.69319837885878
+Run 1,prompts,P13,refactoring,True,True,10.0,1.0,88.5574946685516
+Run 1,humaneval,HumanEval/0,humaneval,True,True,8.57,4.0,95.21435727015015
+Run 1,humaneval,HumanEval/1,humaneval,True,True,8.75,5.0,88.2330314418636
+Run 1,humaneval,HumanEval/2,humaneval,True,True,10.0,1.0,65.11035329571214
+Run 1,humaneval,HumanEval/3,humaneval,True,True,8.75,3.0,96.41268794345224
+Run 1,humaneval,HumanEval/4,humaneval,True,True,7.14,3.0,92.3308225614867
+Run 1,humaneval,HumanEval/5,humaneval,True,True,8.75,3.0,100.0
+Run 1,humaneval,HumanEval/6,humaneval,True,True,8.24,7.0,85.43563616218016
+Run 1,humaneval,HumanEval/7,humaneval,True,True,10.0,3.0,87.85234636161907
+Run 1,humaneval,HumanEval/8,humaneval,True,True,6.67,3.0,98.60902421263637
+Run 1,humaneval,HumanEval/9,humaneval,True,True,6.67,3.0,100.0
+Run 1,humaneval,HumanEval/10,humaneval,True,True,4.0,2.5,87.34579694326901
+Run 1,humaneval,HumanEval/11,humaneval,True,True,7.5,2.0,100.0
+Run 1,humaneval,HumanEval/12,humaneval,True,True,7.27,4.0,97.1432309287372
+Run 1,humaneval,HumanEval/13,humaneval,True,True,3.33,2.0,98.92806439851111
+Run 1,humaneval,HumanEval/14,humaneval,True,True,10.0,2.0,99.65108917260686
+Run 1,humaneval,HumanEval/15,humaneval,True,True,10.0,1.0,72.06769654236032
+Run 1,humaneval,HumanEval/16,humaneval,True,True,5.0,1.0,100.0
+Run 1,humaneval,HumanEval/17,humaneval,True,True,8.75,3.0,94.51796315016882
+Run 1,humaneval,HumanEval/18,humaneval,True,True,9.0,3.0,94.52928516995073
+Run 1,humaneval,HumanEval/19,humaneval,True,True,4.0,2.0,100.0
+Run 1,humaneval,HumanEval/20,humaneval,True,True,9.23,4.0,90.99122440927214
+Run 1,humaneval,HumanEval/21,humaneval,True,True,10.0,2.0,98.57814007788718
+Run 1,humaneval,HumanEval/22,humaneval,True,True,10.0,3.0,100.0
+Run 1,humaneval,HumanEval/23,humaneval,True,True,10.0,1.0,100.0
+Run 1,humaneval,HumanEval/24,humaneval,True,True,7.5,3.0,99.19129947914296
+Run 1,humaneval,HumanEval/25,humaneval,True,True,9.0,3.0,90.63611261490203
+Run 1,humaneval,HumanEval/26,humaneval,True,True,10.0,3.0,100.0
+Run 1,humaneval,HumanEval/27,humaneval,True,True,10.0,3.0,100.0
+Run 1,humaneval,HumanEval/28,humaneval,True,True,10.0,1.0,100.0
+Run 1,humaneval,HumanEval/29,humaneval,True,True,10.0,3.0,100.0
+Run 1,humaneval,HumanEval/30,humaneval,True,True,0.0,3.0,96.21003858557296
+Run 1,humaneval,HumanEval/31,humaneval,True,True,10.0,4.0,67.90485356368035
+Run 1,humaneval,HumanEval/32,humaneval,True,True,9.09,3.0,79.07975622434311
+Run 1,humaneval,HumanEval/33,humaneval,True,True,1.67,4.0,91.11519417509926
+Run 1,humaneval,HumanEval/34,humaneval,True,True,0.0,1.0,100.0
+Run 1,humaneval,HumanEval/35,humaneval,True,True,10.0,1.0,100.0
+Run 1,humaneval,HumanEval/36,humaneval,True,True,5.0,4.0,66.90704879184777
+Run 1,humaneval,HumanEval/37,humaneval,True,True,3.64,4.0,95.85163782117661
+Run 1,humaneval,HumanEval/38,humaneval,True,True,10.0,4.0,79.26033056324485
+Run 1,humaneval,HumanEval/39,humaneval,True,True,7.78,3.0,85.83060949322581
+Run 1,humaneval,HumanEval/40,humaneval,True,True,9.29,5.0,84.07893692285404
+Run 1,humaneval,HumanEval/41,humaneval,True,True,0.0,1.0,77.3520933859696
+Run 1,humaneval,HumanEval/42,humaneval,True,True,10.0,2.0,84.58174335197131
+Run 1,humaneval,HumanEval/43,humaneval,True,True,10.0,3.0,75.60345168368548
+Run 1,humaneval,HumanEval/44,humaneval,True,True,7.78,4.0,88.15560963503435
+Run 1,humaneval,HumanEval/45,humaneval,True,True,10.0,1.0,87.57780306496
+Run 1,humaneval,HumanEval/46,humaneval,True,True,2.73,5.0,84.18732148361526
+Run 1,humaneval,HumanEval/47,humaneval,True,True,3.75,2.0,93.13456775291489
+Run 1,humaneval,HumanEval/48,humaneval,True,True,10.0,1.0,50.35217716849601
+Run 1,humaneval,HumanEval/49,humaneval,True,True,0.0,1.0,100.0
+Run 1,humaneval,HumanEval/50,humaneval,True,True,10.0,2.0,85.16136508223657
+Run 1,humaneval,HumanEval/51,humaneval,True,True,10.0,3.0,67.73115796691512
+Run 1,humaneval,HumanEval/52,humaneval,True,True,10.0,2.0,84.58174335197131
+Run 1,humaneval,HumanEval/53,humaneval,True,True,10.0,1.0,72.06769654236032
+Run 1,humaneval,HumanEval/54,humaneval,True,True,10.0,1.0,68.00016381486833
+Run 1,humaneval,HumanEval/55,humaneval,True,True,4.44,3.0,95.39048552745972
+Run 1,humaneval,HumanEval/56,humaneval,True,True,10.0,6.0,87.15678380322372
+Run 1,humaneval,HumanEval/57,humaneval,True,True,0.0,4.0,80.52459446468073
+Run 1,humaneval,HumanEval/58,humaneval,True,True,0.0,1.0,96.47904443352617
+Run 1,humaneval,HumanEval/59,humaneval,True,True,5.56,3.0,94.35886943076466
+Run 1,humaneval,HumanEval/60,humaneval,True,True,10.0,1.0,57.383387077471
+Run 1,humaneval,HumanEval/61,humaneval,True,True,10.0,4.0,89.09435456102953
+Run 1,humaneval,HumanEval/62,humaneval,True,True,0.0,2.0,85.87285774682948
+Run 1,humaneval,HumanEval/63,humaneval,True,True,4.55,4.0,87.51648535302243
+Run 1,humaneval,HumanEval/64,humaneval,True,True,10.0,5.0,78.29346683452073
+Run 1,humaneval,HumanEval/65,humaneval,True,True,8.33,2.0,90.39670987704434
+Run 1,humaneval,HumanEval/66,humaneval,True,True,5.0,3.0,100.0
+Run 1,humaneval,HumanEval/67,humaneval,True,True,10.0,1.0,72.88050362507187
+Run 1,humaneval,HumanEval/68,humaneval,True,True,9.23,6.0,65.17764946033375
+Run 1,humaneval,HumanEval/69,humaneval,True,True,7.5,4.0,89.18033088379273
+Run 1,humaneval,HumanEval/70,humaneval,True,True,10.0,4.0,100.0
+Run 1,humaneval,HumanEval/71,humaneval,True,True,5.71,4.0,69.2297794945046
+Run 1,humaneval,HumanEval/72,humaneval,True,True,5.0,2.0,50.92097465064461
+Run 1,humaneval,HumanEval/73,humaneval,True,True,9.0,3.0,91.30480091568683
+Run 1,humaneval,HumanEval/74,humaneval,True,True,10.0,4.0,55.38860763013117
+Run 1,humaneval,HumanEval/75,humaneval,True,True,8.95,7.0,82.25084340927724
+Run 1,humaneval,HumanEval/76,humaneval,True,True,6.67,1.0,100.0
+Run 1,humaneval,HumanEval/77,humaneval,True,True,10.0,1.0,51.059939114468
+Run 1,humaneval,HumanEval/78,humaneval,True,True,10.0,3.0,77.4375319630193
+Run 1,humaneval,HumanEval/79,humaneval,True,True,7.78,3.0,91.53905116041669
+Run 1,humaneval,HumanEval/80,humaneval,True,True,10.0,3.0,45.325122580154854
+Run 1,humaneval,HumanEval/81,humaneval,True,True,9.29,14.0,79.2969852794968
+Run 1,humaneval,HumanEval/82,humaneval,True,True,10.0,1.0,94.02189753215634
+Run 1,humaneval,HumanEval/83,humaneval,True,True,7.5,2.0,99.50639667948106
+Run 1,humaneval,HumanEval/84,humaneval,True,True,6.67,2.0,100.0
+Run 1,humaneval,HumanEval/85,humaneval,True,True,10.0,3.0,80.85194998625511
+Run 1,humaneval,HumanEval/86,humaneval,True,True,10.0,2.0,100.0
+Run 1,humaneval,HumanEval/87,humaneval,True,True,10.0,3.0,71.3248044092224
+Run 1,humaneval,HumanEval/88,humaneval,True,True,8.57,2.0,87.18074582136883
+Run 1,humaneval,HumanEval/89,humaneval,True,True,8.75,2.0,87.40589037115814
+Run 1,humaneval,HumanEval/90,humaneval,True,True,8.0,2.0,88.35947625961509
+Run 1,humaneval,HumanEval/91,humaneval,True,True,5.0,3.0,63.681546342865495
+Run 1,humaneval,HumanEval/92,humaneval,True,True,0.0,6.0,45.33285543283565
+Run 1,humaneval,HumanEval/93,humaneval,True,True,7.14,5.0,84.55585065513294
+Run 1,humaneval,HumanEval/94,humaneval,True,True,10.0,5.0,88.98540474390082
+Run 1,humaneval,HumanEval/95,humaneval,True,True,8.33,7.0,79.32124079705308
+Run 1,humaneval,HumanEval/96,humaneval,True,True,10.0,3.0,62.47738043390467
+Run 1,humaneval,HumanEval/97,humaneval,True,True,10.0,1.0,51.85269872430772
+Run 1,humaneval,HumanEval/98,humaneval,True,True,10.0,4.0,58.00923957657982
+Run 1,humaneval,HumanEval/99,humaneval,True,True,8.33,2.0,72.56117506833883
+Run 1,humaneval,HumanEval/100,humaneval,True,True,10.0,2.0,53.65359371175479
+Run 1,humaneval,HumanEval/101,humaneval,True,True,5.0,1.0,100.0
+Run 1,humaneval,HumanEval/102,humaneval,True,True,8.89,7.0,89.76298576361735
+Run 1,humaneval,HumanEval/103,humaneval,True,True,8.0,2.0,82.3831122306999
+Run 1,humaneval,HumanEval/104,humaneval,True,True,8.89,3.0,91.62551692405314
+Run 1,humaneval,HumanEval/105,humaneval,True,True,5.0,4.0,51.78276345500607
+Run 1,humaneval,HumanEval/106,humaneval,True,True,6.67,3.0,68.38845342753201
+Run 1,humaneval,HumanEval/107,humaneval,True,True,9.09,4.0,79.485839720997
+Run 1,humaneval,HumanEval/108,humaneval,True,True,8.33,3.0,91.04551102431988
+Run 1,humaneval,HumanEval/109,humaneval,True,True,8.0,3.0,44.816137775790416
+Run 1,humaneval,HumanEval/110,humaneval,True,True,10.0,6.0,85.04946409579298
+Run 1,humaneval,HumanEval/111,humaneval,True,True,8.57,4.0,89.23262017436357
+Run 1,humaneval,HumanEval/112,humaneval,True,True,6.67,3.0,57.18819159426501
+Run 1,humaneval,HumanEval/113,humaneval,True,True,8.33,4.0,85.84270214972426
+Run 1,humaneval,HumanEval/114,humaneval,True,True,8.89,3.0,98.60902421263637
+Run 1,humaneval,HumanEval/115,humaneval,True,True,10.0,2.0,81.85633424453339
+Run 1,humaneval,HumanEval/116,humaneval,True,True,10.0,1.0,100.0
+Run 1,humaneval,HumanEval/117,humaneval,True,True,8.75,7.0,83.778902926808
+Run 1,humaneval,HumanEval/118,humaneval,True,True,10.0,5.0,76.58720821646989
+Run 1,humaneval,HumanEval/119,humaneval,True,True,9.23,3.0,86.83383237942552
+Run 1,humaneval,HumanEval/120,humaneval,True,True,10.0,1.0,53.976285856726896
+Run 1,humaneval,HumanEval/121,humaneval,True,True,5.0,4.0,64.28801763794502
+Run 1,humaneval,HumanEval/122,humaneval,True,True,6.67,3.0,58.0470512057429
+Run 1,humaneval,HumanEval/123,humaneval,True,True,9.23,3.0,86.62320774361827
+Run 1,humaneval,HumanEval/124,humaneval,True,True,8.57,2.0,100.0
+Run 1,humaneval,HumanEval/125,humaneval,True,True,5.0,6.0,87.30119295351628
+Run 1,humaneval,HumanEval/126,humaneval,True,True,10.0,3.0,61.93662028152534
+Run 1,humaneval,HumanEval/127,humaneval,True,True,10.0,5.0,81.32213360959479
+Run 1,humaneval,HumanEval/128,humaneval,True,True,6.92,5.0,62.00858319753839
+Run 1,humaneval,HumanEval/129,humaneval,True,True,0.0,1.0,100.0
+Run 1,humaneval,HumanEval/130,humaneval,True,True,6.67,6.0,82.73234883248388
+Run 1,humaneval,HumanEval/131,humaneval,True,True,10.0,4.0,92.92614293384425
+Run 1,humaneval,HumanEval/132,humaneval,True,True,10.0,6.0,89.2398737467632
+Run 1,humaneval,HumanEval/133,humaneval,True,True,10.0,2.0,64.3595984114544
+Run 1,humaneval,HumanEval/134,humaneval,True,True,10.0,2.0,51.34258705386586
+Run 1,humaneval,HumanEval/135,humaneval,True,True,10.0,3.0,86.02508875629324
+Run 1,humaneval,HumanEval/136,humaneval,True,True,10.0,7.0,92.36653272251408
+Run 1,humaneval,HumanEval/137,humaneval,True,True,8.0,5.0,95.43246655552737
+Run 1,humaneval,HumanEval/138,humaneval,True,True,5.0,2.0,65.34397890176396
+Run 1,humaneval,HumanEval/139,humaneval,True,True,10.0,2.0,89.56161935245109
+Run 1,humaneval,HumanEval/140,humaneval,True,True,10.0,7.0,84.38340934350434
+Run 1,humaneval,HumanEval/141,humaneval,True,True,9.29,2.0,88.12810145569081
+Run 1,humaneval,HumanEval/142,humaneval,True,True,6.25,4.0,88.51644663265314
+Run 1,humaneval,HumanEval/143,humaneval,True,True,9.17,3.0,82.99179369238162
+Run 1,humaneval,HumanEval/144,humaneval,True,True,8.33,1.0,79.22443851370763
+Run 1,humaneval,HumanEval/145,humaneval,True,True,10.0,2.0,100.0
+Run 1,humaneval,HumanEval/146,humaneval,True,True,8.75,5.0,91.92253798022145
+Run 1,humaneval,HumanEval/147,humaneval,True,True,6.36,6.0,84.80882984006696
+Run 1,humaneval,HumanEval/148,humaneval,True,True,10.0,2.0,74.06768719657319
+Run 1,humaneval,HumanEval/149,humaneval,True,True,10.0,3.0,56.40665635981522
+Run 1,humaneval,HumanEval/150,humaneval,True,True,10.0,4.0,95.82697801568955
+Run 1,humaneval,HumanEval/151,humaneval,True,True,10.0,5.0,48.82151683893276
+Run 1,humaneval,HumanEval/152,humaneval,True,True,0.0,2.0,55.65761347808438
+Run 1,humaneval,HumanEval/153,humaneval,True,True,9.23,3.0,88.08655185920486
+Run 1,humaneval,HumanEval/154,humaneval,True,True,8.33,3.0,91.46862984561528
+Run 1,humaneval,HumanEval/155,humaneval,True,True,10.0,3.0,98.07426930156466
+Run 1,humaneval,HumanEval/156,humaneval,True,True,7.5,3.0,97.47143822209036
+Run 1,humaneval,HumanEval/157,humaneval,True,True,10.0,1.0,48.81833405381242
+Run 1,humaneval,HumanEval/158,humaneval,True,True,10.0,5.0,91.85344636878152
+Run 1,humaneval,HumanEval/159,humaneval,True,True,7.5,1.0,48.94869598952729
+Run 1,humaneval,HumanEval/160,humaneval,True,True,9.29,7.0,75.239088148182
+Run 1,humaneval,HumanEval/161,humaneval,True,True,8.18,6.0,95.56997704568724
+Run 1,humaneval,HumanEval/162,humaneval,True,True,10.0,2.0,100.0
+Run 1,humaneval,HumanEval/163,humaneval,True,True,8.33,4.0,89.60523689267505

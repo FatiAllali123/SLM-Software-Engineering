@@ -2,7 +2,7 @@
 
 Partie « fine-tuning » du projet *Efficient Small Language Models for Intelligent Software Engineering, Testing and DevOps*.
 
-**Statut : en cours.** Les résultats ci-dessous sont **mesurés** (fichiers dans `results/`). Les hypothèses et les expériences prévues sont signalées comme telles. Les cases marquées `[À COMPLÉTER]` attendent un résultat qui n'existe pas encore.
+**Statut : terminé (version gelée : étiquette `finetune-v1`, empreintes dans `MANIFEST.json`).** Les résultats ci-dessous sont **mesurés** (fichiers dans `results/`). Les hypothèses et les expériences non réalisées sont signalées comme telles.
 
 ## 1. Question de recherche
 
@@ -19,39 +19,32 @@ Choix de cadrage :
 ```
 finetuning/
 ├── README.md
+├── MANIFEST.json                       empreintes sha256 des artefacts figés (adaptateur, données, rapport), commit, versions
+├── make_manifest.py                    génère MANIFEST.json
 ├── prepare_data.py                     préparation des données du Run 1 (décontamination, split, format)
 ├── prepare_data_run3.py                mélange de tâches du Run 3 (6 sources, décontamination, secrets)
+├── run1_report.json                    rapport d'entraînement du Run 1
 ├── RUN3_PREREGISTRATION.md             critères du Run 3, écrits avant l'entraînement
 ├── RUN3_SCALING_PREREGISTRATION.md     critères de l'adaptateur réduit, écrits avant l'exécution
-├── data/
-│   ├── report.json                     rapport de décontamination
-│   ├── removed_row_ids.json            lignes retirées
-│   ├── SHA256SUMS.txt                  empreintes de train.jsonl et val.jsonl
-│   ├── source_revisions.json           révisions figées du dataset et du modèle
-│   └── secret_scan_report.json         scan de secrets
-├── notebooks/
-│   ├── dry_run.ipynb                   essai court (30 pas)
-│   ├── train_run1.ipynb                entraînement Run 1
-│   ├── eval_finetuned.ipynb            évaluation (variants : ft_bf16, base)
-│   ├── eval_quant_finetuned.ipynb      quantization du modèle fine-tuné (fp16 / INT8 / nf4)
-│   ├── eval_humaneval164.ipynb         HumanEval greedy sur les 164 problèmes (base et fine-tuné)
-│   ├── train_run2a.ipynb, train_run3.ipynb
-│   ├── eval_run2a.ipynb, eval_run3.ipynb
-│   ├── eval_se_tasks.ipynb             benchmark automatique de tâches de génie logiciel
-│   └── eval_run3_scaled.ipynb          adaptateur Run 3 à force réduite
+├── TOKEN_OPT_PREREGISTRATION.md        critères de l'expérience E1, écrits avant les runs
+├── adapters/                           adaptateur LoRA du Run 1 (adapter_model.safetensors, adapter_config.json, tokenizer)
 ├── configs/pip_freeze_finetune.txt     versions de l'environnement d'entraînement
+├── data/                               train.jsonl, val.jsonl, rapport de décontamination, scan de secrets,
+│                                       SHA256SUMS.txt, source_revisions.json, run3/
+├── handoff/                            contrôle d'intégration du backend : PROTOCOL.md, réponses de référence, comparaisons
+├── notebooks/                          un notebook par étape (entraînements, évaluations, quantization, E1, scan de secrets) ;
+│                                       executed/ : copies exécutées
 ├── results/
-│   ├── dry_run_report.json
-│   ├── run1_report.json
-│   ├── run1/                           évaluation bf16 : fine-tuné et run de contrôle
-│   │   ├── graded/                     résultats avec notes manuelles (aveugle)
-│   │   └── blind_grading/              feuille de notation, notes brutes, clé
+│   ├── summary_all_runs.csv
+│   ├── run1/                           évaluation bf16 : fine-tuné et run de contrôle (graded/, blind_grading/)
+│   ├── run2a/, run3/                   évaluations des runs non acceptés (run3/ : scaling_alpha050/, se_tasks/)
 │   ├── quant_ft/                       évaluation quantizée du modèle fine-tuné
-│   └── humaneval164/                   HumanEval complet, base et fine-tuné
-└── tools/                              scripts de dé-aveuglement et de score, se_bench.py, rescore_se.py
+│   ├── token_opt/                      expérience E1 (optimisation du prompt)
+│   └── code_quality/                   qualité du code généré (produit par tools/code_quality.py)
+└── tools/                              dé-aveuglement et score, se_bench.py, rescore_se.py, security_table.py, code_quality.py
 ```
 
-Non versionnés : `train.jsonl` et `val.jsonl` (le script les régénère, les empreintes prouvent l'identité), l'adaptateur `adapter_run1` (environ 67 Mo, partagé hors GitHub) et les dossiers de checkpoints.
+Dans le dépôt : les données préparées (`data/train.jsonl`, `data/val.jsonl`) et l'adaptateur du Run 1 (`adapters/`, 70,5 Mio) ; leurs empreintes sont dans `MANIFEST.json`. Non versionnés : les dossiers de checkpoints.
 
 ## 3. Données d'entraînement
 
@@ -178,13 +171,16 @@ Attribution : OpenCodeInstruct est sous licence CC BY 4.0 et stack-v3-devops sou
 - **Efficacité : dépend de la tâche.** Réponses 35 % plus courtes sur nos 15 prompts, mais 12 % plus longues sur HumanEval.
 - **Sécurité : pas de différence confirmée.** Sur les 9 prompts d'origine (V1 à V9), le modèle fine-tuné détecte moins de vulnérabilités que le modèle de base, dans les quatre précisions ; sur 30 prompts supplémentaires (V10 à V39), les deux modèles sont faibles et équivalents. Sur les 21 prompts vulnérables réunis : 11 détections pour le modèle de base, 7 pour le fine-tuné, écart non significatif (p = 0,29). Voir section 7.5.
 - **Quantization : se comporte comme pour le modèle de base.**
+- **Optimisation des tokens (E1) : aucune variante de prompt acceptée** selon les critères écrits avant, ni pour Run 1 ni pour la base (section 7.9). Une instruction « code seul » divise les tokens par 2 à 3 mais fait perdre 8 à 10 problèmes HumanEval.
+- **Qualité du code généré : pas de différence marquée** entre la base et Run 1 (section 7.10).
+- **Intégration : le backend du groupe reproduit Run 1** (10/10 réponses identiques, section 7.11).
 - **Run 2A (learning rate 1e-4, un seul changement) : non accepté.** HumanEval complet 110/164 contre 116/164 pour le modèle de base, donc un entraînement plus doux n'améliore pas la correction (section 5.1).
 - **Run 3 (mélange de tâches de génie logiciel) : non accepté.** HumanEval complet 102/164 contre 116/164 (−8,5 points, p = 0,020 : perte significative). Sur le benchmark de tâches, son avantage apparent venait du format imposé ; quand le format est libre, le modèle de base écrit plus souvent des tests corrects (section 7.6).
 - **Adaptateur du Run 3 à force réduite (coefficient 0,5) : non satisfaisant** selon les critères écrits avant (section 7.7).
 
 ### 7.1 Correction
 
-**HumanEval complet, 164 problèmes, greedy** (`results/humaneval164/`, analyse avec `tools/compare_humaneval.py`) :
+**HumanEval complet, 164 problèmes, greedy** (fichiers `results/token_opt/e1_humaneval164_base_S.json` et `results/token_opt/e1_humaneval164_ft_bf16_S.json` ; recalculés à partir de ces fichiers : 116 et 114 réussis, 12 gagnés, 14 perdus, McNemar exact p = 0,845, ce qui retrouve les résultats de l'exécution du 14 au 17 novembre) :
 
 | Mesure | Base | Fine-tuné |
 | --- | --- | --- |
@@ -253,11 +249,11 @@ Mêmes 15 prompts et mêmes 20 problèmes HumanEval que l'expérience de quantiz
 - Le test automatique P1 à P6 donne 6/6 en nf4 : c'est un artefact du test de P5 (faux échec connu), pas une amélioration.
 - Le test de mots-clés sur les prompts de sécurité est trop grossier (il compte V4 comme trouvé pour le bf16 alors que la notation humaine le classe manqué) : **ne pas le rapporter comme résultat de détection**.
 - Détection de vulnérabilités (V1 à V9) du modèle de base et du fine-tuné sous quantization : voir section 7.5.
-- Détection de bugs (P7 à P9) du fine-tuné quantizé : nf4 donne 0,50 / 0,50 / 0,50 (précision / rappel / F1) contre 0,67 / 1,00 / 0,80 pour bf16, fp16 et INT8 (notes du second correcteur, 3 prompts seulement) `[À COMPLÉTER : relire avec le groupe]`.
+- Détection de bugs (P7 à P9) du fine-tuné quantizé : nf4 donne 0,50 / 0,50 / 0,50 (précision / rappel / F1) contre 0,67 / 1,00 / 0,80 pour bf16, fp16 et INT8 (notes du second correcteur, 3 prompts seulement ; non relues par le groupe).
 
 ### 7.5 Sécurité : détection de vulnérabilités (notation humaine aveugle)
 
-Deux jeux : les 9 prompts d'origine (6 vulnérables, 3 sûrs) et 30 prompts supplémentaires écrits par un membre de l'équipe (15 vulnérables V10 à V24, 15 sûrs V25 à V39, chaque snippet sûr étant la version corrigée d'un snippet vulnérable). Règle du second jeu : un faux type de faille compte comme manqué (FN) ; un faux type inventé sur un code sûr compte comme fausse alerte (FP). Notateurs : `[À COMPLÉTER : qui a noté quelle feuille]`. Sur 20 réponses notées par deux personnes, l'accord est de 19/20 (kappa de Cohen 0,93) ; sur les 18 réponses bf16 des 9 prompts d'origine, l'accord entre deux correcteurs est de 17/18 (le désaccord porte sur V6, une réponse qui se contredit).
+Deux jeux : les 9 prompts d'origine (6 vulnérables, 3 sûrs) et 30 prompts supplémentaires écrits par un membre de l'équipe (15 vulnérables V10 à V24, 15 sûrs V25 à V39, chaque snippet sûr étant la version corrigée d'un snippet vulnérable). Règle du second jeu : un faux type de faille compte comme manqué (FN) ; un faux type inventé sur un code sûr compte comme fausse alerte (FP). Notateurs : membres de l'équipe, selon `benchmarking/grille_notation.md` (leurs noms ne sont pas consignés dans ce document). Sur 20 réponses notées par deux personnes, l'accord est de 19/20 (kappa de Cohen 0,93) ; sur les 18 réponses bf16 des 9 prompts d'origine, l'accord entre deux correcteurs est de 17/18 (le désaccord porte sur V6, une réponse qui se contredit).
 
 **V1 à V9, une seule grille de notation, base contre fine-tuné :**
 
@@ -292,7 +288,7 @@ Les deux modèles ne trouvent que 5 des 15 vulnérabilités et signalent à tort
 
 ### 7.6 Benchmark automatique de tâches de génie logiciel (Run 3 contre modèle de base)
 
-Benchmark construit sur les 164 problèmes HumanEval (`tools/se_bench.py`, notebook `eval_se_tasks.ipynb`), sans notation humaine : **correction de bugs** (un bug injecté, détecté par les tests officiels ; le modèle renvoie la fonction corrigée, jugée par ces tests ; 145 problèmes), **génération de tests** (validité, couverture de lignes, score de mutation), **docstrings** (82 problèmes), **Dockerfile et GitHub Actions** (20 spécifications chacun, jugées par analyse syntaxique et respect des exigences). Tous les modèles reçoivent exactement les mêmes prompts, en bf16, greedy. Le jeu de mutants est identique pour tous (empreinte `4ab436bd…`). Le code généré est exécuté dans un sous-processus avec limite de temps (ce n'est pas un bac à sable).
+Benchmark construit sur les 164 problèmes HumanEval (`tools/se_bench.py`, notebook `notebooks/eval-se-tasks.ipynb`), sans notation humaine : **correction de bugs** (un bug injecté, détecté par les tests officiels ; le modèle renvoie la fonction corrigée, jugée par ces tests ; 145 problèmes), **génération de tests** (validité, couverture de lignes, score de mutation), **docstrings** (82 problèmes), **Dockerfile et GitHub Actions** (20 spécifications chacun, jugées par analyse syntaxique et respect des exigences). Tous les modèles reçoivent exactement les mêmes prompts, en bf16, greedy. Le jeu de mutants est identique pour tous (empreinte `4ab436bd…`). Le code généré est exécuté dans un sous-processus avec limite de temps (ce n'est pas un bac à sable).
 
 Résultats **corrigés** (voir le journal des corrections ci-dessous) :
 
@@ -308,17 +304,6 @@ Résultats **corrigés** (voir le journal des corrections ci-dessous) :
 | Dockerfile valide / exigences respectées | 100 % / 93,5 % | 100 % / 96,9 % | non testée |
 | GitHub Actions valide / exigences respectées | 100 % / 99,4 % | 100 % / 100 % | non testée |
 | Tokens de sortie, correction de bugs / tests | 361,4 / 249,8 | 209,2 / 187,4 | non testée |
-
-
-### 1. All Runs
-
-| Run | Change vs Run 1 | Criterion Written Before Evaluating | Result | Decision |
-|---|---|---|---|---|
-| **Run 1** | Baseline: 6,000 examples, 1 epoch (375 steps), QLoRA r=16, lr 2e-4, seed 42 | None, exploratory first run | **HumanEval-164:** Base 116 (70.7%), fine-tuned 114 (69.5%), McNemar p = 0.845. **Tokens:** Base 229.6 on 15 prompts. **Security V10–V39:** Base 10/30, fine-tuned 12/30, p = 0.73. On V1–V9, recall is lower than base in all 4 precisions. | **Selected** as the fine-tuned model for the assistant (agreed 26 Nov), as the most defensible candidate. No measurable gain over base. |
-| **Run 2A** | Learning rate 1e-4, otherwise identical to Run 1 | HumanEval-164 ≥ 116 **and** tokens ≤ 85% of base | **HumanEval-164:** 110 vs base 116. **Tokens:** 154.0 vs 229.6 (67% of base). Token criterion met, correctness criterion not met. | **Not accepted** |
-| **Run 3** | Different training data (software-engineering task mix). Adapter SHA-256: `5e945e40…` (complete from manifest). | C1: HumanEval-164 ≥ 108. Other criteria: not specified. | **HumanEval-164:** 102/164 (62.2%) vs base 116, McNemar p = 0.020 (C1 fails). **Tokens:** 94.3 vs 229.6 (41% of base). **SE-Tasks:** Bugfix 43.4 vs 49.0 (difference CI: −3.4 to +15.2); lenient valid tests 50.6 vs 28.7; docstring 22.0 vs 40.2; strict valid tests and mutation score 0.0 vs 28.7 and 0.0 vs 28.3, respectively. Format effect: base model writes `unittest`. Security answers generated but not graded. | **Not accepted** |
-| **Run 3 – Adapter scaled to alpha 0.5** | No new training: Run 3 adapter with scaling reduced to 0.5. | S1, S2, S3: thresholds not specified. | **HumanEval:** 110/164 (S1 pass). **Strict tests:** 17.7 (S2 pass). **Lenient tests:** 17.7 vs base 50.6 (S3 fails). | **Not accepted** |
-
 
 
 **Lecture :**
@@ -343,10 +328,91 @@ Après le diagnostic du Run 3 (perte réelle de correction, pas un problème de 
 
 **Verdict : l'adaptateur réduit n'est pas satisfaisant** (les trois critères étaient requis). Pour mémoire : coefficient 0 = modèle de base, 116/164 ; coefficient 0,5 : 110/164 ; coefficient 1 = Run 3 : 102/164. La correction baisse de façon régulière quand on augmente la force de l'adaptateur. Pour les tests générés à 0,5, 33 réponses sur 164 s'arrêtent à la limite de 512 tokens (3 pour Run 3, 11 pour la base) et 35 sont rejetées pour erreur de syntaxe : le modèle intermédiaire produit des listes d'`assert` qui ne se terminent pas. Cette observation n'est pas expliquée.
 
+### 7.8 Récapitulatif de tous les runs
+
+| Run | Changement par rapport au Run 1 | Critère écrit avant l'évaluation | Résultat | Décision |
+| --- | --- | --- | --- | --- |
+| **Run 1** | Référence : 6 000 exemples, 1 epoch (375 pas), QLoRA r = 16, lr 2e-4, graine 42 | Aucun (premier essai exploratoire) | **HumanEval-164 :** base 116 (70,7 %), fine-tuné 114 (69,5 %), McNemar p = 0,845. **Tokens sur les 15 prompts :** 149,6 contre 229,6 pour la base (−35 %). **Sécurité V10–V39 :** base 10/30, fine-tuné 12/30, p = 0,73. Sur V1–V9, le rappel est inférieur à celui de la base dans les quatre précisions. | **Retenu** comme modèle fine-tuné de l'assistant (décision du 26 novembre), comme candidat le plus défendable. Aucun gain mesurable par rapport à la base. |
+| **Run 2A** | Learning rate 1e-4, le reste identique | HumanEval-164 ≥ 116 **et** tokens ≤ 85 % de la base | **HumanEval-164 :** 110 contre 116 pour la base. **Tokens :** 154,0 contre 229,6 (67 % de la base). Critère de tokens satisfait, critère de correction non satisfait. | **Non accepté** |
+| **Run 3** | Autres données (mélange de tâches de génie logiciel). Empreinte de l'adaptateur commençant par `5e945e40` | **C1 :** HumanEval-164 ≥ 108. **C2 :** gain d'au moins 5 points sur au moins 2 des 3 mesures principales du benchmark de tâches (intervalle bootstrap excluant 0). Accepté seulement si C1 et C2 sont satisfaits | **HumanEval-164 :** 102/164 (62,2 %) contre 116 pour la base, McNemar p = 0,020 (C1 non satisfait). **Tokens :** 94,3 contre 229,6 (41 %). **Tâches SE (base contre Run 3) :** correction de bugs 43,4 % contre 49,0 % ; tests valides au format `assert` imposé 0,0 % contre 28,7 % (effet de format) ; tests valides au format libre 50,6 % contre 28,7 % ; docstring correcte 22,0 % contre 40,2 %. Réponses de sécurité générées, non notées. | **Non accepté** |
+| **Run 3, adaptateur à force 0,5** | Aucun nouvel entraînement : mise à jour LoRA du Run 3 multipliée par 0,5 | **S1 :** HumanEval-164 ≥ 108. **S2 :** tests valides au format `assert`, au moins +10 points (intervalle excluant 0). **S3 :** tests valides au format libre, borne basse de l'intervalle au-dessus de −10 points. Les trois sont requis | HumanEval 110/164 (S1 satisfait) ; tests `assert` 17,7 % contre 0,0 % (S2 satisfait) ; tests au format libre 17,7 % contre 50,6 % pour la base (S3 non satisfait) | **Non accepté** |
+
+Trois entraînements ont été utilisés (Run 1, Run 2A, Run 3) ; l'adaptateur réduit n'a pas demandé d'entraînement. Aucun quatrième entraînement n'est prévu.
+
+### 7.9 Optimisation des tokens (expérience E1 : optimisation du prompt)
+
+**Question.** Une courte instruction ajoutée au prompt réduit-elle le nombre de tokens de sortie sans dégrader la correction ? Expérience préenregistrée dans `TOKEN_OPT_PREREGISTRATION.md` (commit `d24f0e685933447a5d5c3d95a6b4becccf5fd75f`), commitée avant tout run.
+
+**Conditions (textes figés).**
+- **S** : prompt standard.
+- **O1** : ajout de « Respond with only the code in a single Python code block. Do not add any explanation. » pour les tâches dont la réponse est du code (les autres tâches restent inchangées).
+- **O2** : ajout de « Be concise: give the answer first, then use at most three sentences of explanation. » pour toutes les tâches.
+
+**Protocole.** Modèle de base Qwen2.5-Coder-1.5B-Instruct en bf16 (témoin) et Run 1 (adaptateur fusionné, sha256 `02ec1511…`), décodage glouton, 512 tokens maximum, Kaggle Tesla T4, sans message système. Toutes les conditions d'un modèle tournent dans la même session. Jeux de test : les 15 prompts et HumanEval (164 problèmes). Versions des bibliothèques dans `results/token_opt/e1_meta_*.json`.
+
+**Critères préenregistrés** (une variante est acceptée seulement si les trois sont vérifiés) :
+- **T1** : tokens de sortie moyens sur les 15 prompts ≤ 70 % de S.
+- **T2** : réussites HumanEval-164 ≥ réussites de S − 3.
+- **T3** : réussites automatiques P1 à P6 ≥ celles de S.
+
+**Résultats (mesurés).**
+
+| Modèle | Condition | Tokens sortie (15 prompts) | Tokens sortie (HumanEval) | HumanEval réussis | Latence moyenne (15 prompts) | Verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| Base | S | 229,6 | 164,1 | 116 | 8,61 s | n/a |
+| Base | O1 | 87,0 (×0,38) | 67,4 (×0,41) | 106 (McNemar p = 0,110) | 3,33 s | refusé (T2) |
+| Base | O2 | 132,9 (×0,58) | 247,8 (×1,51) | 111 (p = 0,442) | 5,02 s | refusé (T2) |
+| Run 1 | S | 149,6 | 183,6 | 114 | 5,69 s | n/a |
+| Run 1 | O1 | 74,8 (×0,50) | 124,8 (×0,68) | 106 (p = 0,134) | 2,93 s | refusé (T2) |
+| Run 1 | O2 | 134,3 (×0,90) | 207,7 (×1,13) | 109 (p = 0,442) | 5,19 s | refusé (T1 et T2) |
+
+**Conclusion.** Selon nos critères préenregistrés, **aucune variante n'est acceptée**, ni pour Run 1 ni pour la base.
+- O1 réduit fortement les tokens et la latence, mais fait perdre 8 à 10 problèmes HumanEval. La baisse n'est pas significative prise seule, mais elle va dans le même sens pour les deux modèles.
+- O2 est moins efficace, et augmente même la longueur des réponses sur HumanEval (+51 % pour la base, +13 % pour Run 1).
+- Le fine-tuning de Run 1 produit déjà des réponses plus courtes que la base sur les mêmes 15 prompts (149,6 contre 229,6 tokens, −35 %), pour 2 problèmes HumanEval de moins (114 contre 116, non significatif).
+- Les conditions standard reproduisent les mesures précédentes (116 pour la base, 114 pour Run 1).
+
+**Reproductibilité.** La session de la base a été exécutée deux fois : les 45 réponses (15 prompts × 3 conditions) sont identiques mot pour mot, mais la latence moyenne varie d'environ 7 % entre les deux sessions (S : 9,28 s contre 8,61 s). Les différences de latence inférieures à environ 10 % ne sont donc pas interprétées. Les fichiers de la seconde session sont dans `results/token_opt/base_repeat_session/`.
+
+**Limites.**
+- T3 est faussé par le test automatique de P5 (recherche d'une chaîne fixe, faux échec connu) : P5 passe sous O1 et O2. Pour Run 1 sous O2, P4 échoue réellement mais P5 compense.
+- Seulement 15 prompts : les intervalles de confiance sont larges (par exemple ×0,32 à ×0,69 pour O1 sur Run 1).
+- La qualité des prompts P7 à P15 n'a pas été notée dans cette expérience.
+- Seulement deux variantes de prompt, écrites une seule fois, et une seule exécution par condition.
+- **E2 (réduction du contexte) était préenregistrée mais n'a pas été réalisée, faute de temps.**
+
+**Fichiers.** `results/token_opt/` (CSV des 15 prompts, JSON HumanEval, `e1_summary_*.csv`, `e1_criteria_*.json`, `e1_meta_*.json`) et notebooks `notebooks/token-opt-e1*.ipynb`.
+
+### 7.10 Qualité du code généré (base contre Run 1)
+
+Mesurée avec `tools/code_quality.py`, selon la même méthode que `benchmarking/notebooks/analyse_complementaire.ipynb` (mêmes constantes), sur les sorties de la condition standard de l'expérience E1 : 164 problèmes HumanEval et 15 prompts, décodage glouton, même session pour les deux modèles. Résultats dans `results/code_quality/`.
+
+| Mesure | Base | Run 1 |
+| --- | --- | --- |
+| Réponses contenant du code | 178 | 177 |
+| Code qui compile | 99,4 % | 100 % |
+| Code qui s'exécute sans erreur (définitions chargées) | 99,4 % | 100 % |
+| Réponses évaluées pour la qualité (compilent, tâches de code) | 171 | 172 |
+| Complexité cyclomatique moyenne (radon) | 3,37 | 3,19 |
+| Indice de maintenabilité moyen (radon, sur 100) | 81,35 | 82,88 |
+| Score pylint moyen (sur 10) | 7,96 | 7,97 |
+
+**Lecture.** Aucune différence marquée : une réponse de plus qui compile côté Run 1, des écarts faibles de complexité et de maintenabilité, un score pylint identique. Aucun test statistique n'a été fait. « S'exécute sans erreur » ne mesure pas la correction (c'est HumanEval, section 7.1).
+
+**Limites.** Le score pylint dépend de la version de l'outil (ces chiffres : pylint 4.2.0, radon 6.0.1, Python 3.12.3 ; versions enregistrées dans `results/code_quality/code_quality_meta.json`) et de la configuration : les codes C0114, C0115, C0116 et E0602 sont désactivés comme dans le notebook du groupe, ce qui masque les noms non définis. Les valeurs ne sont pas comparables avec le tableau du groupe, calculé sur 20 problèmes HumanEval.
+
+### 7.11 Contrôle d'intégration : le backend reproduit-il Run 1 ?
+
+Protocole écrit avant l'exécution (`handoff/PROTOCOL.md`) : 10 prompts (P1, P2, P7, P9, P10, P13, P14, HumanEval/0, HumanEval/6, V2) ; règle : au moins 8 réponses sur 10 identiques après normalisation des espaces, toute différence étant expliquée. Le backend du membre B (`RealLLMClient` et `QwenRun1Backend`, branche `feature/llm-client`) charge `Qwen/Qwen2.5-Coder-1.5B-Instruct` en bf16, fusionne l'adaptateur Run 1 (`merge_and_unload()`), utilise le tokenizer du modèle de base, aucun message système, décodage glouton, 512 tokens, Kaggle T4.
+
+**Résultat : 10 réponses sur 10 identiques** à la référence (`handoff/client_output_full.json` comparé à `handoff/reference_run1.json` avec `handoff/compare.py`). De plus, les 15 prompts P1 à P15 sont identiques à la référence, avec le même nombre de tokens de sortie. La règle est satisfaite.
+
+**Non couvert :** la vitesse (B a mesuré 20,76 contre 25,21 tokens/s, avec une mesure du temps différente, donc non comparable), HumanEval complet, les autres précisions (fp16 et nf4 non validées), les prompts avec message système. Les versions des bibliothèques côté backend n'ont pas été consignées.
+
 ## 8. Limites
 
 - Les prompts maison sont peu nombreux (15 + 9) : seules de grandes différences y sont visibles. HumanEval complet (164 problèmes) donne un intervalle d'environ ±6 points pour chaque modèle.
-- Un seul entraînement, une seule graine. Un seul correcteur par réponse (sauf deux sous-ensembles notés deux fois), blindage imparfait (les réponses fine-tunées sont plus courtes). Si l'auteur des prompts supplémentaires a noté ses propres prompts, ce n'est pas un correcteur indépendant : `[À COMPLÉTER]`.
+- Un seul entraînement, une seule graine. Un seul correcteur par réponse (sauf deux sous-ensembles notés deux fois), blindage imparfait (les réponses fine-tunées sont plus courtes). L'indépendance du correcteur pour les prompts supplémentaires n'a pas été vérifiée.
 - Jeux de sécurité très petits (21 prompts vulnérables au total) et règle de notation stricte ; les deux modèles restent proches du hasard sur les prompts supplémentaires.
 - Données générées par GPT-4 (voir licence), uniquement Python, en anglais, alors que nos prompts sont en français.
 - Les mesures d'énergie et de coût sont des estimations (le GPU Kaggle est gratuit).
@@ -362,18 +428,24 @@ Hypothèses (à ne pas citer comme des résultats) :
 Prévu, pas encore fait :
 1. ~~HumanEval greedy sur les 164 problèmes~~ : fait (section 7.1).
 2. ~~Détection de vulnérabilités sur 30 snippets supplémentaires~~ : fait (section 7.5).
-3. Les trois entraînements permis sont utilisés (Run 1, Run 2A, Run 3). Un éventuel quatrième serait hors protocole et exploratoire (par exemple un mélange avec davantage de code vérifié par exécution) `[À DÉCIDER]`. Une variante PEFT différente (LoRA 16 bits) n'a pas été testée.
+3. Les trois entraînements permis sont utilisés (Run 1, Run 2A, Run 3). **Aucun quatrième entraînement n'est prévu** (décision du 26 novembre). Une variante PEFT différente (LoRA 16 bits) n'a pas été testée.
 4. Un entraînement avec des exemples de revue de sécurité : non retenu, car le signal de sécurité n'est pas confirmé (section 7.5).
 5. Test de régression de sécurité (refus, contournement) avec le membre en charge de la sécurité.
+6. **Expérience E2 (réduction du contexte)** : préenregistrée dans `TOKEN_OPT_PREREGISTRATION.md`, **non réalisée faute de temps**.
 
 ## 10. Reproduire
 
 1. `prepare_data.py` dans un notebook Kaggle **sans GPU**, puis vérifier les deux empreintes (section 3).
 2. `notebooks/train_run1.ipynb` sur un T4 (Internet activé) : installe `unsloth==2026.11.3 unsloth_zoo==2026.11.3 trl==1.15.0`, ré-exécute la préparation, vérifie les empreintes, entraîne.
-3. `notebooks/eval_finetuned.ipynb` : `VARIANT = "ft_bf16"` (adaptateur ajouté comme entrée Kaggle), puis `VARIANT = "base"` pour le contrôle.
-4. `notebooks/eval_quant_finetuned.ipynb` : fp16 / INT8 / nf4.
-5. Notation : feuilles aveugles, puis scripts de `tools/`.
+3. `notebooks/eval-finetuned-*.ipynb` : `VARIANT = "ft_bf16"` (adaptateur ajouté comme entrée Kaggle), puis `VARIANT = "base"` pour le contrôle.
+4. `notebooks/eval_quant_finetuned_executed.ipynb` : fp16 / INT8 / nf4.
+5. `notebooks/token-opt-e1.ipynb` (Run 1) puis `notebooks/token-opt-e1-base.ipynb` (contrôle) : expérience E1, avec le commit du préenregistrement dans `PREREG_COMMIT`.
+6. Qualité du code, depuis la racine du dépôt : `pip install radon pylint` puis `python finetuning/tools/code_quality.py`.
+7. Notation : feuilles aveugles, puis scripts de `tools/`.
+8. Vérification des empreintes : recalculer les sha256 des fichiers listés dans `MANIFEST.json` et les comparer.
 
 Empreinte de l'adaptateur évalué : `02ec15117c3bb9e0e84b5a0a7eec98f0bf1d14f438d6fa592d56a3cbe90ab9f3`.
+
+Modèles de base : l'adaptateur a été **entraîné** sur `unsloth/Qwen2.5-Coder-1.5B-Instruct-bnb-4bit` (copie 4 bits, voir `adapters/adapter_config.json`) et **évalué** sur `Qwen/Qwen2.5-Coder-1.5B-Instruct` en bf16.
 
 Révisions figées : dataset Magicoder `5f839b1f368a76b161028bb9edff055db34022b2`, HumanEval `7dce6050a7d6d172f3cc5c32aa97f52fa1a2e544`, modèle Qwen2.5-Coder-1.5B-Instruct `2e1fd397ee46e1388853d2af2c993145b0f1098a`.
