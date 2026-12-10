@@ -1,11 +1,19 @@
-from typing import TypedDict
+"""Graphe LangGraph pour l'orchestration des agents.
 
-from langgraph.graph import END, StateGraph
+Le graphe s'adapte à la tâche demandée :
+- task="analyze" : exécute seulement l'agent d'analyse (1 appel).
+- task="generate_tests" : exécute l'analyse puis la génération de tests (2 appels).
+- task="documentation" : exécute l'analyse puis la documentation (2 appels).
+- task="review" : exécute l'analyse puis la revue (2 appels).
+- task="full" : exécute tous les agents (4 appels, mode complet).
+"""
+from typing import TypedDict, List
+
+from langgraph.graph import StateGraph, END
 
 from .analysis import run_analysis
 from .documentation import run_documentation
 from .llm_protocol import LLMClient
-from .logger import logger  # <-- NOUVEL IMPORT
 from .review import run_review
 from .schemas import AgentResponse
 from .test_generation import run_test_generation
@@ -13,51 +21,83 @@ from .test_generation import run_test_generation
 
 class GraphState(TypedDict):
     code: str
-    results: list[AgentResponse]
+    task: str
+    results: List[AgentResponse]
+
 
 def build_graph(client: LLMClient):
     workflow = StateGraph(GraphState)
-    
+
     def node_analysis(state):
-        # Log de début
-        logger.log_step("analysis", "start", {"code_length": len(state["code"])})
         res = run_analysis(state["code"], client)
-        # Log de fin avec les métriques
-        logger.log_step("analysis", "end", {"tokens_in": res.tokens_in, "tokens_out": res.tokens_out, "status": res.status})
         return {"results": state.get("results", []) + [res]}
 
     def node_tests(state):
-        logger.log_step("test_generation", "start", {})
         res = run_test_generation(state["code"], client)
-        logger.log_step("test_generation", "end", {"tokens_in": res.tokens_in, "tokens_out": res.tokens_out, "status": res.status})
         return {"results": state.get("results", []) + [res]}
 
     def node_documentation(state):
-        logger.log_step("documentation", "start", {})
         res = run_documentation(state["code"], client)
-        logger.log_step("documentation", "end", {"tokens_in": res.tokens_in, "tokens_out": res.tokens_out, "status": res.status})
         return {"results": state.get("results", []) + [res]}
 
     def node_review(state):
-        logger.log_step("review", "start", {})
         res = run_review(state["code"], client)
-        logger.log_step("review", "end", {"tokens_in": res.tokens_in, "tokens_out": res.tokens_out, "status": res.status})
         return {"results": state.get("results", []) + [res]}
 
+    # Ajout des nœuds
     workflow.add_node("analysis", node_analysis)
     workflow.add_node("tests", node_tests)
     workflow.add_node("documentation", node_documentation)
     workflow.add_node("review", node_review)
-    
+
+    # Point d'entrée
     workflow.set_entry_point("analysis")
-    workflow.add_edge("analysis", "tests")
-    workflow.add_edge("tests", "documentation")
-    workflow.add_edge("documentation", "review")
+
+    # Routage conditionnel : vers quel agent aller après l'analyse ?
+    def route_after_analysis(state):
+        task = state.get("task", "full")
+        if task == "analyze":
+            return END
+        elif task == "generate_tests":
+            return "tests"
+        elif task == "documentation":
+            return "documentation"
+        elif task == "review":
+            return "review"
+        else:  # "full"
+            return "tests"  # commence par les tests
+
+    workflow.add_conditional_edges(
+        "analysis",
+        route_after_analysis,
+        {
+            END: END,
+            "tests": "tests",
+            "documentation": "documentation",
+            "review": "review",
+        },
+    )
+
+    # Pour le mode "full", on enchaîne après les tests
+    def route_after_tests(state):
+        if state.get("task") == "generate_tests":
+            return END
+        return "documentation"
+
+    def route_after_documentation(state):
+        if state.get("task") == "documentation":
+            return END
+        return "review"
+
+    workflow.add_conditional_edges("tests", route_after_tests, {END: END, "documentation": "documentation"})
+    workflow.add_conditional_edges("documentation", route_after_documentation, {END: END, "review": "review"})
     workflow.add_edge("review", END)
-    
+
     return workflow.compile()
 
-def run_multi_agent(code: str, client: LLMClient) -> list[AgentResponse]:
+
+def run_multi_agent(code: str, client: LLMClient, task: str = "full") -> List[AgentResponse]:
+    """Exécute le graphe multi-agent pour une tâche donnée."""
     app = build_graph(client)
-    final_state = app.invoke({"code": code, "results": []})
+    final_state = app.invoke({"code": code, "task": task, "results": []})
     return final_state["results"]

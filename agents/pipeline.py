@@ -178,7 +178,7 @@ def run_pipeline(task: str, code: str, language: str, mode: str, llm: LLMClient,
         total_in, total_out = agent_res.tokens_in, agent_res.tokens_out
 
     elif mode == "multi_agent":
-        agent_responses = run_multi_agent(code_to_analyze, llm)
+        agent_responses = run_multi_agent(code_to_analyze, llm, task=task)
         
         target_agent = "code_analysis" if task == "analyze" else (
             "test_generation" if task == "generate_tests" else (

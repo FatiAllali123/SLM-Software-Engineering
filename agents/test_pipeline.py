@@ -24,13 +24,25 @@ def test_run_pipeline_analyze_single():
     assert len(res["trace"]) == 1
 
 
-def test_run_pipeline_multi_agent():
+def test_run_pipeline_multi_agent_analyze():
+    """Vérifie que le mode multi-agent pour 'analyze' ne fait qu'1 appel (le graphe s'arrête après l'analyse)."""
     llm = FakeLLM()
     res = run_pipeline(task="analyze", code="def foo(): pass", language="python", mode="multi_agent", llm=llm)
-    # Le graphe fait 4 appels LLM (analyse, tests, documentation, revue)
-    assert res["metrics"]["llm_calls"] == 4
-    assert len(res["trace"]) == 4
+    # Le graphe s'arrête après l'analyse : 1 seul appel
+    assert res["metrics"]["llm_calls"] == 1
+    assert len(res["trace"]) == 1
     assert res["trace"][0]["agent"] == "code_analysis"
+
+
+def test_run_pipeline_multi_agent_generate_tests():
+    """Vérifie que le mode multi-agent pour 'generate_tests' fait 2 appels (analyse + tests)."""
+    llm = FakeLLM()
+    res = run_pipeline(task="generate_tests", code="def foo(): pass", language="python", mode="multi_agent", llm=llm)
+    # Le graphe fait 2 appels : analyse puis tests
+    assert res["metrics"]["llm_calls"] == 2
+    assert len(res["trace"]) == 2
+    assert res["trace"][0]["agent"] == "code_analysis"
+    assert res["trace"][1]["agent"] == "test_generation"
 
 
 def test_analyze_invalid_input_returns_issue():
@@ -48,7 +60,7 @@ def test_analyze_invalid_input_returns_issue():
     assert "Erreur de syntaxe" in res["result"]["issues"][0]["message"]
     assert res["result"]["issues"][0]["severity"] == "high"
     assert res["result"]["issues"][0]["category"] == "bug"
-    # NOUVEAU : vérifier que le LLM n'a pas été appelé
+    # Le LLM n'a pas été appelé
     assert res["metrics"]["llm_calls"] == 0
 
 
@@ -119,6 +131,8 @@ def test_format_result_for_backend_analyze():
     assert "issues" in formatted
     assert len(formatted["issues"]) == 1
     assert formatted["issues"][0]["line"] == 5
+
+
 def test_agent_logger_writes_to_file():
     """Vérifie que le logger écrit bien dans le fichier JSONL."""
     import json
