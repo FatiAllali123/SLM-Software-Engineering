@@ -7,7 +7,7 @@ from .llm_client_stub import LLMClientStub
 from .llm_protocol import LLMClient
 from .pipeline import run_pipeline
 
-# Jeu fixe de 5 problèmes Python (avec des fonctions à tester)
+# Jeu fixe de 10 problèmes Python (avec des fonctions à tester)
 PROBLEMS = [
     {
         "name": "addition",
@@ -29,6 +29,26 @@ PROBLEMS = [
         "name": "compte_voyelles",
         "code": "def compte_voyelles(s):\n    return sum(1 for c in s.lower() if c in 'aeiouy')",
     },
+    {
+        "name": "inverse_chaine",
+        "code": "def inverse_chaine(s):\n    return s[::-1]",
+    },
+    {
+        "name": "somme_liste",
+        "code": "def somme_liste(lst):\n    return sum(lst)",
+    },
+    {
+        "name": "est_palindrome",
+        "code": "def est_palindrome(s):\n    return s == s[::-1]",
+    },
+    {
+        "name": "compte_mots",
+        "code": "def compte_mots(phrase):\n    return len(phrase.split())",
+    },
+    {
+        "name": "moyenne",
+        "code": "def moyenne(lst):\n    return sum(lst) / len(lst) if lst else 0",
+    },
 ]
 
 
@@ -48,7 +68,6 @@ def _executer_tests(tests_code: str, code_original: str) -> tuple[int, int]:
     
     try:
         # On exécute le code (définit les fonctions et les tests)
-
         exec(full_code, namespace)
         
         # On trouve toutes les fonctions de test et on les exécute
