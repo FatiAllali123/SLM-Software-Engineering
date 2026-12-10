@@ -352,6 +352,49 @@ Après le diagnostic du Run 3 (perte réelle de correction, pas un problème de 
 - Les mesures d'énergie et de coût sont des estimations (le GPU Kaggle est gratuit).
 - `safe_exec.py` n'est pas un bac à sable.
 - Le scan de secrets est une heuristique.
+## Optimisation des tokens (expérience E1 : optimisation du prompt)
+
+**Question.** Une courte instruction ajoutée au prompt réduit-elle le nombre de tokens de sortie sans dégrader la correction ? Expérience préenregistrée dans `finetuning/TOKEN_OPT_PREREGISTRATION.md` (commit `d24f0e685933447a5d5c3d95a6b4becccf5fd75f`), commitée avant tout run.
+
+**Conditions (textes figés).**
+- **S** : prompt standard.
+- **O1** : ajout de « Respond with only the code in a single Python code block. Do not add any explanation. » pour les tâches dont la réponse est du code (les autres tâches restent inchangées).
+- **O2** : ajout de « Be concise: give the answer first, then use at most three sentences of explanation. » pour toutes les tâches.
+
+**Protocole.** Modèle de base Qwen2.5-Coder-1.5B-Instruct en bf16 (témoin) et Run 1 (adaptateur fusionné, sha256 `02ec1511…`), décodage glouton, 512 tokens maximum, Kaggle Tesla T4, sans message système. Toutes les conditions d'un modèle tournent dans la même session. Jeux de test : les 15 prompts et HumanEval (164 problèmes). Versions des bibliothèques dans `results/token_opt/e1_meta_*.json`.
+
+**Critères préenregistrés** (une variante est acceptée seulement si les trois sont vérifiés) :
+- **T1** : tokens de sortie moyens sur les 15 prompts ≤ 70 % de S.
+- **T2** : réussites HumanEval-164 ≥ réussites de S − 3.
+- **T3** : réussites automatiques P1 à P6 ≥ celles de S.
+
+**Résultats (mesurés).**
+
+| Modèle | Condition | Tokens sortie (15 prompts) | Tokens sortie (HumanEval) | HumanEval réussis | Latence moyenne (15 prompts) | Verdict |
+|---|---|---|---|---|---|---|
+| Base | S | 229,6 | 164,1 | 116 | 8,61 s | n/a |
+| Base | O1 | 87,0 (×0,38) | 67,4 (×0,41) | 106 (McNemar p = 0,110) | 3,33 s | refusé (T2) |
+| Base | O2 | 132,9 (×0,58) | 247,8 (×1,51) | 111 (p = 0,442) | 5,02 s | refusé (T2) |
+| Run 1 | S | 149,6 | 183,6 | 114 | 5,69 s | n/a |
+| Run 1 | O1 | 74,8 (×0,50) | 124,8 (×0,68) | 106 (p = 0,134) | 2,93 s | refusé (T2) |
+| Run 1 | O2 | 134,3 (×0,90) | 207,7 (×1,13) | 109 (p = 0,442) | 5,19 s | refusé (T1 et T2) |
+
+**Conclusion.** Selon nos critères préenregistrés, **aucune variante n'est acceptée**, ni pour Run 1 ni pour la base.
+- O1 réduit fortement les tokens et la latence, mais fait perdre 8 à 10 problèmes HumanEval. La baisse n'est pas significative prise seule, mais elle va dans le même sens pour les deux modèles.
+- O2 est moins efficace, et augmente même la longueur des réponses sur HumanEval (+51 % pour la base, +13 % pour Run 1).
+- Le fine-tuning de Run 1 produit déjà des réponses plus courtes que la base sur les mêmes 15 prompts (149,6 contre 229,6 tokens, −35 %), pour 2 problèmes HumanEval de moins (114 contre 116, non significatif).
+- Les conditions standard reproduisent les mesures précédentes (116 pour la base, 114 pour Run 1).
+
+**Reproductibilité.** La session de la base a été exécutée deux fois : les 45 réponses (15 prompts × 3 conditions) sont identiques mot pour mot, mais la latence moyenne varie d'environ 7 % entre les deux sessions (S : 9,28 s contre 8,61 s). Les différences de latence inférieures à environ 10 % ne sont donc pas interprétées. Les fichiers de la seconde session sont dans `results/token_opt/base_repeat_session/`.
+
+**Limites.**
+- T3 est faussé par le test automatique de P5 (recherche d'une chaîne fixe, faux échec connu) : P5 passe sous O1 et O2. Pour Run 1 sous O2, P4 échoue réellement mais P5 compense.
+- Seulement 15 prompts : les intervalles de confiance sont larges (par exemple ×0,32 à ×0,69 pour O1 sur Run 1).
+- La qualité des prompts P7 à P15 n'a pas été notée dans cette expérience.
+- Seulement deux variantes de prompt, écrites une seule fois, et une seule exécution par condition.
+- **E2 (réduction du contexte) était préenregistrée mais n'a pas été réalisée, faute de temps.**
+
+**Fichiers.** `results/token_opt/` (CSV des 15 prompts, JSON HumanEval, `e1_summary_*.csv`, `e1_criteria_*.json`, `e1_meta_*.json`) et notebooks `notebooks/token-opt-e1.ipynb` (Run 1) et `notebooks/token-opt-e1-base.ipynb` (base).
 
 ## 9. Hypothèses non testées et expériences prévues
 
