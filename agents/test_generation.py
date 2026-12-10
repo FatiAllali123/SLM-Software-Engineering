@@ -19,12 +19,12 @@ class PytestSkeletonGenerator(ast.NodeVisitor):
         self.test_code += f"def test_{node.name}():\n"
         if args:
             default_args = ", ".join(["0" for _ in args])
-            self.test_code += f"    # TODO: remplacer les 0 par de vraies valeurs\n"
+            self.test_code += "    # TODO: remplacer les 0 par de vraies valeurs\n"
             self.test_code += f"    result = {node.name}({default_args})\n"
-            self.test_code += f"    assert result is not None\n\n"
+            self.test_code += "    assert result is not None\n\n"
         else:
             self.test_code += f"    result = {node.name}()\n"
-            self.test_code += f"    assert result is not None\n\n"
+            self.test_code += "    assert result is not None\n\n"
         
         self.generic_visit(node)
 

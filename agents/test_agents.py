@@ -1,12 +1,19 @@
 import ast
 
+import pytest
+
 from .analysis import run_analysis
 from .graph import run_multi_agent
+from .injection_filter import InjectionFilter, PromptInjectionError
 from .llm_client_stub import LLMClientStub
+from .llm_protocol import LLMResponse
 from .pipeline import run_pipeline
 from .review import run_review
 from .test_generation import PytestSkeletonGenerator, run_test_generation
 
+# ============================================================
+# Tests des agents (analyse, génération, revue)
+# ============================================================
 
 def test_agent_response_format():
     """Vérifie que l'agent d'analyse respecte bien le format JSON demandé."""
@@ -20,16 +27,18 @@ def test_agent_response_format():
     assert response.latency_s > 0
     assert response.needs_approval is False
 
+
 def test_graph_multi_agent():
-    """Vérifie que le graphe multi-agent renvoie bien 4 réponses (analyse, tests, doc, revue)."""
+    """Vérifie que le graphe multi-agent renvoie bien 4 réponses."""
     client = LLMClientStub()
     results = run_multi_agent("def test(): pass", client)
     
-    assert len(results) == 4  # <-- 4 maintenant
+    assert len(results) == 4
     assert results[0].agent == "code_analysis"
     assert results[1].agent == "test_generation"
-    assert results[2].agent == "documentation" # <-- Nouveau
+    assert results[2].agent == "documentation"
     assert results[3].agent == "code_review"
+
 
 def test_graph_single_agent():
     """Vérifie que le mode single-agent fonctionne (pour Q3)."""
@@ -38,6 +47,7 @@ def test_graph_single_agent():
     
     assert len(res["trace"]) == 1
     assert res["metrics"]["llm_calls"] == 1
+
 
 def test_analysis_real_code():
     """Vérifie que l'agent d'analyse extrait vraiment les fonctions."""
@@ -54,14 +64,16 @@ def salutation(nom):
     assert response.status == "ok"
     assert len(response.result) > 0
 
+
 def test_analysis_invalid_code():
     """Vérifie que l'agent gère bien les erreurs de syntaxe."""
     client = LLMClientStub()
-    code = "def ma_fonction( :" # Code invalide volontaire
+    code = "def ma_fonction( :"  # Code invalide volontaire
     response = run_analysis(code, client)
     
     assert response.status == "error"
     assert "Erreur de syntaxe" in response.error_message
+
 
 def test_generation_real_code():
     """Vérifie que le générateur de squelette crée les bons noms de fonctions."""
@@ -80,6 +92,7 @@ def salutation(nom):
     assert "def test_salutation():" in generator.test_code
     assert "import pytest" in generator.test_code
 
+
 def test_generation_real_code_with_stub():
     """Vérifie que l'agent renvoie le squelette sûr quand le stub génère du faux texte."""
     client = LLMClientStub()
@@ -87,10 +100,11 @@ def test_generation_real_code_with_stub():
     response = run_test_generation(code, client)
     
     assert response.status == "ok"
-    # Le stub renvoie du texte invalide, donc l'agent garde le squelette sûr (qui contient 'import pytest')
     assert "import pytest" in response.result
     assert "def test_addition():" in response.result
-    assert "Réponse simulée" not in response.result # Le texte du stub a été rejeté
+    assert "Réponse simulée" not in response.result
+
+
 def test_generation_invalid_code():
     """Vérifie la gestion d'erreur si le code est invalide."""
     client = LLMClientStub()
@@ -98,6 +112,7 @@ def test_generation_invalid_code():
     
     assert response.status == "error"
     assert "Erreur de syntaxe" in response.error_message
+
 
 def test_review_finds_issues():
     """Vérifie que l'agent de revue renvoie bien un résultat pour un code avec des problèmes."""
@@ -116,6 +131,7 @@ def bad_function():
     assert len(response.result) > 0
     assert response.tokens_in > 0
 
+
 def test_review_clean_code():
     """Vérifie que l'agent de revue renvoie un résultat pour un code propre."""
     client = LLMClientStub()
@@ -128,25 +144,29 @@ def good_function():
     
     assert response.status == "ok"
     assert len(response.result) > 0
+
+
 def test_generation_validates_llm_output():
     """Vérifie que l'agent rejette le code LLM invalide et garde le squelette sûr."""
-    from .llm_protocol import LLMResponse
-    
     class BadLLM:
         """Un faux LLM qui génère du code invalide (il manque une parenthèse)."""
         def generate(self, prompt: str, max_new_tokens: int = 512, temperature: float = 0.0) -> LLMResponse:
             return LLMResponse(
-                text="def test_addition(:\n    assert True", # Invalide !
+                text="def test_addition(:\n    assert True",
                 input_tokens=10, output_tokens=5, latency_ms=100, model="bad", precision="none"
             )
     
     code = "def addition(a, b):\n    return a + b"
     response = run_test_generation(code, BadLLM())
     
-    # L'agent ne doit pas planter, et doit renvoyer le squelette sûr (qui contient 'import pytest')
     assert response.status == "ok"
-    assert "import pytest" in response.result # C'est le squelette de secours
-    assert "def test_addition(:" not in response.result # Le code invalide a été rejeté
+    assert "import pytest" in response.result
+    assert "def test_addition(:" not in response.result
+
+
+# ============================================================
+# Tests MCP
+# ============================================================
 
 def test_mcp_read_file():
     """Vérifie que l'outil MCP de lecture de fichier fonctionne et est sécurisé."""
@@ -154,21 +174,18 @@ def test_mcp_read_file():
 
     from .mcp_server import read_file
 
-    # Créer un fichier temporaire pour le test
     test_file = "test_mcp_temp.txt"
     with open(test_file, "w", encoding="utf-8") as f:
         f.write("Contenu de test MCP")
 
-    # Test nominal
     result = read_file(test_file)
     assert "Contenu de test MCP" in result
 
-    # Test de sécurité (accès interdit)
     bad_result = read_file("../secret.txt")
-    assert "accès refusé" in bad_result.lower()  # <-- On met en minuscules pour être robuste
+    assert "accès refusé" in bad_result.lower()
 
-    # Nettoyage
     os.remove(test_file)
+
 
 def test_mcp_list_files():
     """Vérifie que l'outil MCP de listage de fichiers fonctionne."""
@@ -178,12 +195,9 @@ def test_mcp_list_files():
     assert "agents" in result or "mcp_server.py" in result
 
 
-import ast
-import pytest
-from .injection_filter import InjectionFilter, PromptInjectionError
-from .llm_protocol import LLMResponse
-from .analysis import run_analysis
-
+# ============================================================
+# Tests de non-régression (Claude)
+# ============================================================
 
 class RecLLM:
     def __init__(self, text="Résumé du modèle."):

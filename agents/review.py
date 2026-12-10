@@ -18,9 +18,8 @@ def run_review(code: str, client: LLMClient) -> AgentResponse:
     # 1. Détection statique des problèmes
     issues = []
     for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef):
-            if not ast.get_docstring(node):
-                issues.append(f"Fonction '{node.name}' sans docstring (ligne {node.lineno})")
+        if isinstance(node, ast.FunctionDef) and not ast.get_docstring(node):
+            issues.append(f"Fonction '{node.name}' sans docstring (ligne {node.lineno})")
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == 'print':
             issues.append(f"Utilisation de 'print()' (ligne {node.lineno})")
 
