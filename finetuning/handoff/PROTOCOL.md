@@ -20,12 +20,11 @@ Taken from the Run 1 result files of our own evaluation (no new generation).
 - Otherwise FAIL: do not build on the adapter until the cause is found.
 
 ## Result
-## Result
-- Run by: B (integration, branch `feature/llm-client`); compared by A with `compare.py`
-- Date: ___
-- Configuration: as above (bf16 base, adapter merged, base tokenizer, no system message, greedy, 512 tokens, Kaggle T4)
-- Versions used by B: ___
-- Protocol prompts: ___/10 identical
-- Extra: all 15 benchmark prompts (P1–P15) were identical to the reference, with equal output token counts
-- Pass rule (at least 8/10 identical, every difference explained): ___
-- Not covered: speed (B measured 20.76 vs 25.21 tokens/s and 7.18 vs 5.91 s mean latency, timed differently, so not comparable), full HumanEval, and other precisions (fp16, nf4 not validated)
+- Verdict: **PASS** (10/10 identical; the rule required at least 8/10 with every difference explained)
+- Reference answers: Run 1 evaluation (Kaggle T4, 11 Nov 2026), `finetuning/handoff/reference_run1.json`
+- Client answers: produced by B with `RealLLMClient` + `QwenRun1Backend` (branch `feature/llm-client`): P1, P2, P7, P9, P10, P13, P14 from her `run1_integration_comparison.csv`; HumanEval/0, HumanEval/6 and V2 from her `client_output.json`; merged in `client_output_full.json`
+- Compared by A on ___ with `compare.py` (whitespace-normalized text)
+- Configuration validated: bf16 base `Qwen/Qwen2.5-Coder-1.5B-Instruct`, Run 1 adapter merged with `merge_and_unload()`, base tokenizer, no system message, greedy decoding, 512 tokens, Kaggle T4
+- Versions used by B: ___ (requested from B)
+- Extra: all 15 benchmark prompts (P1–P15) identical to the reference with equal output token counts (`compare_integration_csv.py`: 15/15)
+- Not covered: speed (B measured 20.76 vs 25.21 tokens/s and 7.18 vs 5.91 s mean latency, timed differently, so not comparable), full HumanEval, other precisions (fp16, nf4 are not validated), and prompts with a system message
