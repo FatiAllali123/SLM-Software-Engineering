@@ -3,10 +3,6 @@
 Ce script mesure combien de tests générés par le pipeline s'exécutent
 et passent, en mode Single-Agent et Multi-Agent.
 """
-import ast
-import os
-import time
-
 from .llm_client_stub import LLMClientStub
 from .llm_protocol import LLMClient
 from .pipeline import run_pipeline
@@ -16,33 +12,23 @@ PROBLEMS = [
     {
         "name": "addition",
         "code": "def addition(a, b):\n    return a + b",
-        "test_inputs": [(1, 2), (0, 0), (-1, 1)],
-        "expected": [3, 0, 0]
     },
     {
         "name": "factorielle",
         "code": "def factorielle(n):\n    if n <= 1:\n        return 1\n    return n * factorielle(n - 1)",
-        "test_inputs": [(0,), (1,), (5,)],
-        "expected": [1, 1, 120]
     },
     {
         "name": "est_pair",
         "code": "def est_pair(n):\n    return n % 2 == 0",
-        "test_inputs": [(2,), (3,), (0,)],
-        "expected": [True, False, True]
     },
     {
         "name": "maximum",
         "code": "def maximum(lst):\n    return max(lst) if lst else None",
-        "test_inputs": [([1, 2, 3],), ([],), ([-5, -2],)],
-        "expected": [3, None, -2]
     },
     {
         "name": "compte_voyelles",
         "code": "def compte_voyelles(s):\n    return sum(1 for c in s.lower() if c in 'aeiouy')",
-        "test_inputs": [("bonjour",), ("",), ("aeiou",)],
-        "expected": [3, 0, 5]
-    }
+    },
 ]
 
 
@@ -62,6 +48,7 @@ def _executer_tests(tests_code: str, code_original: str) -> tuple[int, int]:
     
     try:
         # On exécute le code (définit les fonctions et les tests)
+
         exec(full_code, namespace)
         
         # On trouve toutes les fonctions de test et on les exécute
@@ -73,7 +60,8 @@ def _executer_tests(tests_code: str, code_original: str) -> tuple[int, int]:
                 namespace[test_name]()
                 passed += 1
             except Exception:
-                pass  # Le test a échoué
+                # On ignore les exceptions (les tests qui échouent)
+                pass
         
         return passed, len(test_functions)
     except SyntaxError:
@@ -142,7 +130,7 @@ def evaluate_quality(llm: LLMClient = None):
         total_multi_tests += m["total"]
     
     print(f"\n**Total Single-Agent** : {total_single_passed} / {total_single_tests} tests passés")
-    print(f"**Total Multi-Agent** : {total_multi_passed} / {total_multi_tests} tests passés")
+    print(f"\n**Total Multi-Agent** : {total_multi_passed} / {total_multi_tests} tests passés")
     print("\n" + "="*80)
 
 

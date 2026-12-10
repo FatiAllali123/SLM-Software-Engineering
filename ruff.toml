@@ -3,5 +3,5 @@ line-length = 120
 target-version = "py311"
 
 [lint]
-# On ignore BLE001 (catch blind exception) car c'est volontaire dans les scripts d'évaluation
-ignore = ["BLE001"]
+# On ignore BLE001 (catch blind exception), S102 (exec), S110 (try-except-pass)
+ignore = ["BLE001", "S102", "S110"]
