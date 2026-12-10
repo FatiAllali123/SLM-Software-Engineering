@@ -68,7 +68,8 @@ def run_analysis(code: str, client: LLMClient) -> AgentResponse:
     functions_summary = ", ".join([f"{f['name']}({', '.join(f['args'])})" for f in visitor.functions])
     prompt = ANALYSIS_PROMPT_TEMPLATE.format(
         functions_summary=functions_summary if functions_summary else 'Aucune',
-        issues_count=len(visitor.issues)
+        issues_count=len(visitor.issues),
+        code=code
     )
     response = client.generate(prompt)
     
