@@ -7,9 +7,9 @@ Le graphe s'adapte à la tâche demandée :
 - task="review" : exécute l'analyse puis la revue (2 appels).
 - task="full" : exécute tous les agents (4 appels, mode complet).
 """
-from typing import TypedDict, List
+from typing import TypedDict
 
-from langgraph.graph import StateGraph, END
+from langgraph.graph import END, StateGraph
 
 from .analysis import run_analysis
 from .documentation import run_documentation
@@ -22,7 +22,7 @@ from .test_generation import run_test_generation
 class GraphState(TypedDict):
     code: str
     task: str
-    results: List[AgentResponse]
+    results: list[AgentResponse]
 
 
 def build_graph(client: LLMClient):
@@ -96,7 +96,7 @@ def build_graph(client: LLMClient):
     return workflow.compile()
 
 
-def run_multi_agent(code: str, client: LLMClient, task: str = "full") -> List[AgentResponse]:
+def run_multi_agent(code: str, client: LLMClient, task: str = "full") -> list[AgentResponse]:
     """Exécute le graphe multi-agent pour une tâche donnée."""
     app = build_graph(client)
     final_state = app.invoke({"code": code, "task": task, "results": []})
