@@ -8,6 +8,7 @@ import time
 from typing import Any
 
 from .analysis import run_analysis
+from .debugging import run_debugging
 from .documentation import run_documentation
 from .exceptions import AgentInvalidInputError, ToolNotAllowedError
 from .graph import run_multi_agent
@@ -19,6 +20,7 @@ from .review import run_review
 from .schemas import AgentResponse
 from .security import SecretFilter
 from .test_generation import run_test_generation
+from .test_runner import Runner
 
 log = logging.getLogger("agents.pipeline")
 
@@ -139,9 +141,15 @@ def _trace_entry(agent: str, task: str, res: AgentResponse) -> dict:
 
 
 def run_pipeline(
-    task: str, code: str, language: str, mode: str, llm: LLMClient, context_mode: str = "full"
+    task: str, code: str, language: str, mode: str, llm: LLMClient, context_mode: str = "full",
+    repair_rounds: int = 0, runner: Runner | None = None,
 ) -> dict[str, Any]:
+    """`repair_rounds` > 0 (génération de tests seulement) : les tests générés sont lancés avec `runner`
+    et corrigés par l'agent de débogage tant qu'ils échouent. L'exécuteur est fourni par l'appelant,
+    le pipeline n'exécute jamais de code lui-même."""
     start_time = time.time()
+    if repair_rounds and (task != "generate_tests" or runner is None):
+        raise ValueError("repair_rounds demande task='generate_tests' et un runner.")
     if task not in TOOL_FOR_TASK:
         raise ValueError(f"Tâche inconnue : {task}")
     if mode not in ("single_agent", "multi_agent"):
@@ -174,9 +182,18 @@ def run_pipeline(
         final = _check_response(task, final)
         trace += [_trace_entry(r.agent, task, r) for r in responses]
 
+    result = format_result_for_backend(task, final.result)
+    if repair_rounds:
+        debug = run_debugging(sanitized_code, result["tests"], llm, runner, repair_rounds)
+        repaired = json.loads(debug.result)
+        result = {**result, "tests": repaired["tests"], "test_count": repaired["tests"].count("def test_"),
+                  "summary": f"Tests générés ; débogage : {repaired['status']} après {repaired['rounds']} correction(s)."}
+        responses.append(debug)
+        trace.append(_trace_entry("debugging", task, debug))
+
     _log_trace(task, mode, code, trace)
     return {
-        "result": format_result_for_backend(task, final.result),
+        "result": result,
         "metrics": {
             "input_tokens": sum(r.tokens_in for r in responses),
             "output_tokens": sum(r.tokens_out for r in responses),

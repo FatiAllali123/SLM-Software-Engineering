@@ -10,11 +10,6 @@ Ce n'est PAS un bac à sable complet (réseau et disque restent accessibles) :
 """
 import ast
 import json
-import os
-import re
-import subprocess
-import sys
-import tempfile
 from pathlib import Path
 
 from .llm_client_stub import LLMClientStub
@@ -22,10 +17,10 @@ from .llm_protocol import LLMClient
 from .pipeline import run_pipeline
 from .prompts import PROMPT_VERSION
 from .test_generation import PytestSkeletonGenerator
+from .test_runner import run_pytest
 
 TIMEOUT_S = 20
 MODES = ("single_agent", "multi_agent")
-SECRET_NAMES = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL", re.IGNORECASE)
 
 
 def _problem(name: str, args: str, body: str, bug: str) -> dict:
@@ -51,35 +46,16 @@ PROBLEMS = [
 ]
 
 
-def _pytest(tests_code: str, target_code: str) -> subprocess.CompletedProcess | None:
-    """Lance pytest sur les tests + le code visé. None si le délai est dépassé."""
-    # Le code testé est placé APRÈS les tests : il remplace toute copie écrite par le modèle
-    content = tests_code + "\n\n" + target_code + "\n"
-    # On garde l'environnement (Windows en a besoin pour trouver pytest), sans les secrets
-    env = {k: v for k, v in os.environ.items() if not SECRET_NAMES.search(k)}
-    with tempfile.TemporaryDirectory() as folder:
-        Path(folder, "test_genere.py").write_text(content, encoding="utf-8")
-        try:
-            return subprocess.run(
-                [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_genere.py"],
-                cwd=folder, env=env, capture_output=True, timeout=TIMEOUT_S, check=False,
-            )
-        except subprocess.TimeoutExpired:
-            return None
-
-
 def _run_pytest(tests_code: str, target_code: str) -> bool:
     """True si tous les tests passent avec target_code."""
-    done = _pytest(tests_code, target_code)
-    return done is not None and done.returncode == 0  # 0 = au moins un test, et tous passent
+    return run_pytest(tests_code, target_code, timeout_s=TIMEOUT_S).passed
 
 
 def check_runner() -> None:
     """Arrête tout si pytest ne marche pas, au lieu d'afficher des zéros trompeurs."""
-    done = _pytest("def test_ok():\n    assert True", "")
-    if done is None or done.returncode != 0:
-        detail = "délai dépassé" if done is None else (done.stdout + done.stderr).decode(errors="replace")
-        raise RuntimeError(f"pytest ne fonctionne pas dans le sous-processus : {detail}")
+    done = run_pytest("def test_ok():\n    assert True", "", timeout_s=TIMEOUT_S)
+    if not done.passed:
+        raise RuntimeError(f"pytest ne fonctionne pas dans le sous-processus : {done.output}")
 
 
 def check_tests(tests_code: str, problem: dict) -> dict:
