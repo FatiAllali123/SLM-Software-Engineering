@@ -1,49 +1,45 @@
-"""Agent de revue : détecte les mauvaises pratiques avec ast et demande un commentaire au LLM."""
+"""Agent de revue : les problèmes viennent de l'analyse statique, le LLM ne fait que commenter."""
 import ast
+import json
 
+from .analysis import syntax_error_response
 from .llm_protocol import LLMClient
 from .prompts import REVIEW_PROMPT_TEMPLATE
 from .schemas import AgentResponse
+from .static_checks import run_static_checks
 
 
-def run_review(code: str, client: LLMClient) -> AgentResponse:
+def verdict_for(findings: list[dict]) -> str:
+    """Verdict déterministe : calculé uniquement à partir des problèmes détectés."""
+    if not findings:
+        return "approve"
+    if any(f["severity"] in ("medium", "high") for f in findings):
+        return "request_changes"
+    return "approve_with_comments"
+
+
+def run_review(code: str, client: LLMClient, prompt_code: str | None = None) -> AgentResponse:
     try:
         tree = ast.parse(code)
     except SyntaxError as e:
-        return AgentResponse(
-            agent="code_review", status="error", result="", 
-            error_message=f"Erreur de syntaxe ligne {e.lineno} : {e.msg}"
-        )
+        return syntax_error_response("code_review", e)
 
-    # 1. Détection statique des problèmes
-    issues = []
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef) and not ast.get_docstring(node):
-            issues.append(f"Fonction '{node.name}' sans docstring (ligne {node.lineno})")
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == 'print':
-            issues.append(f"Utilisation de 'print()' (ligne {node.lineno})")
-
-    # 2. Déterminer le verdict en fonction des problèmes détectés par ast
-    if issues:
-        verdict = "request_changes"
-        findings = [{"line": 1, "severity": "medium", "message": i} for i in issues]
-    else:
-        verdict = "approve"
-        findings = []
-
-    # 3. Demander au LLM un commentaire (optionnel, mais pas pour le verdict)
-    prompt = REVIEW_PROMPT_TEMPLATE.format(code=code)
+    findings = [{"line": i["line"], "severity": i["severity"], "message": i["message"]}
+                for i in run_static_checks(tree)]
+    prompt = REVIEW_PROMPT_TEMPLATE.format(
+        findings_count=len(findings),
+        code=code if prompt_code is None else prompt_code,
+    )
     response = client.generate(prompt)
 
-    result_dict = {
+    result = {
         "findings": findings,
-        "verdict": verdict,
-        "summary": response.text if response.text else "Revue terminée."
+        "verdict": verdict_for(findings),
+        "summary": response.text.strip() if response.text else "Revue terminée.",
     }
-
     return AgentResponse(
         agent="code_review", status="ok",
-        result=str(result_dict),
+        result=json.dumps(result, ensure_ascii=False),
         tokens_in=response.input_tokens, tokens_out=response.output_tokens,
-        latency_s=response.latency_ms / 1000.0
+        latency_s=response.latency_ms / 1000.0,
     )

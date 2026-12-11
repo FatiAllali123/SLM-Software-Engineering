@@ -7,7 +7,7 @@ Le graphe s'adapte à la tâche demandée :
 - task="review" : exécute l'analyse puis la revue (2 appels).
 - task="full" : exécute tous les agents (4 appels, mode complet).
 """
-import ast
+import json
 from typing import TypedDict
 
 from langgraph.graph import END, StateGraph
@@ -24,6 +24,7 @@ class GraphState(TypedDict):
     code: str
     task: str
     results: list[AgentResponse]
+    prompt_code: str | None
 
 
 def _format_analysis(results: list[AgentResponse]) -> str | None:
@@ -31,7 +32,7 @@ def _format_analysis(results: list[AgentResponse]) -> str | None:
     previous = next((r for r in results if r.agent == "code_analysis" and r.status == "ok"), None)
     if previous is None:
         return None
-    data = ast.literal_eval(previous.result)
+    data = json.loads(previous.result)
     issues = "\n".join(f"- ligne {i['line']} : {i['message']}" for i in data["issues"]) or "- aucun"
     return f"Résumé : {data['summary']}\nProblèmes détectés :\n{issues}"
 
@@ -40,19 +41,21 @@ def build_graph(client: LLMClient):
     workflow = StateGraph(GraphState)
 
     def node_analysis(state):
-        res = run_analysis(state["code"], client)
+        res = run_analysis(state["code"], client, state.get("prompt_code"))
         return {"results": state.get("results", []) + [res]}
 
     def node_tests(state):
-        res = run_test_generation(state["code"], client, _format_analysis(state.get("results", [])))
+        res = run_test_generation(
+            state["code"], client, _format_analysis(state.get("results", [])), state.get("prompt_code")
+        )
         return {"results": state.get("results", []) + [res]}
 
     def node_documentation(state):
-        res = run_documentation(state["code"], client)
+        res = run_documentation(state["code"], client, state.get("prompt_code"))
         return {"results": state.get("results", []) + [res]}
 
     def node_review(state):
-        res = run_review(state["code"], client)
+        res = run_review(state["code"], client, state.get("prompt_code"))
         return {"results": state.get("results", []) + [res]}
 
     # Ajout des nœuds
@@ -67,6 +70,8 @@ def build_graph(client: LLMClient):
     # Routage conditionnel : vers quel agent aller après l'analyse ?
     def route_after_analysis(state):
         task = state.get("task", "full")
+        if state["results"][-1].status == "error":  # code invalide : inutile de continuer
+            return END
         if task == "analyze":
             return END
         elif task == "generate_tests":
@@ -107,8 +112,10 @@ def build_graph(client: LLMClient):
     return workflow.compile()
 
 
-def run_multi_agent(code: str, client: LLMClient, task: str = "full") -> list[AgentResponse]:
+def run_multi_agent(
+    code: str, client: LLMClient, task: str = "full", prompt_code: str | None = None
+) -> list[AgentResponse]:
     """Exécute le graphe multi-agent pour une tâche donnée."""
     app = build_graph(client)
-    final_state = app.invoke({"code": code, "task": task, "results": []})
+    final_state = app.invoke({"code": code, "task": task, "results": [], "prompt_code": prompt_code})
     return final_state["results"]

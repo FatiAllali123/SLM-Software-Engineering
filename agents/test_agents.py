@@ -1,4 +1,5 @@
 import ast
+import json
 
 import pytest
 
@@ -211,7 +212,7 @@ class RecLLM:
 def test_analysis_keeps_ast_issues_and_calls_model_once():
     llm = RecLLM("Cette fonction renvoie son argument.")
     r = run_analysis("def f(a):\n    return a\n", llm)
-    data = ast.literal_eval(r.result)
+    data = json.loads(r.result)
     assert len(llm.prompts) == 1
     assert any(i["line"] == 1 and "docstring" in i["message"] for i in data["issues"])
 

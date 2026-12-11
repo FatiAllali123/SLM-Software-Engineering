@@ -1,88 +1,45 @@
 """Agent d'analyse : combine l'analyse statique (ast) et le résumé du LLM.
 
-L'analyse statique (ast) reste la source de vérité pour les issues.
+L'analyse statique reste la source de vérité pour les problèmes signalés.
 Le LLM ne sert qu'à produire un résumé sémantique.
 """
 import ast
+import json
 
 from .llm_protocol import LLMClient
 from .prompts import ANALYSIS_PROMPT_TEMPLATE
 from .schemas import AgentResponse
+from .static_checks import function_metrics, run_static_checks
 
 
-class AdvancedCodeVisitor(ast.NodeVisitor):
-    """Un visiteur AST professionnel pour extraire des métriques de qualité."""
-    def __init__(self):
-        self.issues = []
-        self.functions = []
-        
-    def visit_FunctionDef(self, node):
-        args = [a.arg for a in node.args.args]
-        self.functions.append({"name": node.name, "args": args, "lineno": node.lineno})
-        
-        if not ast.get_docstring(node):
-            self.issues.append({
-                "line": node.lineno,
-                "severity": "low",
-                "category": "quality",
-                "message": f"La fonction '{node.name}' n'a pas de docstring."
-            })
-            
-        if hasattr(node, 'end_lineno') and node.end_lineno:
-            length = node.end_lineno - node.lineno
-            if length > 30:
-                self.issues.append({
-                    "line": node.lineno,
-                    "severity": "medium",
-                    "category": "quality",
-                    "message": f"La fonction '{node.name}' fait {length} lignes (trop longue)."
-                })
-        
-        self.generic_visit(node)
-
-    def visit_Call(self, node):
-        if isinstance(node.func, ast.Name) and node.func.id == 'print':
-            self.issues.append({
-                "line": node.lineno,
-                "severity": "low",
-                "category": "style",
-                "message": "Utilisation de 'print()' détectée. Préférez un module de logging."
-            })
-        self.generic_visit(node)
+def syntax_error_response(agent: str, error: SyntaxError) -> AgentResponse:
+    return AgentResponse(
+        agent=agent, status="error", result="",
+        error_message=f"Erreur de syntaxe ligne {error.lineno} : {error.msg}",
+    )
 
 
-def run_analysis(code: str, client: LLMClient) -> AgentResponse:
+def run_analysis(code: str, client: LLMClient, prompt_code: str | None = None) -> AgentResponse:
+    """`code` est analysé statiquement ; `prompt_code` (par défaut `code`) est ce que voit le modèle."""
     try:
         tree = ast.parse(code)
     except SyntaxError as e:
-        return AgentResponse(
-            agent="code_analysis", status="error", result="", 
-            error_message=f"Erreur de syntaxe ligne {e.lineno} : {e.msg}"
-        )
+        return syntax_error_response("code_analysis", e)
 
-    # 1. Analyse statique (source de vérité pour les issues)
-    visitor = AdvancedCodeVisitor()
-    visitor.visit(tree)
-    
-    # 2. On demande au LLM un résumé sémantique (pas de JSON)
-    functions_summary = ", ".join([f"{f['name']}({', '.join(f['args'])})" for f in visitor.functions])
+    issues = run_static_checks(tree)
+    functions = function_metrics(tree)
+    functions_summary = ", ".join(f"{f['name']}({', '.join(f['args'])})" for f in functions)
     prompt = ANALYSIS_PROMPT_TEMPLATE.format(
-        functions_summary=functions_summary if functions_summary else 'Aucune',
-        issues_count=len(visitor.issues),
-        code=code
+        functions_summary=functions_summary or "Aucune",
+        issues_count=len(issues),
+        code=code if prompt_code is None else prompt_code,
     )
     response = client.generate(prompt)
-    
-    # 3. On combine : issues d'ast + résumé du LLM
-    summary = response.text.strip() if response.text else "Analyse terminée."
-    result_dict = {
-        "issues": visitor.issues,
-        "summary": summary
-    }
 
+    summary = response.text.strip() if response.text else "Analyse terminée."
     return AgentResponse(
         agent="code_analysis", status="ok",
-        result=str(result_dict),
+        result=json.dumps({"issues": issues, "summary": summary}, ensure_ascii=False),
         tokens_in=response.input_tokens, tokens_out=response.output_tokens,
-        latency_s=response.latency_ms / 1000.0
+        latency_s=response.latency_ms / 1000.0,
     )

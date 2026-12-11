@@ -2,6 +2,7 @@
 import ast
 import re
 
+from .analysis import syntax_error_response
 from .llm_protocol import LLMClient
 from .prompts import ANALYSIS_CONTEXT_TEMPLATE, TEST_GENERATION_PROMPT_TEMPLATE
 from .schemas import AgentResponse
@@ -38,14 +39,13 @@ def extract_code(text: str) -> str:
     return text.replace("```python", "").replace("```", "").strip()
 
 
-def run_test_generation(code: str, client: LLMClient, analysis: str | None = None) -> AgentResponse:
+def run_test_generation(
+    code: str, client: LLMClient, analysis: str | None = None, prompt_code: str | None = None
+) -> AgentResponse:
     try:
         tree = ast.parse(code)
     except SyntaxError as e:
-        return AgentResponse(
-            agent="test_generation", status="error", result="", 
-            error_message=f"Erreur de syntaxe ligne {e.lineno} : {e.msg}"
-        )
+        return syntax_error_response("test_generation", e)
 
     generator = PytestSkeletonGenerator()
     generator.visit(tree)
@@ -60,7 +60,7 @@ def run_test_generation(code: str, client: LLMClient, analysis: str | None = Non
     prompt = TEST_GENERATION_PROMPT_TEMPLATE.format(
         skeleton=generator.test_code,
         function_names=", ".join(generator.function_names),
-        code=code
+        code=code if prompt_code is None else prompt_code
     )
     # Mode multi-agent : l'analyse de l'agent précédent est transmise
     if analysis:

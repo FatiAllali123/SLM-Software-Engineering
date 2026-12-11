@@ -1,18 +1,16 @@
 import ast
 
+from .analysis import syntax_error_response
 from .llm_protocol import LLMClient
 from .prompts import DOCUMENTATION_PROMPT_TEMPLATE
 from .schemas import AgentResponse
 
 
-def run_documentation(code: str, client: LLMClient) -> AgentResponse:
+def run_documentation(code: str, client: LLMClient, prompt_code: str | None = None) -> AgentResponse:
     try:
         tree = ast.parse(code)
     except SyntaxError as e:
-        return AgentResponse(
-            agent="documentation", status="error", result="", 
-            error_message=f"Erreur de syntaxe ligne {e.lineno} : {e.msg}"
-        )
+        return syntax_error_response("documentation", e)
 
     functions_without_docstring = []
     for node in ast.walk(tree):
@@ -28,7 +26,7 @@ def run_documentation(code: str, client: LLMClient) -> AgentResponse:
 
     prompt = DOCUMENTATION_PROMPT_TEMPLATE.format(
         functions_without_docstring=", ".join(functions_without_docstring),
-        code=code
+        code=code if prompt_code is None else prompt_code
     )
     
     response = client.generate(prompt)

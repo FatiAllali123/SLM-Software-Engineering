@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from .llm_protocol import LLMResponse
@@ -125,7 +127,7 @@ def test_format_result_for_backend_analyze():
     """Vérifie que le pipeline extrait bien les issues du texte."""
     from .pipeline import format_result_for_backend
 
-    raw_result = str({"issues": [{"line": 5, "severity": "low", "category": "quality", "message": "Test"}], "summary": "Ok"})
+    raw_result = json.dumps({"issues": [{"line": 5, "severity": "low", "category": "quality", "message": "Test"}], "summary": "Ok"})
     formatted = format_result_for_backend("analyze", raw_result)
 
     assert "issues" in formatted

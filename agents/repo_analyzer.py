@@ -1,48 +1,51 @@
-"""Analyse de dépôt via MCP.
+"""Analyse de dépôt via MCP : lit les fichiers par le serveur MCP puis passe chacun dans le pipeline.
 
-Ce module utilise le serveur MCP pour lister et lire les fichiers d'un dépôt,
-puis appelle l'agent d'analyse sur chaque fichier Python.
+Chaque fichier passe par les mêmes protections qu'une requête normale (filtre d'injection,
+masquage des secrets). Un fichier refusé est listé dans `errors`, il n'arrête pas l'analyse.
 """
 import logging
 
-from .analysis import run_analysis
+from .exceptions import AgentInvalidInputError
+from .injection_filter import PromptInjectionError
 from .llm_protocol import LLMClient
 from .mcp_client import MCPError, list_files, read_file
+from .pipeline import run_pipeline
 
 logger = logging.getLogger("repo_analyzer")
 
 
 def analyze_repository(directory: str, llm: LLMClient, max_files: int = 10) -> dict:
-    """Analyse un dépôt en utilisant MCP pour lire les fichiers."""
-    results = []
-    errors = []
-    
+    """Analyse au plus `max_files` fichiers Python d'un dossier du dépôt."""
     try:
-        files = list_files(directory)
-        py_files = [f for f in files if f.endswith(".py")][:max_files]
+        py_files = [f for f in list_files(directory) if f.endswith(".py")][:max_files]
     except MCPError as e:
         return {"error": f"Impossible de lister les fichiers : {e}"}
-    
     if not py_files:
         return {"error": "Aucun fichier Python trouvé dans le dossier."}
-    
+
+    results, errors = [], []
     for file_name in py_files:
-        path = f"{directory}/{file_name}" if directory != "." else file_name
+        path = file_name if directory == "." else f"{directory}/{file_name}"
         try:
-            content = read_file(path)
-            analysis = run_analysis(content, llm)
-            results.append({
-                "file": file_name,
-                "status": analysis.status,
-                "issues_count": len(analysis.issues) if hasattr(analysis, 'issues') else 0,
-                "summary": analysis.result[:200]
-            })
+            outcome = run_pipeline("analyze", read_file(path), "python", "single_agent", llm)
         except MCPError as e:
             errors.append({"file": file_name, "error": str(e)})
-            logger.warning(f"Erreur sur {file_name} : {e}")
-    
+        except PromptInjectionError:
+            errors.append({"file": file_name, "error": "fichier refusé : injection de prompt détectée"})
+            logger.warning("Injection détectée dans %s", file_name)
+        except AgentInvalidInputError as e:
+            errors.append({"file": file_name, "error": str(e)})
+        else:
+            analysis = outcome["result"]
+            results.append({
+                "file": file_name,
+                "status": "ok",
+                "issues_count": len(analysis["issues"]),
+                "summary": analysis["summary"][:200],
+            })
     return {
         "files_analyzed": len(results),
+        "issues_total": sum(r["issues_count"] for r in results),
         "results": results,
-        "errors": errors
+        "errors": errors,
     }

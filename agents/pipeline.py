@@ -1,4 +1,9 @@
+"""Point d'entrée des agents : run_pipeline(task, code, language, mode, llm)."""
+import ast
+import hashlib
 import json
+import logging
+import re
 import time
 from typing import Any
 
@@ -8,238 +13,175 @@ from .exceptions import AgentInvalidInputError, ToolNotAllowedError
 from .graph import run_multi_agent
 from .injection_filter import InjectionFilter
 from .llm_protocol import LLMClient
+from .logger import logger
+from .prompts import PROMPT_VERSION
 from .review import run_review
+from .schemas import AgentResponse
 from .security import SecretFilter
 from .test_generation import run_test_generation
 
+log = logging.getLogger("agents.pipeline")
+
 # La liste blanche demandée par Fati
 ALLOWED_TOOLS = {"analyze_code", "generate_tests", "review_code", "execute_code"}
+TOOL_FOR_TASK = {
+    "analyze": "analyze_code",
+    "generate_tests": "generate_tests",
+    "review": "review_code",
+    "documentation": "review_code",
+}
+SUPPORTED_LANGUAGES = {"python", "py", "python3"}
+SINGLE_AGENT = {
+    "analyze": run_analysis,
+    "generate_tests": run_test_generation,
+    "documentation": run_documentation,
+    "review": run_review,
+}
+TARGET_AGENT = {
+    "analyze": "code_analysis",
+    "generate_tests": "test_generation",
+    "documentation": "documentation",
+    "review": "code_review",
+}
+
+
+def _json_dict(raw: str, key: str) -> dict | None:
+    try:
+        data = json.loads(raw)
+    except (TypeError, json.JSONDecodeError):
+        return None
+    return data if isinstance(data, dict) and key in data else None
 
 
 def format_result_for_backend(task: str, raw_result: str) -> dict[str, Any]:
+    """Transforme le texte renvoyé par un agent en dictionnaire du contrat d'API."""
     if task == "analyze":
-        # On tente de parser le JSON renvoyé par le LLM
-        try:
-            data = json.loads(raw_result)
-            if isinstance(data, dict) and "issues" in data:
-                return data
-        except json.JSONDecodeError:
-            # Si ce n'est pas du JSON, on tente l'ancienne méthode (ast) pour la compatibilité
-            import ast
-            try:
-                data = ast.literal_eval(raw_result)
-                if isinstance(data, dict) and "issues" in data:
-                    return data
-            except (ValueError, SyntaxError):
-                pass
-                
-        # Si le parsing échoue complètement, on renvoie le texte brut comme une issue
+        data = _json_dict(raw_result, "issues")
+        if data is not None:
+            return {"issues": data["issues"], "summary": str(data.get("summary", ""))}
         return {
-            "issues": [{"line": 1, "severity": "low", "category": "quality", "message": raw_result}],
-            "summary": "Analyse terminée (format non structuré)."
+            "issues": [{"line": None, "severity": "low", "category": "quality", "message": raw_result}],
+            "summary": "Analyse terminée (format non structuré).",
         }
-
-    elif task == "generate_tests":
+    if task == "generate_tests":
+        return {"tests": raw_result, "test_count": raw_result.count("def test_"), "summary": "Tests générés."}
+    if task == "documentation":
+        return {"documentation": raw_result, "summary": "Documentation générée."}
+    if task == "review":
+        data = _json_dict(raw_result, "findings")
+        if data is not None:
+            return {"findings": data["findings"], "verdict": data["verdict"],
+                    "summary": str(data.get("summary", ""))}
         return {
-            "tests": raw_result,
-            "test_count": raw_result.count("def test_"),
-            "summary": "Tests générés."
-        }
-    elif task == "documentation":
-        return {
-            "documentation": raw_result,
-            "summary": "Documentation générée."
-        }
-    elif task == "review":
-        # 1. On tente de parser le dictionnaire Python (cas des erreurs de syntaxe)
-        import ast
-        try:
-            data = ast.literal_eval(raw_result)
-            if isinstance(data, dict) and "findings" in data:
-                return data
-        except (ValueError, SyntaxError):
-            pass
-        
-        # 2. Sinon, fallback classique (revue normale)
-        verdict = "approve" if "Aucun problème" in raw_result else "request_changes"
-        return {
-            "findings": [{"line": 1, "severity": "medium", "message": raw_result}],
-            "verdict": verdict,
-            "summary": "Revue terminée."
+            "findings": [{"line": None, "severity": "low", "message": raw_result}],
+            "verdict": "approve_with_comments",
+            "summary": "Revue terminée (format non structuré).",
         }
     raise ValueError(f"Tâche inconnue : {task}")
 
 
-def run_pipeline(task: str, code: str, language: str, mode: str, llm: LLMClient, context_mode: str = "full") -> dict[str, Any]:
-    start_time = time.time()
-    trace = []
-    
-    # 0. Vérification des outils (Sécurité du contrat d'API)
-    tool_mapping = {
-        "analyze": "analyze_code",
-        "generate_tests": "generate_tests",
-        "review": "review_code",
-        "documentation": "review_code"
-    }
-    tool_used = tool_mapping.get(task)
-    if tool_used and tool_used not in ALLOWED_TOOLS:
-        raise ToolNotAllowedError(tool_used)
+def reduce_context(code: str) -> str:
+    """Contexte réduit : seulement les signatures des fonctions (utilisé pour l'ablation)."""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return code
+    signatures = []
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            args = [a.arg for a in node.args.args if a.arg not in ("self", "cls")]
+            signatures.append(f"def {node.name}({', '.join(args)}): ...")
+    return "\n".join(signatures) if signatures else "# Aucune fonction trouvée"
 
-    # 1. Filtre d'injection de prompt
-    InjectionFilter.scan(code)
-    
-    # 2. Filtre de sécurité
-    sanitized_code, has_secret = SecretFilter.sanitize(code)
-    if has_secret:
-        trace.append({
-            "agent": "security", 
-            "step": "sanitize", 
-            "input_tokens": 0, 
-            "output_tokens": 0, 
-            "latency_ms": 0
-        })
 
-    # 3. Contexte réduit
-    if context_mode == "reduced":
-        import ast
-        try:
-            tree = ast.parse(sanitized_code)
-            signatures = []
-            for node in ast.walk(tree):
-                if isinstance(node, ast.FunctionDef):
-                    args = [a.arg for a in node.args.args if a.arg not in ('self', 'cls')]
-                    signatures.append(f"def {node.name}({', '.join(args)}): ...")
-            
-            if signatures:
-                code_to_analyze = "\n".join(signatures)
-            else:
-                code_to_analyze = "# Aucune fonction trouvée"
-        except SyntaxError:
-            code_to_analyze = sanitized_code
+def _syntax_error_result(task: str, message: str) -> str:
+    """Pour /analyze et /review, un code invalide est un résultat (une anomalie), pas une panne."""
+    found = re.search(r"ligne (\d+)", message)
+    line = int(found.group(1)) if found else None
+    if task == "review":
+        payload = {"findings": [{"line": line, "severity": "high", "message": message}],
+                   "verdict": "request_changes", "summary": "Erreur de syntaxe détectée."}
     else:
-        code_to_analyze = sanitized_code
+        payload = {"issues": [{"line": line, "severity": "high", "category": "bug", "message": message}],
+                   "summary": "Erreur de syntaxe détectée."}
+    return json.dumps(payload, ensure_ascii=False)
 
-    # 4. Exécution des agents
-    if mode == "single_agent":
-        if task == "analyze": 
-            agent_res = run_analysis(code_to_analyze, llm)
-        elif task == "generate_tests": 
-            agent_res = run_test_generation(code_to_analyze, llm)
-        elif task == "documentation":
-            agent_res = run_documentation(code_to_analyze, llm)
-        elif task == "review": 
-            agent_res = run_review(code_to_analyze, llm)
-        else: 
-            raise ValueError(f"Tâche inconnue : {task}")
-        
-        # --- CORRECTION 1 : Gestion des erreurs de syntaxe ---
-        if agent_res.status == "error": 
-            if "Erreur de syntaxe" in agent_res.error_message:
-                if task in ("analyze", "review"):
-                    agent_res.status = "ok"
-                    if task == "review":
-                        # Pour /review : uniquement la phrase, gravité high
-                        agent_res.result = str({
-                            "findings": [{
-                                "line": 1,
-                                "severity": "high",
-                                "message": agent_res.error_message
-                            }],
-                            "verdict": "request_changes",
-                            "summary": "Erreur de syntaxe détectée."
-                        })
-                    else:
-                        # Pour /analyze : issue structurée
-                        agent_res.result = str({
-                            "issues": [{
-                                "line": 1,
-                                "severity": "high",
-                                "category": "bug",
-                                "message": agent_res.error_message
-                            }],
-                            "summary": "Erreur de syntaxe détectée."
-                        })
-                else:
-                    raise AgentInvalidInputError(agent_res.error_message)
-            else:
-                raise AgentInvalidInputError(agent_res.error_message)
-        
-        # --- CORRECTION 2 : llm_calls à 0 si pas d'appel LLM ---
-        llm_calls = 1 if agent_res.tokens_in > 0 else 0
-        
-        trace.append({
-            "agent": task, 
-            "step": task, 
-            "input_tokens": agent_res.tokens_in, 
-            "output_tokens": agent_res.tokens_out, 
-            "latency_ms": int(agent_res.latency_s * 1000)
-        })
-        result_data = format_result_for_backend(task, agent_res.result)
-        total_in, total_out = agent_res.tokens_in, agent_res.tokens_out
 
-    elif mode == "multi_agent":
-        agent_responses = run_multi_agent(code_to_analyze, llm, task=task)
-        
-        target_agent = "code_analysis" if task == "analyze" else (
-            "test_generation" if task == "generate_tests" else (
-                "documentation" if task == "documentation" else "code_review"
-            )
-        )
-        
-        final_res = next((r for r in agent_responses if r.agent == target_agent), agent_responses[0])
-        
-        # --- CORRECTION POUR LE MODE MULTI-AGENT ---
-        if final_res.status == "error" and "Erreur de syntaxe" in final_res.error_message:
-            if task in ("analyze", "review"):
-                final_res.status = "ok"
-                if task == "review":
-                    final_res.result = str({
-                        "findings": [{
-                            "line": 1,
-                            "severity": "high",
-                            "message": final_res.error_message
-                        }],
-                        "verdict": "request_changes",
-                        "summary": "Erreur de syntaxe détectée."
-                    })
-                else:
-                    final_res.result = str({
-                        "issues": [{
-                            "line": 1,
-                            "severity": "high",
-                            "category": "bug",
-                            "message": final_res.error_message
-                        }],
-                        "summary": "Erreur de syntaxe détectée."
-                    })
-            else:
-                raise AgentInvalidInputError(final_res.error_message)
-        
-        for r in agent_responses:
-            trace.append({
-                "agent": r.agent, 
-                "step": task, 
-                "input_tokens": r.tokens_in, 
-                "output_tokens": r.tokens_out, 
-                "latency_ms": int(r.latency_s * 1000)
+def _check_response(task: str, res: AgentResponse) -> AgentResponse:
+    """Transforme une erreur d'agent en résultat (analyze, review) ou en AgentInvalidInputError."""
+    if res.status != "error":
+        return res
+    message = res.error_message or "Entrée invalide."
+    if "Erreur de syntaxe" in message and task in ("analyze", "review"):
+        res.status = "ok"
+        res.result = _syntax_error_result(task, message)
+        return res
+    raise AgentInvalidInputError(message)
+
+
+def _log_trace(task: str, mode: str, code: str, trace: list[dict]) -> None:
+    """Une ligne de journal par étape d'agent (jamais le code lui-même, seulement son empreinte)."""
+    digest = hashlib.sha256(code.encode("utf-8")).hexdigest()[:12]
+    try:
+        for step in trace:
+            logger.log_step(step["agent"], task, {
+                "mode": mode, "prompt_version": PROMPT_VERSION, "code_sha256": digest,
+                "input_tokens": step["input_tokens"], "output_tokens": step["output_tokens"],
+                "latency_ms": step["latency_ms"],
             })
-            
-        result_data = format_result_for_backend(task, final_res.result)
-        total_in = sum(r.tokens_in for r in agent_responses)
-        total_out = sum(r.tokens_out for r in agent_responses)
-        # On compte les agents qui ont réellement appelé le LLM
-        llm_calls = sum(1 for r in agent_responses if r.tokens_in > 0)
+    except OSError:
+        log.warning("Journal des agents indisponible", exc_info=True)
 
-    else:
+
+def _trace_entry(agent: str, task: str, res: AgentResponse) -> dict:
+    return {"agent": agent, "step": task, "input_tokens": res.tokens_in, "output_tokens": res.tokens_out,
+            "latency_ms": int(res.latency_s * 1000)}
+
+
+def run_pipeline(
+    task: str, code: str, language: str, mode: str, llm: LLMClient, context_mode: str = "full"
+) -> dict[str, Any]:
+    start_time = time.time()
+    if task not in TOOL_FOR_TASK:
+        raise ValueError(f"Tâche inconnue : {task}")
+    if mode not in ("single_agent", "multi_agent"):
         raise ValueError(f"Mode inconnu : {mode}")
+    if language.lower() not in SUPPORTED_LANGUAGES:
+        raise AgentInvalidInputError(f"Langage non pris en charge : {language}. Seul Python est géré.")
 
+    # 0. Liste blanche d'outils
+    if TOOL_FOR_TASK[task] not in ALLOWED_TOOLS:
+        raise ToolNotAllowedError(TOOL_FOR_TASK[task])
+
+    # 1. Filtre d'injection, 2. masquage des secrets
+    InjectionFilter.scan(code)
+    sanitized_code, has_secret = SecretFilter.sanitize(code)
+    trace = []
+    if has_secret:
+        trace.append({"agent": "security", "step": "sanitize", "input_tokens": 0, "output_tokens": 0, "latency_ms": 0})
+
+    # 3. Contexte : l'analyse statique voit toujours le code complet, le modèle voit le contexte choisi
+    prompt_code = reduce_context(sanitized_code) if context_mode == "reduced" else None
+
+    # 4. Agents
+    if mode == "single_agent":
+        final = _check_response(task, SINGLE_AGENT[task](sanitized_code, llm, prompt_code=prompt_code))
+        responses = [final]
+        trace.append(_trace_entry(task, task, final))
+    else:
+        responses = run_multi_agent(sanitized_code, llm, task=task, prompt_code=prompt_code)
+        final = next((r for r in responses if r.agent == TARGET_AGENT[task]), responses[0])
+        final = _check_response(task, final)
+        trace += [_trace_entry(r.agent, task, r) for r in responses]
+
+    _log_trace(task, mode, code, trace)
     return {
-        "result": result_data,
+        "result": format_result_for_backend(task, final.result),
         "metrics": {
-            "input_tokens": total_in, 
-            "output_tokens": total_out, 
-            "latency_ms": int((time.time() - start_time) * 1000), 
-            "llm_calls": llm_calls
+            "input_tokens": sum(r.tokens_in for r in responses),
+            "output_tokens": sum(r.tokens_out for r in responses),
+            "latency_ms": int((time.time() - start_time) * 1000),
+            "llm_calls": sum(1 for r in responses if r.tokens_in > 0),
         },
-        "trace": trace
+        "trace": trace,
     }
