@@ -25,8 +25,12 @@ class SecretFilter:
         # Clés OpenAI classiques (sk-...)
         (re.compile(r'(sk-[a-zA-Z0-9]{20,})'), r'[SECRET_OPENAI_MASQUÉ]'),
         
-        # Mots de passe sans guillemets (ex: password=secret)
-        (re.compile(r'(?i)(password|passwd|pwd)\s*=\s*([^\s"\']+)'), r'\1 = "[SECRET_MASQUÉ]"'),
+        # Mots de passe sans guillemets, style fichier de config (ex: DB_PASSWORD=secret).
+        # Volontairement strict : en début de ligne, sans espaces, valeur seule sur la ligne,
+        # pour ne pas modifier du code Python normal (password == h, password = input()).
+        (re.compile(r'(?im)^([ \t]*(?:export[ \t]+)?\w*(?:password|passwd|pwd))='
+                    r'(?!(?:None|True|False)\b)([^\s"\'()\[\]{},;=]+)(?=[ \t]*(?:$|#))'),
+         r'\1="[SECRET_MASQUÉ]"'),
         
         # Tokens Bearer / JWT
         (re.compile(r'(Bearer\s+[A-Za-z0-9\-._~+/]+=*)'), r'[SECRET_BEARER_MASQUÉ]'),

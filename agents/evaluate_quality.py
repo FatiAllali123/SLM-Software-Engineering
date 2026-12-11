@@ -1,156 +1,161 @@
 """Évaluation de la qualité des tests générés (Q3).
 
-Ce script mesure combien de tests générés par le pipeline s'exécutent
-et passent, en mode Single-Agent et Multi-Agent.
+Un fichier de tests est "valide" seulement s'il PASSE sur le code correct
+et ÉCHOUE sur une version volontairement buggée de ce code.
+
+Les tests sont lancés par pytest dans un sous-processus avec un délai maximum,
+un dossier temporaire et un environnement sans variables secrètes.
+Ce n'est PAS un bac à sable complet (réseau et disque restent accessibles) :
+à lancer sur une machine jetable (Kaggle), pas sur ton PC avec un vrai modèle.
 """
+import ast
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
 from .llm_client_stub import LLMClientStub
 from .llm_protocol import LLMClient
 from .pipeline import run_pipeline
+from .prompts import PROMPT_VERSION
+from .test_generation import PytestSkeletonGenerator
 
-# Jeu fixe de 10 problèmes Python (avec des fonctions à tester)
+TIMEOUT_S = 20
+MODES = ("single_agent", "multi_agent")
+SECRET_NAMES = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL", re.IGNORECASE)
+
+
+def _problem(name: str, args: str, body: str, bug: str) -> dict:
+    header = f"def {name}({args}):\n    "
+    return {"name": name, "code": header + body, "bug": header + bug}
+
+
+# Jeu fixe de 10 problèmes : (nom, arguments, code correct, code buggé)
 PROBLEMS = [
-    {
-        "name": "addition",
-        "code": "def addition(a, b):\n    return a + b",
-    },
-    {
-        "name": "factorielle",
-        "code": "def factorielle(n):\n    if n <= 1:\n        return 1\n    return n * factorielle(n - 1)",
-    },
-    {
-        "name": "est_pair",
-        "code": "def est_pair(n):\n    return n % 2 == 0",
-    },
-    {
-        "name": "maximum",
-        "code": "def maximum(lst):\n    return max(lst) if lst else None",
-    },
-    {
-        "name": "compte_voyelles",
-        "code": "def compte_voyelles(s):\n    return sum(1 for c in s.lower() if c in 'aeiouy')",
-    },
-    {
-        "name": "inverse_chaine",
-        "code": "def inverse_chaine(s):\n    return s[::-1]",
-    },
-    {
-        "name": "somme_liste",
-        "code": "def somme_liste(lst):\n    return sum(lst)",
-    },
-    {
-        "name": "est_palindrome",
-        "code": "def est_palindrome(s):\n    return s == s[::-1]",
-    },
-    {
-        "name": "compte_mots",
-        "code": "def compte_mots(phrase):\n    return len(phrase.split())",
-    },
-    {
-        "name": "moyenne",
-        "code": "def moyenne(lst):\n    return sum(lst) / len(lst) if lst else 0",
-    },
+    _problem("addition", "a, b", "return a + b", "return a - b"),
+    _problem("factorielle", "n", "if n <= 1:\n        return 1\n    return n * factorielle(n - 1)",
+             "if n <= 1:\n        return 1\n    return n + factorielle(n - 1)"),
+    _problem("est_pair", "n", "return n % 2 == 0", "return n % 2 == 1"),
+    _problem("maximum", "lst", "return max(lst) if lst else None", "return min(lst) if lst else None"),
+    _problem("compte_voyelles", "s", "return sum(1 for c in s.lower() if c in 'aeiouy')",
+             "return sum(1 for c in s.lower() if c not in 'aeiouy')"),
+    _problem("inverse_chaine", "s", "return s[::-1]", "return s"),
+    _problem("somme_liste", "lst", "return sum(lst)", "return sum(lst[1:])"),
+    _problem("est_palindrome", "s", "return s == s[::-1]", "return True"),
+    _problem("compte_mots", "phrase", "return len(phrase.split())", "return len(phrase)"),
+    _problem("moyenne", "lst", "return sum(lst) / len(lst) if lst else 0",
+             "return sum(lst) / (len(lst) + 1) if lst else 0"),
 ]
 
 
-def _executer_tests(tests_code: str, code_original: str) -> tuple[int, int]:
-    """Exécute les tests générés et renvoie (tests_passes, tests_total).
-    
-    Utilise exec() dans un espace de noms isolé.
-    """
-    if not tests_code or "def test_" not in tests_code:
-        return 0, 0
-    
-    # On combine le code original et les tests
-    full_code = code_original + "\n\n" + tests_code
-    
-    # Espace de noms isolé
-    namespace = {}
-    
-    try:
-        # On exécute le code (définit les fonctions et les tests)
-        exec(full_code, namespace)
-        
-        # On trouve toutes les fonctions de test et on les exécute
-        test_functions = [name for name in namespace if name.startswith("test_") and callable(namespace[name])]
-        
-        passed = 0
-        for test_name in test_functions:
-            try:
-                namespace[test_name]()
-                passed += 1
-            except Exception:
-                # On ignore les exceptions (les tests qui échouent)
-                pass
-        
-        return passed, len(test_functions)
-    except SyntaxError:
-        return 0, 0
-    except Exception:
-        return 0, 0
+def _pytest(tests_code: str, target_code: str) -> subprocess.CompletedProcess | None:
+    """Lance pytest sur les tests + le code visé. None si le délai est dépassé."""
+    # Le code testé est placé APRÈS les tests : il remplace toute copie écrite par le modèle
+    content = tests_code + "\n\n" + target_code + "\n"
+    # On garde l'environnement (Windows en a besoin pour trouver pytest), sans les secrets
+    env = {k: v for k, v in os.environ.items() if not SECRET_NAMES.search(k)}
+    with tempfile.TemporaryDirectory() as folder:
+        Path(folder, "test_genere.py").write_text(content, encoding="utf-8")
+        try:
+            return subprocess.run(
+                [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_genere.py"],
+                cwd=folder, env=env, capture_output=True, timeout=TIMEOUT_S, check=False,
+            )
+        except subprocess.TimeoutExpired:
+            return None
 
 
-def evaluate_quality(llm: LLMClient = None):
-    """Évalue la qualité des tests générés en Single-Agent et Multi-Agent."""
-    print("🚀 Évaluation de la qualité des tests générés (Q3)...\n")
-    
-    if llm is None:
+def _run_pytest(tests_code: str, target_code: str) -> bool:
+    """True si tous les tests passent avec target_code."""
+    done = _pytest(tests_code, target_code)
+    return done is not None and done.returncode == 0  # 0 = au moins un test, et tous passent
+
+
+def check_runner() -> None:
+    """Arrête tout si pytest ne marche pas, au lieu d'afficher des zéros trompeurs."""
+    done = _pytest("def test_ok():\n    assert True", "")
+    if done is None or done.returncode != 0:
+        detail = "délai dépassé" if done is None else (done.stdout + done.stderr).decode(errors="replace")
+        raise RuntimeError(f"pytest ne fonctionne pas dans le sous-processus : {detail}")
+
+
+def check_tests(tests_code: str, problem: dict) -> dict:
+    passes = _run_pytest(tests_code, problem["code"])
+    detects = passes and not _run_pytest(tests_code, problem["bug"])
+    return {"passes_correct": passes, "valid": detects}
+
+
+def _skeleton(code: str) -> str:
+    generator = PytestSkeletonGenerator()
+    generator.visit(ast.parse(code))
+    return generator.test_code
+
+
+class _Recorder:
+    """Garde les réponses brutes du modèle pour pouvoir les relire."""
+
+    def __init__(self, llm):
+        self.llm, self.outputs = llm, []
+
+    def generate(self, prompt, max_new_tokens=512, temperature=0.0):
+        response = self.llm.generate(prompt, max_new_tokens=max_new_tokens, temperature=temperature)
+        self.outputs.append(response.text)
+        return response
+
+
+def evaluate_quality(llm: LLMClient = None, output_path: str = "app/docs/data/q3_quality.json"):
+    """Compare squelette seul, single-agent et multi-agent."""
+    check_runner()
+    stub = llm is None
+    if stub:
         llm = LLMClientStub()
         print("⚠️ Utilisation du Stub (les chiffres sont simulés).")
-    
-    results_single = []
-    results_multi = []
-    
+        output_path = "results/q3_quality_stub.json"
+
+    details = []
     for problem in PROBLEMS:
         print(f"Traitement de {problem['name']}...")
-        
-        # Mode Single-Agent
-        res_single = run_pipeline(
-            task="generate_tests",
-            code=problem["code"],
-            language="python",
-            mode="single_agent",
-            llm=llm
-        )
-        tests_single = res_single["result"].get("tests", "")
-        passed_s, total_s = _executer_tests(tests_single, problem["code"])
-        results_single.append({"name": problem["name"], "passed": passed_s, "total": total_s})
-        
-        # Mode Multi-Agent
-        res_multi = run_pipeline(
-            task="generate_tests",
-            code=problem["code"],
-            language="python",
-            mode="multi_agent",
-            llm=llm
-        )
-        tests_multi = res_multi["result"].get("tests", "")
-        passed_m, total_m = _executer_tests(tests_multi, problem["code"])
-        results_multi.append({"name": problem["name"], "passed": passed_m, "total": total_m})
-    
-    # Affichage du tableau
-    print("\n" + "="*80)
-    print("📊 TABLEAU DE QUALITÉ (Q3)")
-    print("="*80)
-    print("\n| Problème | Single-Agent (tests passés / total) | Multi-Agent (tests passés / total) |")
-    print("|---|---|---|")
-    
-    total_single_passed = 0
-    total_single_tests = 0
-    total_multi_passed = 0
-    total_multi_tests = 0
-    
-    for i, problem in enumerate(PROBLEMS):
-        s = results_single[i]
-        m = results_multi[i]
-        print(f"| {problem['name']} | {s['passed']} / {s['total']} | {m['passed']} / {m['total']} |")
-        total_single_passed += s["passed"]
-        total_single_tests += s["total"]
-        total_multi_passed += m["passed"]
-        total_multi_tests += m["total"]
-    
-    print(f"\n**Total Single-Agent** : {total_single_passed} / {total_single_tests} tests passés")
-    print(f"\n**Total Multi-Agent** : {total_multi_passed} / {total_multi_tests} tests passés")
-    print("\n" + "="*80)
+        skeleton = _skeleton(problem["code"])
+        entry = {"name": problem["name"], "skeleton": check_tests(skeleton, problem)}
+        for mode in MODES:
+            recorder = _Recorder(llm)
+            res = run_pipeline("generate_tests", problem["code"], "python", mode, recorder)
+            tests = res["result"]["tests"]
+            entry[mode] = {
+                **check_tests(tests, problem),
+                "from_model": tests != skeleton,  # False = réponse illisible, squelette gardé
+                "tests": tests,
+                "raw_outputs": recorder.outputs,
+                **res["metrics"],
+            }
+        details.append(entry)
+
+    n = len(details)
+    summary = {}
+    for mode in ("skeleton", *MODES):
+        rows = [d[mode] for d in details]
+        summary[mode] = {key: sum(r[key] for r in rows) for key in ("passes_correct", "valid")}
+        if mode != "skeleton":
+            summary[mode]["from_model"] = sum(r["from_model"] for r in rows)
+            for key in ("llm_calls", "input_tokens", "output_tokens", "latency_ms"):
+                summary[mode][f"avg_{key}"] = round(sum(r[key] for r in rows) / n, 1)
+
+    print(f"\n| Mode | Passe sur le code correct | Valide (détecte aussi le bug) | Écrit par le modèle "
+          f"| Appels | Tokens in | Tokens out | Latence (ms) |   (sur {n} problèmes)")
+    print("|---|---|---|---|---|---|---|---|")
+    for mode, s in summary.items():
+        extra = [s.get(k, "-") for k in
+                 ("from_model", "avg_llm_calls", "avg_input_tokens", "avg_output_tokens", "avg_latency_ms")]
+        print(f"| {mode} | {s['passes_correct']} | {s['valid']} | " + " | ".join(map(str, extra)) + " |")
+
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    report = {"prompt_version": PROMPT_VERSION, "stub": stub, "summary": summary, "details": details}
+    Path(output_path).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"\n✅ Détails (tests et réponses brutes) sauvegardés dans {output_path}")
+    return summary
 
 
 if __name__ == "__main__":

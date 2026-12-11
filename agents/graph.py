@@ -7,6 +7,7 @@ Le graphe s'adapte à la tâche demandée :
 - task="review" : exécute l'analyse puis la revue (2 appels).
 - task="full" : exécute tous les agents (4 appels, mode complet).
 """
+import ast
 from typing import TypedDict
 
 from langgraph.graph import END, StateGraph
@@ -25,6 +26,16 @@ class GraphState(TypedDict):
     results: list[AgentResponse]
 
 
+def _format_analysis(results: list[AgentResponse]) -> str | None:
+    """Transforme la sortie de l'agent d'analyse en texte pour l'agent suivant."""
+    previous = next((r for r in results if r.agent == "code_analysis" and r.status == "ok"), None)
+    if previous is None:
+        return None
+    data = ast.literal_eval(previous.result)
+    issues = "\n".join(f"- ligne {i['line']} : {i['message']}" for i in data["issues"]) or "- aucun"
+    return f"Résumé : {data['summary']}\nProblèmes détectés :\n{issues}"
+
+
 def build_graph(client: LLMClient):
     workflow = StateGraph(GraphState)
 
@@ -33,7 +44,7 @@ def build_graph(client: LLMClient):
         return {"results": state.get("results", []) + [res]}
 
     def node_tests(state):
-        res = run_test_generation(state["code"], client)
+        res = run_test_generation(state["code"], client, _format_analysis(state.get("results", [])))
         return {"results": state.get("results", []) + [res]}
 
     def node_documentation(state):

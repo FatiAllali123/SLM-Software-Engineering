@@ -1,8 +1,9 @@
 """Agent de génération de tests : squelette pytest + complétion par le LLM."""
 import ast
+import re
 
 from .llm_protocol import LLMClient
-from .prompts import TEST_GENERATION_PROMPT_TEMPLATE
+from .prompts import ANALYSIS_CONTEXT_TEMPLATE, TEST_GENERATION_PROMPT_TEMPLATE
 from .schemas import AgentResponse
 
 
@@ -29,7 +30,15 @@ class PytestSkeletonGenerator(ast.NodeVisitor):
         self.generic_visit(node)
 
 
-def run_test_generation(code: str, client: LLMClient) -> AgentResponse:
+def extract_code(text: str) -> str:
+    """Garde le bloc de code de la réponse du modèle, même s'il est entouré d'explications."""
+    block = re.search(r"```(?:python)?[ \t]*\n(.*?)```", text, re.DOTALL)
+    if block:
+        return block.group(1).strip()
+    return text.replace("```python", "").replace("```", "").strip()
+
+
+def run_test_generation(code: str, client: LLMClient, analysis: str | None = None) -> AgentResponse:
     try:
         tree = ast.parse(code)
     except SyntaxError as e:
@@ -51,8 +60,11 @@ def run_test_generation(code: str, client: LLMClient) -> AgentResponse:
     prompt = TEST_GENERATION_PROMPT_TEMPLATE.format(
         skeleton=generator.test_code,
         function_names=", ".join(generator.function_names),
-        code=code  # <-- Ajouté
+        code=code
     )
+    # Mode multi-agent : l'analyse de l'agent précédent est transmise
+    if analysis:
+        prompt += ANALYSIS_CONTEXT_TEMPLATE.format(analysis=analysis)
     
     response = client.generate(prompt)
     llm_code = response.text if response.text else ""
@@ -60,7 +72,7 @@ def run_test_generation(code: str, client: LLMClient) -> AgentResponse:
     final_tests = generator.test_code
     
     if llm_code:
-        clean_llm_code = llm_code.replace("```python", "").replace("```", "").strip()
+        clean_llm_code = extract_code(llm_code)
         try:
             ast.parse(clean_llm_code)
             final_tests = clean_llm_code
