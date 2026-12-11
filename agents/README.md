@@ -8,7 +8,7 @@ Ce module contient les agents intelligents du projet, basés sur **LangGraph** e
 Le pipeline peut s'exécuter en deux modes :
 
 - **`single_agent`** : un seul agent exécute la tâche demandée (1 appel au LLM).
-- **`multi_agent`** : les 4 agents s'exécutent successivement (analyse → tests → documentation → revue), via un graphe LangGraph (4 appels au LLM).
+- **`multi_agent`** : le graphe LangGraph exécute la chaîne utile (par exemple analyse puis tests, soit 2 appels ; l'analyse seule pour `analyze`). L'analyse n'est transmise qu'à l'agent de tests.
 
 | Agent | Fichier | Rôle |
 |---|---|---|
@@ -42,7 +42,7 @@ Pour lancer les tests unitaires et d'intégration :
 python -m pytest agents/ -v
 ```
 
-**Résultat attendu :** 52 tests passent, 1 est ignoré (test des liens symboliques sous Windows).
+**Résultat attendu :** 82 tests passent, 1 est ignoré (test des liens symboliques sous Windows).
 
 ## Utilisation
 
@@ -111,15 +111,14 @@ print(result)
 
 ## LLMOps
 
-- **Prompts versionnés** (`prompts.py`, `PROMPT_VERSION = "v1.0"`).
-- **Logger JSONL** (`logger.py`) : trace chaque étape des agents dans `logs/agent_traces.jsonl`.
-- **Retry** : si le LLM renvoie un JSON invalide, une deuxième tentative est faite.
+- **Prompts versionnés** (`prompts.py`, `PROMPT_VERSION = "v1.2"`).
+- **Logger JSONL** (`logger.py`) : écrit dans `logs/agent_traces.jsonl` (pas encore appelé par les agents).
 
 ## CI/CD
 
 Le workflow GitHub Actions (`.github/workflows/agents-ci.yml`) lance automatiquement :
 
 - Ruff (linting).
-- Pytest (52 tests).
+- Pytest.
 
 **Statut :** ✅ (coche verte sur GitHub).

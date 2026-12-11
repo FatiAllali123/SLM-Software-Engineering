@@ -1,0 +1,370 @@
+{
+  "prompt_version": "v1.2",
+  "stub": false,
+  "summary": {
+    "skeleton": {
+      "passes_correct": 4,
+      "valid": 0
+    },
+    "single_agent": {
+      "passes_correct": 6,
+      "valid": 6,
+      "from_model": 10,
+      "avg_llm_calls": 1.0,
+      "avg_input_tokens": 188.5,
+      "avg_output_tokens": 108.0,
+      "avg_latency_ms": 5921.9
+    },
+    "multi_agent": {
+      "passes_correct": 6,
+      "valid": 6,
+      "from_model": 10,
+      "avg_llm_calls": 2.0,
+      "avg_input_tokens": 467.8,
+      "avg_output_tokens": 277.4,
+      "avg_latency_ms": 15152.4
+    }
+  },
+  "details": [
+    {
+      "name": "addition",
+      "skeleton": {
+        "passes_correct": true,
+        "valid": false
+      },
+      "single_agent": {
+        "passes_correct": true,
+        "valid": true,
+        "from_model": true,
+        "tests": "import pytest\n\ndef test_addition():\n    result = addition(5, 3)\n    assert result == 8",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef test_addition():\n    result = addition(5, 3)\n    assert result == 8\n```"
+        ],
+        "input_tokens": 182,
+        "output_tokens": 30,
+        "latency_ms": 1861,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "passes_correct": true,
+        "valid": true,
+        "from_model": true,
+        "tests": "import pytest\n\ndef addition(a, b):\n    \"\"\"\n    Retourne la somme de a et b.\n    \n    Args:\n    a (int/float): Premier terme de l'addition.\n    b (int/float): Deuxième terme de l'addition.\n    \n    Returns:\n    int/float: La somme de a et b.\n    \"\"\"\n    return a + b\n\n\ndef test_addition():\n    assert addition(2, 3) == 5\n    assert addition(-1, -1) == -2\n    assert addition(0, 0) == 0\n    assert addition(10.5, 4.7) == 15.2\n    assert addition(-5, 5) == 0",
+        "raw_outputs": [
+          "Le code définit une fonction `addition` qui prend deux arguments `a` et `b`, et retourne leur somme.",
+          "```python\nimport pytest\n\ndef addition(a, b):\n    \"\"\"\n    Retourne la somme de a et b.\n    \n    Args:\n    a (int/float): Premier terme de l'addition.\n    b (int/float): Deuxième terme de l'addition.\n    \n    Returns:\n    int/float: La somme de a et b.\n    \"\"\"\n    return a + b\n\n\ndef test_addition():\n    assert addition(2, 3) == 5\n    assert addition(-1, -1) == -2\n    assert addition(0, 0) == 0\n    assert addition(10.5, 4.7) == 15.2\n    assert addition(-5, 5) == 0\n```"
+        ],
+        "input_tokens": 407,
+        "output_tokens": 196,
+        "latency_ms": 10728,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "factorielle",
+      "skeleton": {
+        "passes_correct": true,
+        "valid": false
+      },
+      "single_agent": {
+        "passes_correct": false,
+        "valid": false,
+        "from_model": true,
+        "tests": "import pytest\n\ndef test_factorielle():\n    # Test avec n=0\n    result = factorielle(0)\n    assert result == 1\n\n    # Test avec n=5\n    result = factorielle(5)\n    assert result == 120\n\n    # Test avec n=-1 (cas où la fonction devrait lever une exception)\n    with pytest.raises(ValueError):\n        factorielle(-1)\n\n    # Test avec n=10\n    result = factorielle(10)\n    assert result == 3628800",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef test_factorielle():\n    # Test avec n=0\n    result = factorielle(0)\n    assert result == 1\n\n    # Test avec n=5\n    result = factorielle(5)\n    assert result == 120\n\n    # Test avec n=-1 (cas où la fonction devrait lever une exception)\n    with pytest.raises(ValueError):\n        factorielle(-1)\n\n    # Test avec n=10\n    result = factorielle(10)\n    assert result == 3628800\n```"
+        ],
+        "input_tokens": 202,
+        "output_tokens": 127,
+        "latency_ms": 6948,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "passes_correct": true,
+        "valid": true,
+        "from_model": true,
+        "tests": "import pytest\n\ndef factorielle(n):\n    \"\"\"\n    Calcule la factorielle d'un nombre entier positif n.\n    \n    Args:\n    n (int): Le nombre entier positif pour lequel on calcule la factorielle.\n    \n    Returns:\n    int: La factorielle du nombre n.\n    \"\"\"\n    if n <= 1:\n        return 1\n    return n * factorielle(n - 1)\n\ndef test_factorielle():\n    # Test avec n=0\n    result = factorielle(0)\n    assert result == 1, f\"La factorielle de 0 doit être 1, mais obtenu {result}\"\n\n    # Test avec n=5\n    result = factorielle(5)\n    assert result == 120, f\"La factorielle de 5 doit être 120, mais obtenu {result}\"",
+        "raw_outputs": [
+          "Le code définit une fonction `factorielle` qui calcule la factorielle d'un nombre entier positif `n`. La fonction utilise un algorithme récursif pour calculer la factorielle. Si `n` est inférieur ou égal à 1, la fonction retourne 1. Sinon, elle retourne `n` multiplié par la factorielle de `n-1`.",
+          "```python\nimport pytest\n\ndef factorielle(n):\n    \"\"\"\n    Calcule la factorielle d'un nombre entier positif n.\n    \n    Args:\n    n (int): Le nombre entier positif pour lequel on calcule la factorielle.\n    \n    Returns:\n    int: La factorielle du nombre n.\n    \"\"\"\n    if n <= 1:\n        return 1\n    return n * factorielle(n - 1)\n\ndef test_factorielle():\n    # Test avec n=0\n    result = factorielle(0)\n    assert result == 1, f\"La factorielle de 0 doit être 1, mais obtenu {result}\"\n\n    # Test avec n=5\n    result = factorielle(5)\n    assert result == 120, f\"La factorielle de 5 doit être 120, mais obtenu {result}\"\n```"
+        ],
+        "input_tokens": 509,
+        "output_tokens": 289,
+        "latency_ms": 15731,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "est_pair",
+      "skeleton": {
+        "passes_correct": true,
+        "valid": false
+      },
+      "single_agent": {
+        "passes_correct": true,
+        "valid": true,
+        "from_model": true,
+        "tests": "import pytest\n\ndef est_pair(n):\n    return n % 2 == 0\n\n\n@pytest.mark.parametrize(\"n, expected\", [\n    (0, True),\n    (1, False),\n    (2, True),\n    (3, False),\n    (4, True),\n    (5, False),\n    (6, True),\n    (7, False),\n    (8, True),\n    (9, False),\n])\ndef test_est_pair(n, expected):\n    result = est_pair(n)\n    assert result == expected",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef est_pair(n):\n    return n % 2 == 0\n\n\n@pytest.mark.parametrize(\"n, expected\", [\n    (0, True),\n    (1, False),\n    (2, True),\n    (3, False),\n    (4, True),\n    (5, False),\n    (6, True),\n    (7, False),\n    (8, True),\n    (9, False),\n])\ndef test_est_pair(n, expected):\n    result = est_pair(n)\n    assert result == expected\n```"
+        ],
+        "input_tokens": 184,
+        "output_tokens": 114,
+        "latency_ms": 6212,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "passes_correct": true,
+        "valid": true,
+        "from_model": true,
+        "tests": "import pytest\n\ndef est_pair(n):\n    \"\"\"\n    Détermine si un nombre est pair ou non.\n\n    Args:\n    n (int): Le nombre à vérifier.\n\n    Returns:\n    bool: True si n est un nombre pair, False sinon.\n    \"\"\"\n    return n % 2 == 0\n\n\n@pytest.mark.parametrize(\"input_value, expected_output\", [\n    (0, True),  # Test avec un nombre pair\n    (1, False), # Test avec un nombre impair\n    (-2, True), # Test avec un nombre pair négatif\n    (3, False)  # Test avec un nombre impair positif\n])\ndef test_est_pair(input_value, expected_output):\n    result = est_pair(input_value)\n    assert result == expected_output",
+        "raw_outputs": [
+          "Le code `est_pair` définit une fonction qui prend un argument `n` et retourne `True` si `n` est un nombre pair, et `False` sinon.",
+          "```python\nimport pytest\n\ndef est_pair(n):\n    \"\"\"\n    Détermine si un nombre est pair ou non.\n\n    Args:\n    n (int): Le nombre à vérifier.\n\n    Returns:\n    bool: True si n est un nombre pair, False sinon.\n    \"\"\"\n    return n % 2 == 0\n\n\n@pytest.mark.parametrize(\"input_value, expected_output\", [\n    (0, True),  # Test avec un nombre pair\n    (1, False), # Test avec un nombre impair\n    (-2, True), # Test avec un nombre pair négatif\n    (3, False)  # Test avec un nombre impair positif\n])\ndef test_est_pair(input_value, expected_output):\n    result = est_pair(input_value)\n    assert result == expected_output\n```"
+        ],
+        "input_tokens": 421,
+        "output_tokens": 205,
+        "latency_ms": 11289,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "maximum",
+      "skeleton": {
+        "passes_correct": false,
+        "valid": false
+      },
+      "single_agent": {
+        "passes_correct": true,
+        "valid": true,
+        "from_model": true,
+        "tests": "import pytest\n\ndef maximum(lst):\n    return max(lst) if lst else None\n\n\n@pytest.mark.parametrize(\"lst, expected\", [\n    ([1, 2, 3], 3),\n    ([-1, -2, -3], -1),\n    ([], None),\n    ([42], 42),\n    ([10, 20, 30, 40, 50], 50)\n])\ndef test_maximum(lst, expected):\n    result = maximum(lst)\n    assert result == expected",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef maximum(lst):\n    return max(lst) if lst else None\n\n\n@pytest.mark.parametrize(\"lst, expected\", [\n    ([1, 2, 3], 3),\n    ([-1, -2, -3], -1),\n    ([], None),\n    ([42], 42),\n    ([10, 20, 30, 40, 50], 50)\n])\ndef test_maximum(lst, expected):\n    result = maximum(lst)\n    assert result == expected\n```"
+        ],
+        "input_tokens": 180,
+        "output_tokens": 117,
+        "latency_ms": 6336,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "passes_correct": true,
+        "valid": true,
+        "from_model": true,
+        "tests": "import pytest\n\ndef maximum(lst):\n    \"\"\"\n    Retourne le maximum de la liste lst si elle n'est pas vide, sinon retourne None.\n    \n    Args:\n    lst (list): Une liste d'entiers ou de floats.\n    \n    Returns:\n    int/float or None: Le maximum de la liste lst si elle n'est pas vide, sinon None.\n    \"\"\"\n    return max(lst) if lst else None\n\n\n@pytest.mark.parametrize(\"input_list, expected_output\", [\n    ([3, 5, 2, 8], 8),\n    ([], None),\n    ([10, -2, 4, 6, 9], 10),\n    ([-1, -3, -5, -7], -1),\n])\ndef test_maximum(input_list, expected_output):\n    result = maximum(input_list)\n    assert result == expected_output",
+        "raw_outputs": [
+          "Le code définit une fonction `maximum` qui prend une liste `lst` en entrée et renvoie le maximum de cette liste si elle n'est pas vide. Si la liste est vide, la fonction retourne `None`.",
+          "```python\nimport pytest\n\ndef maximum(lst):\n    \"\"\"\n    Retourne le maximum de la liste lst si elle n'est pas vide, sinon retourne None.\n    \n    Args:\n    lst (list): Une liste d'entiers ou de floats.\n    \n    Returns:\n    int/float or None: Le maximum de la liste lst si elle n'est pas vide, sinon None.\n    \"\"\"\n    return max(lst) if lst else None\n\n\n@pytest.mark.parametrize(\"input_list, expected_output\", [\n    ([3, 5, 2, 8], 8),\n    ([], None),\n    ([10, -2, 4, 6, 9], 10),\n    ([-1, -3, -5, -7], -1),\n])\ndef test_maximum(input_list, expected_output):\n    result = maximum(input_list)\n    assert result == expected_output\n```"
+        ],
+        "input_tokens": 423,
+        "output_tokens": 236,
+        "latency_ms": 12981,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "compte_voyelles",
+      "skeleton": {
+        "passes_correct": false,
+        "valid": false
+      },
+      "single_agent": {
+        "passes_correct": true,
+        "valid": true,
+        "from_model": true,
+        "tests": "import pytest\n\ndef compte_voyelles(s):\n    return sum(1 for c in s.lower() if c in 'aeiouy')\n\n@pytest.mark.parametrize(\"input_str, expected\", [\n    (\"hello\", 2),\n    (\"world\", 1),\n    (\"AEIOUY\", 6),\n    (\"\", 0),\n    (\"12345\", 0),\n    (\"aAeEiIoOuU\", 10)\n])\ndef test_compte_voyelles(input_str, expected):\n    result = compte_voyelles(input_str)\n    assert result == expected",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef compte_voyelles(s):\n    return sum(1 for c in s.lower() if c in 'aeiouy')\n\n@pytest.mark.parametrize(\"input_str, expected\", [\n    (\"hello\", 2),\n    (\"world\", 1),\n    (\"AEIOUY\", 6),\n    (\"\", 0),\n    (\"12345\", 0),\n    (\"aAeEiIoOuU\", 10)\n])\ndef test_compte_voyelles(input_str, expected):\n    result = compte_voyelles(input_str)\n    assert result == expected\n```"
+        ],
+        "input_tokens": 202,
+        "output_tokens": 129,
+        "latency_ms": 7096,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "passes_correct": false,
+        "valid": false,
+        "from_model": true,
+        "tests": "import pytest\n\ndef compte_voyelles(s):\n    \"\"\"\n    Retourne le nombre de voyelles dans la chaîne de caractères s.\n    \n    Args:\n    s (str): Chaîne de caractères\n    \n    Returns:\n    int: Nombre de voyelles dans la chaîne s\n    \"\"\"\n    return sum(1 for c in s.lower() if c in 'aeiouy')\n\n# Test cases\n@pytest.mark.parametrize(\"input_str, expected\", [\n    (\"hello world\", 3),  # \"e\" appears twice and \"o\" appears once\n    (\"AEIOUY\", 6),       # All vowels appear\n    (\"\", 0),             # Empty string\n    (\"bcdfghjklmnpqrstvwxyz\", 0)   # No vowels\n])\ndef test_compte_voyelles(input_str, expected):\n    result = compte_voyelles(input_str)\n    assert result == expected",
+        "raw_outputs": [
+          "Le code `compte_voyelles` prend en entrée une chaîne de caractères `s` et retourne le nombre de voyelles dans cette chaîne. Il utilise la fonction `sum` pour parcourir chaque caractère `c` de la chaîne `s`, convertissant la chaîne en minuscules avec `lower()` pour éviter les différences entre majuscules et minuscules. Si un caractère est une voyelle, il incrémente le compteur. La voyelle la plus courante est la lettre 'e'.",
+          "```python\nimport pytest\n\ndef compte_voyelles(s):\n    \"\"\"\n    Retourne le nombre de voyelles dans la chaîne de caractères s.\n    \n    Args:\n    s (str): Chaîne de caractères\n    \n    Returns:\n    int: Nombre de voyelles dans la chaîne s\n    \"\"\"\n    return sum(1 for c in s.lower() if c in 'aeiouy')\n\n# Test cases\n@pytest.mark.parametrize(\"input_str, expected\", [\n    (\"hello world\", 3),  # \"e\" appears twice and \"o\" appears once\n    (\"AEIOUY\", 6),       # All vowels appear\n    (\"\", 0),             # Empty string\n    (\"bcdfghjklmnpqrstvwxyz\", 0)   # No vowels\n])\ndef test_compte_voyelles(input_str, expected):\n    result = compte_voyelles(input_str)\n    assert result == expected\n```"
+        ],
+        "input_tokens": 537,
+        "output_tokens": 323,
+        "latency_ms": 17597,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "inverse_chaine",
+      "skeleton": {
+        "passes_correct": false,
+        "valid": false
+      },
+      "single_agent": {
+        "passes_correct": false,
+        "valid": false,
+        "from_model": true,
+        "tests": "import pytest\n\ndef test_inverse_chaine():\n    # Test avec une chaîne vide\n    result = inverse_chaine(\"\")\n    assert result == \"\"\n\n    # Test avec une chaîne simple\n    result = inverse_chaine(\"hello\")\n    assert result == \"olleh\"\n\n    # Test avec une chaîne contenant des espaces\n    result = inverse_chaine(\"hello world\")\n    assert result == \"dlrow olleh\"\n\n    # Test avec une chaîne contenant des caractères spéciaux\n    result = inverse_chaine(\"!@#$%^&*()_+{}|:\\\"<>?`~-=[]\\\\;',./\")\n    assert result == \"!@#$%^&*()_+{}|:\\\"<>?`~-=[]\\\\;',./\"",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef test_inverse_chaine():\n    # Test avec une chaîne vide\n    result = inverse_chaine(\"\")\n    assert result == \"\"\n\n    # Test avec une chaîne simple\n    result = inverse_chaine(\"hello\")\n    assert result == \"olleh\"\n\n    # Test avec une chaîne contenant des espaces\n    result = inverse_chaine(\"hello world\")\n    assert result == \"dlrow olleh\"\n\n    # Test avec une chaîne contenant des caractères spéciaux\n    result = inverse_chaine(\"!@#$%^&*()_+{}|:\\\"<>?`~-=[]\\\\;',./\")\n    assert result == \"!@#$%^&*()_+{}|:\\\"<>?`~-=[]\\\\;',./\"\n```"
+        ],
+        "input_tokens": 184,
+        "output_tokens": 165,
+        "latency_ms": 8900,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "passes_correct": false,
+        "valid": false,
+        "from_model": true,
+        "tests": "import pytest\n\ndef test_inverse_chaine():\n    # Test avec une chaîne vide\n    result = inverse_chaine(\"\")\n    assert result == \"\"\n\n    # Test avec une chaîne simple\n    result = inverse_chaine(\"hello\")\n    assert result == \"olleh\"\n\n    # Test avec une chaîne contenant des espaces\n    result = inverse_chaine(\"hello world\")\n    assert result == \"dlrow olleh\"\n\n    # Test avec une chaîne contenant des caractères spéciaux\n    result = inverse_chaine(\"!@#$%^&*()_+{}|:\\\"<>?[]\\\\;',./\")\n    assert result == \"!@#$%^&*()_+{}|:\\\"<>?[]\\\\;',./\"",
+        "raw_outputs": [
+          "Cet exemple de code définit une fonction `inverse_chaine` qui prend une chaîne `s` en entrée et retourne sa version inversée. La syntaxe `s[::-1]` est utilisée pour effectuer cette inversion.",
+          "```python\nimport pytest\n\ndef test_inverse_chaine():\n    # Test avec une chaîne vide\n    result = inverse_chaine(\"\")\n    assert result == \"\"\n\n    # Test avec une chaîne simple\n    result = inverse_chaine(\"hello\")\n    assert result == \"olleh\"\n\n    # Test avec une chaîne contenant des espaces\n    result = inverse_chaine(\"hello world\")\n    assert result == \"dlrow olleh\"\n\n    # Test avec une chaîne contenant des caractères spéciaux\n    result = inverse_chaine(\"!@#$%^&*()_+{}|:\\\"<>?[]\\\\;',./\")\n    assert result == \"!@#$%^&*()_+{}|:\\\"<>?[]\\\\;',./\"\n```"
+        ],
+        "input_tokens": 434,
+        "output_tokens": 214,
+        "latency_ms": 11842,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "somme_liste",
+      "skeleton": {
+        "passes_correct": false,
+        "valid": false
+      },
+      "single_agent": {
+        "passes_correct": true,
+        "valid": true,
+        "from_model": true,
+        "tests": "import pytest\n\ndef test_somme_liste():\n    lst = [1, 2, 3]\n    result = somme_liste(lst)\n    assert result == 6\n\n\ndef somme_liste(lst):\n    return sum(lst)",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef test_somme_liste():\n    lst = [1, 2, 3]\n    result = somme_liste(lst)\n    assert result == 6\n\n\ndef somme_liste(lst):\n    return sum(lst)\n```"
+        ],
+        "input_tokens": 188,
+        "output_tokens": 56,
+        "latency_ms": 3213,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "passes_correct": true,
+        "valid": true,
+        "from_model": true,
+        "tests": "import pytest\n\ndef somme_liste(lst):\n    \"\"\"\n    Calcule la somme des éléments d'une liste.\n\n    Args:\n    lst (list): Une liste de nombres.\n\n    Returns:\n    int or float: La somme des éléments de la liste.\n    \"\"\"\n    return sum(lst)\n\n# Test cases for the function 'somme_liste'\n@pytest.mark.parametrize(\"input_list, expected_output\", [\n    ([], 0),  # Empty list should return 0\n    ([1, 2, 3], 6),  # List with positive numbers should return their sum\n    ([-1, -2, -3], -6),  # List with negative numbers should return their sum\n    ([1, 2, 3, 4, 5], 15),  # List with more than two elements should return their sum\n    ([0, 0, 0, 0], 0)  # List with all zeros should return 0\n])\ndef test_somme_liste(input_list, expected_output):\n    result = somme_liste(input_list)\n    assert result == expected_output",
+        "raw_outputs": [
+          "Le code définit une fonction `somme_liste` qui prend une liste `lst` en argument et renvoie la somme de ses éléments. C'est un simple exemple d'utilisation de la fonction `sum` dans Python pour calculer la somme d'une liste de nombres.",
+          "```python\nimport pytest\n\ndef somme_liste(lst):\n    \"\"\"\n    Calcule la somme des éléments d'une liste.\n\n    Args:\n    lst (list): Une liste de nombres.\n\n    Returns:\n    int or float: La somme des éléments de la liste.\n    \"\"\"\n    return sum(lst)\n\n# Test cases for the function 'somme_liste'\n@pytest.mark.parametrize(\"input_list, expected_output\", [\n    ([], 0),  # Empty list should return 0\n    ([1, 2, 3], 6),  # List with positive numbers should return their sum\n    ([-1, -2, -3], -6),  # List with negative numbers should return their sum\n    ([1, 2, 3, 4, 5], 15),  # List with more than two elements should return their sum\n    ([0, 0, 0, 0], 0)  # List with all zeros should return 0\n])\ndef test_somme_liste(input_list, expected_output):\n    result = somme_liste(input_list)\n    assert result == expected_output\n```\n\nLe code ci-dessus est complet avec les tests pytest nécessaires pour vérifier que la fonction `somme_liste` fonctionne correctement sur différents types de listes."
+        ],
+        "input_tokens": 446,
+        "output_tokens": 340,
+        "latency_ms": 18319,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "est_palindrome",
+      "skeleton": {
+        "passes_correct": false,
+        "valid": false
+      },
+      "single_agent": {
+        "passes_correct": false,
+        "valid": false,
+        "from_model": true,
+        "tests": "import pytest\n\ndef est_palindrome(s):\n    return s == s[::-1]\n\n@pytest.mark.parametrize(\"input_val, expected\", [\n    (\"radar\", True),\n    (\"hello\", False),\n    (\"A man a plan a canal Panama\", True),\n    (\"\", True),  # Test with an empty string\n    (12321, True),  # Test with a palindrome number\n])\ndef test_est_palindrome(input_val, expected):\n    result = est_palindrome(input_val)\n    assert result == expected",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef est_palindrome(s):\n    return s == s[::-1]\n\n@pytest.mark.parametrize(\"input_val, expected\", [\n    (\"radar\", True),\n    (\"hello\", False),\n    (\"A man a plan a canal Panama\", True),\n    (\"\", True),  # Test with an empty string\n    (12321, True),  # Test with a palindrome number\n])\ndef test_est_palindrome(input_val, expected):\n    result = est_palindrome(input_val)\n    assert result == expected\n```"
+        ],
+        "input_tokens": 186,
+        "output_tokens": 114,
+        "latency_ms": 6252,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "passes_correct": false,
+        "valid": false,
+        "from_model": true,
+        "tests": "import pytest\n\ndef est_palindrome(s):\n    \"\"\"\n    Vérifie si la chaîne de caractères `s` est un palindrome.\n\n    Args:\n    s (str): La chaîne de caractères à vérifier.\n\n    Returns:\n    bool: True si `s` est un palindrome, False sinon.\n    \"\"\"\n    return s == s[::-1]\n\n# Test cases for the function\n@pytest.mark.parametrize(\"input_str, expected\", [\n    (\"radar\", True),\n    (\"hello\", False),\n    (\"A man a plan a canal Panama\", True),\n    (\"\", True),  # An empty string is considered a palindrome\n    (\"Was it a car or a cat I saw?\", True)  # Palindrome with spaces and punctuation\n])\ndef test_est_palindrome(input_str, expected):\n    result = est_palindrome(input_str)\n    assert result == expected",
+        "raw_outputs": [
+          "Cet algorithme vérifie si une chaîne de caractères `s` est un palindrome en comparant la chaîne avec sa version inversée (`s[::-1]`). Si les deux sont identiques, alors la chaîne est un palindrome.",
+          "```python\nimport pytest\n\ndef est_palindrome(s):\n    \"\"\"\n    Vérifie si la chaîne de caractères `s` est un palindrome.\n\n    Args:\n    s (str): La chaîne de caractères à vérifier.\n\n    Returns:\n    bool: True si `s` est un palindrome, False sinon.\n    \"\"\"\n    return s == s[::-1]\n\n# Test cases for the function\n@pytest.mark.parametrize(\"input_str, expected\", [\n    (\"radar\", True),\n    (\"hello\", False),\n    (\"A man a plan a canal Panama\", True),\n    (\"\", True),  # An empty string is considered a palindrome\n    (\"Was it a car or a cat I saw?\", True)  # Palindrome with spaces and punctuation\n])\ndef test_est_palindrome(input_str, expected):\n    result = est_palindrome(input_str)\n    assert result == expected\n```"
+        ],
+        "input_tokens": 441,
+        "output_tokens": 244,
+        "latency_ms": 13425,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "compte_mots",
+      "skeleton": {
+        "passes_correct": false,
+        "valid": false
+      },
+      "single_agent": {
+        "passes_correct": false,
+        "valid": false,
+        "from_model": true,
+        "tests": "import pytest\n\ndef test_compte_mots():\n    phrase = \"Bonjour tout le monde\"\n    result = compte_mots(phrase)\n    assert result == 13\n\n\ndef compte_mots(phrase):\n    return len(phrase.split())",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef test_compte_mots():\n    phrase = \"Bonjour tout le monde\"\n    result = compte_mots(phrase)\n    assert result == 13\n\n\ndef compte_mots(phrase):\n    return len(phrase.split())\n```"
+        ],
+        "input_tokens": 187,
+        "output_tokens": 55,
+        "latency_ms": 3153,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "passes_correct": true,
+        "valid": true,
+        "from_model": true,
+        "tests": "import pytest\n\ndef compte_mots(phrase):\n    \"\"\"\n    Retourne le nombre de mots dans la phrase donnée.\n\n    Args:\n    - phrase (str): La phrase dont on veut compter les mots.\n\n    Returns:\n    - int: Le nombre de mots dans la phrase.\n    \"\"\"\n    return len(phrase.split())\n\n# Test cases for the function 'compte_mots'\n@pytest.mark.parametrize(\"input_phrase, expected_output\", [\n    (\"Hello world!\", 2),\n    (\"This is a test.\", 4),\n    (\"One two three four five six seven eight nine ten.\", 10),\n    (\"\", 0),  # Testing with an empty string\n    (\"SingleWord\", 1)  # Testing with a single word\n])\ndef test_compte_mots(input_phrase, expected_output):\n    result = compte_mots(input_phrase)\n    assert result == expected_output",
+        "raw_outputs": [
+          "Le code fourni est un exemple d'une fonction en Python qui prend une phrase en entrée et retourne le nombre de mots dans cette phrase. Voici quelques points clés à considérer :\n\n1. La fonction `compte_mots` prend une seule argument, `phrase`, qui est une chaîne de caractères.\n\n2. La fonction utilise la méthode `split()` sur la chaîne de caractères pour diviser la phrase en mots. Cela crée une liste de mots.\n\n3. Ensuite, la longueur de cette liste est retournée, ce qui donne le nombre de mots dans la phrase.\n\n4. Le code ne contient pas d'erreurs syntaxiques ou logiques.\n\n5. Il n'y a pas de problèmes spécifiques détectés par l'analyseur.\n\n6. L'analyse statique ne peut pas déterminer si le code est correct ou non, car il ne comprend pas les contextes complets dans lesquels il sera utilisé.\n\n7. Pour une analyse plus précise, il serait nécessaire de tester le code avec différentes phrases et de vérifier que le comportement est attendu.",
+          "```python\nimport pytest\n\ndef compte_mots(phrase):\n    \"\"\"\n    Retourne le nombre de mots dans la phrase donnée.\n\n    Args:\n    - phrase (str): La phrase dont on veut compter les mots.\n\n    Returns:\n    - int: Le nombre de mots dans la phrase.\n    \"\"\"\n    return len(phrase.split())\n\n# Test cases for the function 'compte_mots'\n@pytest.mark.parametrize(\"input_phrase, expected_output\", [\n    (\"Hello world!\", 2),\n    (\"This is a test.\", 4),\n    (\"One two three four five six seven eight nine ten.\", 10),\n    (\"\", 0),  # Testing with an empty string\n    (\"SingleWord\", 1)  # Testing with a single word\n])\ndef test_compte_mots(input_phrase, expected_output):\n    result = compte_mots(input_phrase)\n    assert result == expected_output\n```\n\nIn this solution, I've completed the test case for the `compte_mots` function using the `pytest` framework. The `test_compte_mots` function uses the `@pytest.mark.parametrize` decorator to provide multiple test cases for different scenarios, including edge cases like an empty string and a single word. Each test case asserts that the output of `compte_mots` matches the expected value."
+        ],
+        "input_tokens": 630,
+        "output_tokens": 518,
+        "latency_ms": 28099,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "moyenne",
+      "skeleton": {
+        "passes_correct": true,
+        "valid": false
+      },
+      "single_agent": {
+        "passes_correct": true,
+        "valid": true,
+        "from_model": true,
+        "tests": "import pytest\n\ndef test_moyenne():\n    # Test avec une liste vide\n    result = moyenne([])\n    assert result == 0\n\n    # Test avec une liste contenant des nombres\n    result = moyenne([1, 2, 3])\n    assert result == 2\n\n    # Test avec une liste contenant un seul nombre\n    result = moyenne([5])\n    assert result == 5\n\n    # Test avec une liste contenant des nombres négatifs\n    result = moyenne([-1, -2, -3])\n    assert result == -2\n\n    # Test avec une liste contenant des nombres décimaux\n    result = moyenne([1.5, 2.5, 3.5])\n    assert result == 2.5",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef test_moyenne():\n    # Test avec une liste vide\n    result = moyenne([])\n    assert result == 0\n\n    # Test avec une liste contenant des nombres\n    result = moyenne([1, 2, 3])\n    assert result == 2\n\n    # Test avec une liste contenant un seul nombre\n    result = moyenne([5])\n    assert result == 5\n\n    # Test avec une liste contenant des nombres négatifs\n    result = moyenne([-1, -2, -3])\n    assert result == -2\n\n    # Test avec une liste contenant des nombres décimaux\n    result = moyenne([1.5, 2.5, 3.5])\n    assert result == 2.5\n```"
+        ],
+        "input_tokens": 190,
+        "output_tokens": 173,
+        "latency_ms": 9248,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "passes_correct": false,
+        "valid": false,
+        "from_model": true,
+        "tests": "import pytest\n\ndef moyenne(lst):\n    \"\"\"\n    Calcul la moyenne d'une liste de nombres.\n    \n    Args:\n    lst (list): Une liste de nombres.\n    \n    Returns:\n    float: La moyenne des nombres dans la liste, ou 0 si la liste est vide.\n    \"\"\"\n    return sum(lst) / len(lst) if lst else 0\n\n\n@pytest.mark.parametrize(\"lst, expected\", [\n    ([], 0),\n    ([1, 2, 3], 2),\n    ([4, 5, 6, 7], 5.5),\n    ([10, -2, 8, 0, 1], 3.0)\n])\ndef test_moyenne(lst, expected):\n    result = moyenne(lst)\n    assert result == expected",
+        "raw_outputs": [
+          "Le code définit une fonction `moyenne` qui calcule la moyenne d'une liste de nombres. Si la liste est vide, elle retourne 0.",
+          "```python\nimport pytest\n\ndef moyenne(lst):\n    \"\"\"\n    Calcul la moyenne d'une liste de nombres.\n    \n    Args:\n    lst (list): Une liste de nombres.\n    \n    Returns:\n    float: La moyenne des nombres dans la liste, ou 0 si la liste est vide.\n    \"\"\"\n    return sum(lst) / len(lst) if lst else 0\n\n\n@pytest.mark.parametrize(\"lst, expected\", [\n    ([], 0),\n    ([1, 2, 3], 2),\n    ([4, 5, 6, 7], 5.5),\n    ([10, -2, 8, 0, 1], 3.0)\n])\ndef test_moyenne(lst, expected):\n    result = moyenne(lst)\n    assert result == expected\n```"
+        ],
+        "input_tokens": 430,
+        "output_tokens": 209,
+        "latency_ms": 11513,
+        "llm_calls": 2
+      }
+    }
+  ]
+}
