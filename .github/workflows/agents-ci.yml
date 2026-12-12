@@ -32,14 +32,13 @@ jobs:
     - name: 📦 Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install pytest pydantic langgraph "mcp<2"
-        # Si tu as un requirements.txt dans agents/
-        if [ -f agents/requirements.txt ]; then pip install -r agents/requirements.txt; fi
+        # Versions figées dans agents/requirements.txt ; ruff est figé ici (même version qu'en local)
+        pip install -r agents/requirements.txt
+        pip install ruff==0.17.6
 
     # 4. Vérification du style de code (Linting)
     - name: 🧹 Lint with Ruff
       run: |
-        pip install ruff
         # On vérifie qu'il n'y a pas d'erreurs critiques dans le dossier agents
         ruff check agents/ --output-format=github
 
