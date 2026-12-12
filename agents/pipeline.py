@@ -15,7 +15,7 @@ from .graph import run_multi_agent
 from .injection_filter import InjectionFilter
 from .llm_protocol import LLMClient
 from .logger import logger
-from .prompts import PROMPT_VERSION
+from .prompts import PROMPT_VARIANTS, PROMPT_VERSION
 from .review import run_review
 from .schemas import AgentResponse
 from .security import SecretFilter
@@ -142,7 +142,7 @@ def _trace_entry(agent: str, task: str, res: AgentResponse) -> dict:
 
 def run_pipeline(
     task: str, code: str, language: str, mode: str, llm: LLMClient, context_mode: str = "full",
-    repair_rounds: int = 0, runner: Runner | None = None,
+    repair_rounds: int = 0, runner: Runner | None = None, prompt_variant: str = "standard",
 ) -> dict[str, Any]:
     """`repair_rounds` > 0 (génération de tests seulement) : les tests générés sont lancés avec `runner`
     et corrigés par l'agent de débogage tant qu'ils échouent. L'exécuteur est fourni par l'appelant,
@@ -154,6 +154,8 @@ def run_pipeline(
         raise ValueError(f"Tâche inconnue : {task}")
     if mode not in ("single_agent", "multi_agent"):
         raise ValueError(f"Mode inconnu : {mode}")
+    if prompt_variant not in PROMPT_VARIANTS:
+        raise ValueError(f"Variante de prompt inconnue : {prompt_variant}")
     if language.lower() not in SUPPORTED_LANGUAGES:
         raise AgentInvalidInputError(f"Langage non pris en charge : {language}. Seul Python est géré.")
 
@@ -173,11 +175,13 @@ def run_pipeline(
 
     # 4. Agents
     if mode == "single_agent":
-        final = _check_response(task, SINGLE_AGENT[task](sanitized_code, llm, prompt_code=prompt_code))
+        extra = {"variant": prompt_variant} if task == "generate_tests" else {}
+        final = _check_response(task, SINGLE_AGENT[task](sanitized_code, llm, prompt_code=prompt_code, **extra))
         responses = [final]
         trace.append(_trace_entry(task, task, final))
     else:
-        responses = run_multi_agent(sanitized_code, llm, task=task, prompt_code=prompt_code)
+        responses = run_multi_agent(
+            sanitized_code, llm, task=task, prompt_code=prompt_code, prompt_variant=prompt_variant)
         final = next((r for r in responses if r.agent == TARGET_AGENT[task]), responses[0])
         final = _check_response(task, final)
         trace += [_trace_entry(r.agent, task, r) for r in responses]

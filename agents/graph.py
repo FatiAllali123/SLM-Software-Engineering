@@ -25,6 +25,7 @@ class GraphState(TypedDict):
     task: str
     results: list[AgentResponse]
     prompt_code: str | None
+    prompt_variant: str
 
 
 def _format_analysis(results: list[AgentResponse]) -> str | None:
@@ -46,7 +47,8 @@ def build_graph(client: LLMClient):
 
     def node_tests(state):
         res = run_test_generation(
-            state["code"], client, _format_analysis(state.get("results", [])), state.get("prompt_code")
+            state["code"], client, _format_analysis(state.get("results", [])), state.get("prompt_code"),
+            state.get("prompt_variant", "standard"),
         )
         return {"results": state.get("results", []) + [res]}
 
@@ -113,9 +115,11 @@ def build_graph(client: LLMClient):
 
 
 def run_multi_agent(
-    code: str, client: LLMClient, task: str = "full", prompt_code: str | None = None
+    code: str, client: LLMClient, task: str = "full", prompt_code: str | None = None,
+    prompt_variant: str = "standard",
 ) -> list[AgentResponse]:
     """Exécute le graphe multi-agent pour une tâche donnée."""
     app = build_graph(client)
-    final_state = app.invoke({"code": code, "task": task, "results": [], "prompt_code": prompt_code})
+    final_state = app.invoke(
+        {"code": code, "task": task, "results": [], "prompt_code": prompt_code, "prompt_variant": prompt_variant})
     return final_state["results"]

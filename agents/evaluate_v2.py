@@ -1,5 +1,8 @@
 """Évaluation v2 : génération de tests (single-agent contre multi-agent) puis correction, sur le jeu v2.
 
+Variantes de prompt : "standard" (celui de Q3/Q4) et "guided" (règles explicites + faits extraits du code).
+Chaque variante a son propre fichier de résultats, donc son propre « une seule fois » sur le jeu "test".
+
 Protocole (à respecter) :
 1. split="dev"  : pour essayer des changements. Autant de fois que nécessaire.
 2. Figer le code et les prompts (commit), puis split="test" : UNE SEULE FOIS. Le script refuse de relancer
@@ -27,17 +30,22 @@ from .pipeline import run_pipeline
 from .test_runner import RunResult, run_pytest
 
 Runner = Callable[[str, str], RunResult]
-PROMPT_NAMES = ("ANALYSIS_PROMPT_TEMPLATE", "TEST_GENERATION_PROMPT_TEMPLATE", "ANALYSIS_CONTEXT_TEMPLATE",
-                "DEBUG_PROMPT_TEMPLATE")
+# Prompts réellement utilisés selon la variante (l'ordre fixe l'empreinte : "standard" garde celle du premier run dev)
+PROMPT_NAMES = {
+    "standard": ("ANALYSIS_PROMPT_TEMPLATE", "TEST_GENERATION_PROMPT_TEMPLATE", "ANALYSIS_CONTEXT_TEMPLATE",
+                 "DEBUG_PROMPT_TEMPLATE"),
+    "guided": ("ANALYSIS_PROMPT_TEMPLATE", "TEST_GENERATION_PROMPT_GUIDED", "ANALYSIS_CONTEXT_TEMPLATE",
+               "DEBUG_PROMPT_TEMPLATE"),
+}
 
 
 def _subprocess_runner(tests_code: str, target_code: str) -> RunResult:
     return run_pytest(tests_code, target_code, timeout_s=TIMEOUT_S)
 
 
-def prompts_fingerprint() -> str:
+def prompts_fingerprint(variant: str = "standard") -> str:
     """Empreinte des prompts utilisés : prouve que les prompts n'ont pas changé entre deux exécutions."""
-    text = "\n".join(getattr(prompts, name) for name in PROMPT_NAMES)
+    text = "\n".join(getattr(prompts, name) for name in PROMPT_NAMES[variant])
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 
 
@@ -89,7 +97,10 @@ def evaluate_v2(
     output_path: str | None = None,
     force: bool = False,
     runner: Runner | None = None,
+    prompt_variant: str = "standard",
 ) -> dict:
+    if prompt_variant not in PROMPT_NAMES:
+        raise ValueError(f"Variante de prompt inconnue : {prompt_variant}")
     stub = llm is None
     runner = runner or _subprocess_runner
     if runner is _subprocess_runner:
@@ -97,7 +108,9 @@ def evaluate_v2(
     if stub:
         llm = LLMClientStub()
         print("⚠️ Utilisation du Stub (les chiffres sont simulés).")
-    output = Path(output_path or (f"results/v2_{split}_stub.json" if stub else f"app/docs/data/v2_{split}.json"))
+    suffix = "" if prompt_variant == "standard" else f"_{prompt_variant}"
+    output = Path(output_path or (f"results/v2_{split}{suffix}_stub.json" if stub
+                                  else f"app/docs/data/v2_{split}{suffix}.json"))
     if split == "test" and output.exists() and not force:
         raise FileExistsError(
             f"{output} existe déjà : le jeu 'test' ne se lance qu'une seule fois. "
@@ -111,7 +124,8 @@ def evaluate_v2(
         entry = {"name": problem["name"], "skeleton": score_tests(skeleton, problem, runner)}
         for mode in MODES:
             recorder = _Recorder(llm)
-            res = run_pipeline("generate_tests", problem["code"], "python", mode, recorder)
+            res = run_pipeline("generate_tests", problem["code"], "python", mode, recorder,
+                               prompt_variant=prompt_variant)
             tests = res["result"]["tests"]
             row = {"before": score_tests(tests, problem, runner), "from_model": tests != skeleton,
                    "tests": tests, "raw_outputs": recorder.outputs, **res["metrics"]}
@@ -149,13 +163,14 @@ def evaluate_v2(
 
     _print_table(summary, comparison, len(details), repair_rounds)
     report = {"split": split, "n_problems": len(details), "n_mutants": sum(len(p["mutants"]) for p in problems),
-              "prompt_version": prompts.PROMPT_VERSION, "prompts_sha256": prompts_fingerprint(),
+              "prompt_version": prompts.PROMPT_VERSION, "prompt_variant": prompt_variant,
+              "prompts_sha256": prompts_fingerprint(prompt_variant),
               "git_commit": _git_commit(), "repair_rounds": repair_rounds, "stub": stub,
               "summary": summary, "comparison": comparison, "details": details}
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\n✅ Détails sauvegardés dans {output} (commit {report['git_commit']}, "
-          f"prompts {report['prompts_sha256']})")
+          f"prompts {report['prompts_sha256']}, variante {prompt_variant})")
     return report
 
 
