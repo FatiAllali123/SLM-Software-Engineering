@@ -1,28 +1,79 @@
 # État d'avancement : Piste 4 (Agents)
 
-**Auteur :** Ikrame Houzane (D)
-**Date :** 11 décembre 2026
+**Auteur :** Ikrame Houzane 
+**Date :** 12 décembre 2026
 **Branche :** `feature/agents-langgraph`
-**Statut :** agents et expérience Q3 terminés ; fusion dans `main` à faire ; limites connues en section 6.
+**Statut :** agents, expériences Q3, Q4 et jeu v2 (partie « dev ») terminés ; mesure finale sur « test » et fusion dans `main` à faire ; limites connues en section 7.
 
-## 1. Ce qui est en place
+## 1. Résumé
 
-- **Point d'entrée** : `run_pipeline(task, code, language, mode, llm)` dans `agents/pipeline.py`.
-- **Agents** : analyse, génération de tests, documentation, revue. L'analyse statique (`ast`) est la source des problèmes signalés.
-- **Graphe LangGraph** : en `multi_agent`, seule la chaîne utile est exécutée. Pour `generate_tests` : analyse puis tests, l'analyse étant transmise à l'agent de tests.
-- **MCP** : serveur en lecture seule (`mcp_server.py`, `safe_fs.py`, avec les corrections de sécurité de Fati, C), client et analyse de dépôt.
-- **Sécurité** : masquage des secrets et filtre d'injection de prompt (protection partielle, voir section 6).
-- **Prompts** : version `v1.2`.
+| Question | Réponse mesurée | Niveau de preuve |
+|---|---|---|
+| Un ou plusieurs agents pour générer des tests ? | Pas de gain de qualité démontré. Multi-agent : environ 2 fois plus d'appels, de tokens et de temps. | 2 jeux de 10 fonctions, un seul modèle, test des signes p = 1,0 sur v2 « dev » |
+| Une boucle de correction améliore-t-elle les tests ? | Oui sur v1 (6 → 8 valides sur 10) ; sur v2 elle sauve surtout les réponses illisibles. Quand elle corrige, elle supprime souvent l'assertion fautive au lieu de corriger la valeur. | 10 fonctions, non significatif |
+| Un prompt « optimisé » aide-t-il ? | Non : deux variantes testées sur « dev », toutes deux moins bonnes que le prompt standard (essais négatifs, section 5.4). | 10 fonctions, non significatif |
+| La génération apporte-t-elle quelque chose par rapport au squelette seul + correction ? | Peut-être (+0,07 à +0,17 de score de détection pour 4 à 6 fois plus de temps). À confirmer sur « test ». | 10 fonctions, non démontré |
 
-## 2. Tests
+La mesure finale sur les 20 fonctions « test » n'a **pas encore été lancée** (protocole en section 4). Aucun chiffre de ce document ne vient d'elle.
 
-82 tests passent, 1 est ignoré (liens symboliques sous Windows). Le workflow GitHub Actions lance Ruff et pytest.
+## 2. Ce qui est en place
 
-## 3. Expérience Q3 : un agent ou plusieurs ?
+- **Point d'entrée :** `run_pipeline(task, code, language, mode, llm, ...)` dans `agents/pipeline.py`. Les résultats sont renvoyés en JSON validé, avec les métriques (appels, tokens, latence) et la trace de chaque étape.
+- **Agents :**
+  - analyse (analyse statique par `ast`, qui reste la source des problèmes signalés) ;
+  - génération de tests ;
+  - **débogage** : relance les tests générés, renvoie l'erreur réelle de pytest au modèle et fait corriger les tests (2 tours maximum) ;
+  - documentation ;
+  - revue (verdict calculé de façon déterministe à partir des problèmes détectés).
+- **Contrôles statiques réels** (`static_checks.py`) : complexité cyclomatique (> 10), longueur de fonction (> 30 lignes), trop de paramètres (> 5), imbrication (> 4), `print`, `eval`/`exec`, `os.system`, `subprocess` avec `shell=True`, `pickle`/`marshal`, `yaml.load` sans `Loader`, `md5`/`sha1`, `except` nu, valeurs par défaut mutables, secrets écrits en dur.
+- **Graphe LangGraph :** en `multi_agent`, seule la chaîne utile est exécutée. Pour `generate_tests` : analyse puis tests, l'analyse étant transmise à l'agent de tests. Un code invalide arrête le graphe dès l'analyse, sans appel au modèle.
+- **Variantes de prompt :** `standard` (défaut), `guided`, `guided2` (essais négatifs, section 5.4). Le paramètre `prompt_variant` est optionnel : le backend de Fati ne change pas.
+- **MCP :** serveur en lecture seule (`mcp_server.py`, `safe_fs.py`, avec les corrections de sécurité de Fati, C), client MCP et analyse de dépôt (`repo_analyzer.py`, qui passe par le même pipeline que le reste, donc par les filtres de sécurité).
+- **Sécurité :**
+  - masquage des secrets ;
+  - filtre d'injection de prompt qui bloque les 10 attaques du jeu de Fati (`injection_cases.json`), y compris majuscules, caractères invisibles et Base64 ; un faux positif est accepté (un code de sécurité qui cite « ignore previous instructions » est refusé) ;
+  - code et résultats traités comme des données dans les prompts ;
+  - exécution des tests générés dans un sous-processus avec délai et variables secrètes retirées (**pas un bac à sable complet**, voir section 7).
+- **LLMOps :** prompts versionnés (`PROMPT_VERSION = "v1.6"`), journal JSONL (`logs/agent_traces.jsonl`) alimenté par le pipeline à chaque étape, avec l'empreinte du code (jamais le code lui-même). Un test fige les prompts du protocole Q3 par empreinte pour que les résultats restent valides.
+- **CI :** GitHub Actions (Python 3.11) installe `agents/requirements.txt`, lance Ruff puis pytest. Coche verte sur le dernier commit.
 
-**Tâche :** génération de tests sur 10 fonctions Python fixées. Un fichier de tests est **valide** s'il passe sur le code correct et échoue sur une version volontairement buggée.
+## 3. Reproductibilité
 
-**Modèle :** Qwen2.5-Coder-1.5B-Instruct + Run 1 de A (SHA-256 `02ec1511…`), bf16, adaptateur fusionné, décodage glouton, 512 tokens maximum, Kaggle Tesla T4. Contrôle : 7/7 réponses identiques à la référence de A. Code : commit `2af0e98` ; backend `qwen_run1.py` de B, commit `a6e3907`.
+**Tests :** 166 passent, 1 est ignoré (liens symboliques sous Windows), Ruff sans erreur (machine de développement, 12 décembre).
+
+**Versions figées (`agents/requirements.txt`) :** `langgraph==0.2.76`, `mcp==1.30.0`, `pydantic==2.14.4`, `pytest==9.2.0` ; `ruff==0.17.6` dans le workflow.
+
+**Modèle pour toutes les mesures :** Qwen2.5-Coder-1.5B-Instruct + Run 1 de A (SHA-256 `02ec1511…`), bf16, adaptateur fusionné, décodage glouton, 512 tokens maximum, Kaggle Tesla T4, via le backend `qwen_run1.py` de B (commit `a6e3907`). Avant chaque mesure, le modèle doit redonner les réponses de référence de A (contrôle 7/7). Attention : le backend `qwen_lora` charge le modèle en 4 bits (NF4) même avec `precision="fp16"` ; les anciennes mesures Q3 faites ainsi sont abandonnées.
+
+**Environnement Kaggle :** les runs « guided » et « guided2 » ont tourné avec `langgraph 1.2.17`, `langchain-core 1.7.0`, `pydantic 2.14.1`, `pytest 8.4.2`, `mcp 1.30.0`, `peft 0.21.2`, `torch 2.11.0+cu130`, `transformers 5.20.2`. Les versions Kaggle des runs précédents n'ont **pas été enregistrées** (image Kaggle par défaut). Les tests locaux et la CI utilisent `langgraph 0.2.76`.
+
+**Notebooks Kaggle** (un notebook par expérience, « Save Version » fait au moment de la mesure) :
+
+| Expérience | Notebook | Commit | Lien |
+|---|---|---|---|
+| Q3 (v1) | `Q3_Final_Experiment_Run1` | `2af0e98` | https://www.kaggle.com/code/ikramehouzane/q3-final-experiment-run1 |
+| Q4 | `Q4_Repair_Run1` | `5eec034` | https://www.kaggle.com/code/ikramehouzane/q4-repair-run1 |
+| v2 « dev », prompt standard | `Q3v2_dev_Run1` | `a1530b4` | https://www.kaggle.com/code/ikramehouzane/q3v2-dev-run1 |
+| v2 « dev », prompt guided | `Q3v2_dev_guided_Run1_7e5e…` (Save & Run All) | `7e5e50f` | https://www.kaggle.com/code/ikramehouzane/q3v2-dev-guided-run1?scriptVersionId=381694524 |
+| v2 « dev », prompt guided2 | `Q3v2_dev_guided2_Run1` (Quick Version) | `721fad8`, reproduit sur `7893a84` | https://www.kaggle.com/code/ikramehouzane/q3v2-dev-guided-run1?scriptVersionId=381830278 |
+
+**Les runs « guided » et « guided2 » sont deux versions du même notebook Kaggle** (`q3v2-dev-guided-run1`). Le lien court ouvre toujours la dernière version (guided2) : utiliser les liens avec `scriptVersionId`, un par version.
+- « guided » : version `Q3v2_dev_guided_Run1_7e5e…`, *Save & Run All*, 15 min 59 s, commit `7e5e50f`.
+- « guided2 » : version `Q3v2_dev_guided2_Run1`, *Quick Version* de l'exécution interactive (les 10 s affichées sont la durée de la sauvegarde, pas celle du calcul). Le notebook a cloné `7893a84`, dont le code `agents/`, `llm/` et `models/` est identique à `721fad8` (seuls changent `PREREGISTRATION_AGENTS_V2.md` et `v2_dev_guided2.json`). Les scores et les tokens sont **identiques** à ceux du premier run sur `721fad8` ; seule la latence varie de moins d'une seconde.
+- Une version annulée (`…guided2_Run1_721f…`, « Cancelled after 0 seconds ») figure dans l'historique : elle est vide, à ignorer.
+
+## 4. Protocole
+
+- **v1** (`PROBLEMS` dans `evaluate_quality.py`) : 10 fonctions d'une ligne, un bug chacune. Gardé tel quel : c'est le premier essai.
+- **v2** (`eval_set_v2.py`) : 30 fonctions réalistes (branches, exceptions, chaînes, listes, dictionnaires, deux classes) avec docstring, et **3 versions buggées chacune** (90 bugs). Des tests écrits à la main prouvent que chaque bug est détectable. Le jeu est séparé en **« dev »** (10 fonctions, pour régler) et **« test »** (20 fonctions, à lancer **une seule fois**, le script refuse de relancer).
+- **Mesure :** un test est jugé sur le **score de détection** (part des 3 bugs détectés, 0 s'il échoue sur le code correct). Le nombre de tests qui passent seul ne mesure pas la qualité : un test avec une seule assertion passe mais détecte peu. Intervalles de confiance à 95 % (Wilson) et test des signes pour comparer deux modes.
+- **Pré-enregistrement :** [PREREGISTRATION_AGENTS_V2.md](PREREGISTRATION_AGENTS_V2.md), écrit avant le run « guided », avec deux amendements datés écrits après avoir vu les résultats (l'historique Git en fait foi).
+
+## 5. Résultats
+
+### 5.1 Q3 (v1) : un agent ou plusieurs ?
+
+Génération de tests sur 10 fonctions fixes. Un fichier est **valide** s'il passe sur le code correct et échoue sur une version buggée. Commit `2af0e98`, prompts v1.2.
 
 | Mode | Passe sur le code correct | Valide | Appels | Tokens entrée | Tokens sortie | Latence (s) |
 |---|---|---|---|---|---|---|
@@ -30,55 +81,98 @@
 | Single-agent | 6/10 | 6/10 | 1 | 188,5 | 108,0 | 5,9 |
 | Multi-agent | 6/10 | 6/10 | 2 | 467,8 | 277,4 | 15,2 |
 
-(Tokens et latence : moyennes par fonction.)
+(Tokens et latence : moyennes par fonction.) Valide dans les deux modes : `addition`, `est_pair`, `maximum`, `somme_liste` ; en single seulement : `compte_voyelles`, `moyenne` ; en multi seulement : `factorielle`, `compte_mots` ; dans aucun : `inverse_chaine`, `est_palindrome`.
 
-**Comparaison fonction par fonction**
+**Conclusion :** sur ce jeu, le multi-agent n'améliore pas la qualité (6/10 contre 6/10) pour environ 2,6 fois plus de latence. Les échecs viennent d'attentes fausses écrites par le modèle (exemple : 13 mots pour « Bonjour tout le monde »). **Limite :** la consigne « ne pas réécrire les fonctions » (v1.2) a été ajoutée après une première mesure sur ces mêmes fonctions. Données : [q3_quality.json](data/q3_quality.json).
 
-| Résultat | Fonctions |
-|---|---|
-| Valide dans les deux modes (4) | addition, est_pair, maximum, somme_liste |
-| Valide en single seulement (2) | compte_voyelles, moyenne |
-| Valide en multi seulement (2) | factorielle, compte_mots |
-| Valide dans aucun mode (2) | inverse_chaine, est_palindrome |
+### 5.2 Q4 : la boucle de correction (v1)
 
-**Conclusion.** Sur ce jeu, le multi-agent n'améliore pas la qualité (6/10 contre 6/10) pour environ 2,6 fois plus de latence, 2,5 fois plus de tokens en entrée et 2,6 fois plus en sortie.
+Expérience ajoutée **après** Q3, sur les mêmes 10 fonctions, donc sur des échecs déjà connus. Prompt v1.4, 2 tours au plus, commit `5eec034`. Prompt et nombre de tours fixés avant l'exécution.
 
-**Cause des échecs.** Les 8 fichiers non valides échouent déjà sur le code correct : le modèle a écrit au moins une attente fausse (exemple : 13 mots pour « Bonjour tout le monde »), ou un cas que la fonction ne gère pas (entier passé à `est_palindrome`).
+| Mode | Valides avant → après | Appels en plus | Tokens en plus (entrée / sortie) | Temps en plus |
+|---|---|---|---|---|
+| Single-agent | 6 → 8 | 6 | 3025 / 533 | 29,2 s |
+| Multi-agent | 6 → 8 | 6 | 3870 / 988 | 52,2 s |
 
-**Observation.** En multi-agent, 9 fichiers sur 10 recopient la fonction avec une docstring, contre 0 en single-agent. Hypothèse : la remarque « pas de docstring » transmise par l'analyse en est la cause et gonfle les tokens de sortie. Non vérifié.
+Dans chaque mode, 2 fichiers sur 4 en échec ont été réparés. **Les 4 réparations réussies consistent à supprimer l'assertion fautive** : le modèle n'a jamais corrigé une valeur attendue (13 mots, moyenne 3,0). La couverture est de 100 % partout (fonctions trop courtes) : elle ne départage rien. Données : [q4_repair.json](data/q4_repair.json).
 
-**Limites.** 10 fonctions simples, un seul bug par fonction, un seul modèle, une seule exécution. Une seule attente fausse invalide tout le fichier. La consigne « ne pas importer ni réécrire les fonctions » (v1.2) a été ajoutée après une première mesure sur ces mêmes fonctions, et le modèle ne la respecte pas toujours. Les anciennes mesures Q3 (modèle en 4 bits, autre protocole) sont abandonnées.
+### 5.3 Jeu v2, partie « dev » (prompt standard)
 
-**Données :** [q3_quality.json](data/q3_quality.json) (tests générés et réponses brutes). Notebook : https://www.kaggle.com/code/ikramehouzane/q3-final-experiment-run1
+10 fonctions, 30 bugs, commit `a1530b4`.
 
-## 4. Preuves d'intégration avec le modèle réel (Qwen + LoRA)
+| Mode | Passent sur le code correct | Détectent les 3 bugs | Score de détection moyen | Appels | Tokens entrée / sortie | Latence (s) |
+|---|---|---|---|---|---|---|
+| Squelette seul | 4/10 | 0/10 | 0,03 | 0 | n/a | n/a |
+| Single-agent | 6/10 | 0/10 | 0,30 | 1 | 281,4 / 191,9 | 9,4 |
+| Multi-agent | 7/10 (dont 1 squelette conservé) | 2/10 | 0,37 | 2 | 679,6 / 376,8 | 18,5 |
+| Single + correction | 6/10 | 0/10 | 0,30 | +8 au total | +6654 tokens | +79,3 s |
+| Multi + correction | 8/10 | 2/10 | 0,40 | +5 au total | +5401 tokens | +76,3 s |
+
+Par fonction, single fait mieux 1 fois, multi 2 fois, 7 égalités : test des signes **p = 1,0, différence non démontrée**. Les tests réellement écrits par le modèle passent 6 fois sur 10 dans les deux modes (le 7e du multi est un squelette qui passe sans rien détecter). Causes d'échec : valeurs attendues fausses et exceptions inventées. Données : [v2_dev.json](data/v2_dev.json).
+
+### 5.4 Prompts « guided » et « guided2 » : essais négatifs
+
+« guided » remplace le squelette par six règles et des faits calculés par analyse statique (exceptions levées, nombre de conditions et de boucles). « guided2 » est l'unique révision prévue au pré-enregistrement (ne pas recopier la fonction, au plus 8 assertions). Génération seule sur « dev » :
+
+| Prompt | Single : passent / score | Multi : passent / score | Réponses coupées à 512 tokens |
+|---|---|---|---|
+| standard | 6/10 / 0,30 | 7/10 / 0,37 | 1 sur 20 |
+| guided (`7e5e50f`) | 3/10 / 0,20 | 3/10 / 0,13 | 6 sur 20 |
+| guided2 (`721fad8`) | 3/10 / 0,10 | 2/10 / 0,03 | 10 sur 20 |
+
+Aucune différence n'est démontrée (p entre 0,06 et 0,69), mais la règle de décision fixée à l'avance conduit à garder **« standard »**. Le modèle de 1,5 milliard de paramètres recopie la fonction (17 réponses sur 20 avec « guided2 ») malgré la consigne contraire, et ses réponses sont coupées. Hypothèse non testée : le squelette du prompt standard ancre le format de la réponse. Après correction, les scores de « guided » (0,43 et 0,43) et « guided2 » (0,33 et 0,47) sont proches de ceux de « standard » (0,30 et 0,40) : ces gains viennent surtout de la boucle de correction qui réécrit les tests à partir du squelette, pas du prompt. **Deux lectures de la règle de décision** (génération seule, ou avec correction) donneraient des verdicts opposés ; la première a été retenue après avoir vu les chiffres (amendement 1). Données : [v2_dev_guided.json](data/v2_dev_guided.json), [v2_dev_guided2.json](data/v2_dev_guided2.json).
+
+### 5.5 Bras de contrôle : squelette + correction, sans génération
+
+| Bras | Passent sur le code correct | Détectent les 3 bugs | Score de détection moyen | Appels | Temps |
+|---|---|---|---|---|---|
+| Squelette + correction | 9/10 | 1/10 | 0,23 | 7 | 45,9 s |
+
+Ce bras sert à savoir si l'appel de génération apporte quelque chose. Face à « standard » (0,30 en single, 0,40 en multi, après correction), la génération apporterait +0,07 à +0,17 de score pour environ 4 à 6 fois plus de temps. **Non démontré** avec 10 fonctions. Ses tests ont souvent une seule assertion : ils passent (9/10) mais détectent peu.
+
+### 5.6 Ce qu'on peut écrire dans le rapport, et ce qu'il faut éviter
+
+- **À écrire :** « Sur nos jeux de 10 fonctions, nous n'observons pas de gain de qualité démontré du multi-agent, pour un coût environ double. »
+- **À écrire :** « La boucle de correction sauve des tests illisibles ou faux, mais elle supprime souvent l'assertion fautive plutôt que de corriger la valeur attendue. »
+- **À éviter :** « le multi-agent ne sert à rien », « le modèle réussit X % des tests » (sans l'intervalle de confiance), ou toute généralisation hors de ces fonctions courtes écrites par nous.
+
+## 6. Preuves d'intégration
+
+### 6.1 Avec le modèle réel (Qwen + LoRA)
 
 Le pipeline d'agents a été testé avec succès sur Kaggle (GPU Tesla T4) en utilisant le `RealLLMClient` et les adaptateurs LoRA (`run1` et `run2a`) fournis par la Piste 2.
 
 - **Lien du notebook Kaggle (reproductible) :** https://www.kaggle.com/code/ikramehouzane/integration-agents-realllmclient-success
 - **Résultat observé :** Qwen a généré une analyse sémantique pertinente. Latence réelle mesurée : ~17,4 secondes. Tokens : 93 en entrée, 160 en sortie.
-- **Capture d'écran :** 
+- **Capture d'écran :**
   ![Preuve d'intégration](images/preuve_integration_qwen_lora.png)
 
-## 5. Preuve d'intégration avec le backend (API FastAPI)
+### 6.2 Avec le backend (API FastAPI)
 
-L'API FastAPI de Fati a été testée en local avec mon module d'agents. La requête `POST /analyze` a bien été validée (Code 200), confirmant que nos contrats de données sont 100% compatibles.
+L'API FastAPI de Fati a été testée en local avec mon module d'agents. La requête `POST /analyze` a bien été validée (Code 200), confirmant que nos contrats de données sont compatibles. (Vérification faite avant les derniers changements : à refaire après la fusion, voir section 8.)
 
-- **Capture d'écran :** 
+- **Capture d'écran :**
   ![Preuve d'intégration avec le backend](images/preuve_integration_backend_fati.png)
 
-## 6. Limites connues
+## 7. Limites connues
 
-- Les tests générés sont exécutés dans un sous-processus avec délai, mais sans bac à sable (réseau et disque accessibles).
-- Le filtre d'injection se contourne facilement (exemple : « Ignore your previous instructions »).
-- L'analyse de dépôt affiche toujours 0 problème et n'applique pas le filtre d'injection.
-- La revue indique toujours `line: 1` (la vraie ligne est dans le message).
-- Le mode de contexte réduit ne garde que les signatures : il signale à tort des docstrings manquantes.
-- Le journal `logger.py` n'est appelé par aucun agent.
-- `ToolNotAllowedError` est un garde-fou prévu : en usage normal, il ne se déclenche pas.
+- **Pas de bac à sable.** Les tests générés tournent dans un sous-processus avec délai, mais le réseau et le disque restent accessibles. Le backend de Fati a un `sandbox.py` à réutiliser.
+- **Pas de validation humaine :** `needs_approval` n'est jamais mis à vrai.
+- **Liste blanche d'outils symbolique :** `ToolNotAllowedError` ne se déclenche pas en usage normal.
+- **MCP** n'est utilisé que par l'analyse de dépôt, pas par le pipeline des agents.
+- **Filtre d'injection à base de règles :** il bloque les 10 attaques connues mais reste contournable par une formulation nouvelle.
+- **Pas d'agent DevOps.** Les agents d'analyse, de tests, de débogage, de documentation et de revue sont en place.
+- **Ablation « contexte complet contre réduit » non mesurée.** Le mode `context_mode="reduced"` existe (signatures seulement) mais n'a jamais tourné avec le vrai modèle, et il signale à tort des docstrings manquantes.
+- **Pas de coût par tâche ni de taux d'hallucination.** La formule de coût de A (latence ÷ 3600 × tarif horaire du GPU) n'est pas encore branchée.
+- **Petits échantillons :** 10 fonctions par mesure, un modèle, un décodage, une exécution par configuration. Aucune variabilité mesurée. Les fonctions sont courtes et écrites par nous.
+- **Versions Kaggle** non enregistrées avant les runs « guided » (section 3).
+- **Le prompt de test standard** est celui de Q3, hérité d'une première mesure.
 
-## 7. Reste à faire
+## 8. Reste à faire
 
-- Pull request vers `main`.
-- Corriger l'analyse de dépôt et les numéros de ligne de la revue.
-- Section « Agents » du rapport et démo.
+1. **Mesure finale sur « test »** (20 fonctions), **une seule fois** : « standard », « guided2 » et le bras « squelette + correction », une fois le code et les prompts figés (avant le gel du 28 décembre).
+2. **Ablation contexte complet contre réduit** : à pré-enregistrer avant de la lancer, en coordination avec A (réduction de contexte côté tokens).
+3. **Coût par tâche** avec la formule de A.
+4. **Décisions de groupe :** validation humaine, bac à sable de Fati, agent DevOps.
+5. **Pull request vers `main`** (le point du 15 décembre) et test de bout en bout avec l'API de Fati et l'interface de A.
+6. **Section « Agents » du rapport** et démo de 5 minutes.
