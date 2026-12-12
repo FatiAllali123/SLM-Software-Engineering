@@ -69,6 +69,7 @@ def test_repair_gives_up_after_max_rounds_and_on_unusable_answers():
     assert out["status"] == "still_failing" and out["rounds"] == 2 and len(llm.prompts) == 2
     out = json.loads(run_debugging(ADDITION["code"], WRONG, ScriptedLLM("def test_a(:"), run_pytest).result)
     assert out["status"] == "repair_unusable" and out["tests"] == WRONG
+    assert out["rounds"] == 1  # un appel au modèle a eu lieu même si sa réponse est inutilisable
     out = json.loads(run_debugging(ADDITION["code"], WRONG, ScriptedLLM("RIEN"), run_pytest, max_rounds=0).result)
     assert out["status"] == "still_failing"
 

@@ -29,7 +29,7 @@ def _assert_count(tests: str) -> int:
 
 def run_debugging(code: str, tests: str, client: LLMClient, runner: Runner, max_rounds: int = 2) -> AgentResponse:
     """Statut du résultat : already_passing, fixed, still_failing ou repair_unusable."""
-    history, tokens_in, tokens_out, latency_s = [], 0, 0, 0.0
+    history, tokens_in, tokens_out, latency_s, calls = [], 0, 0, 0.0, 0
     current, status = tests, "still_failing"
     for round_no in range(max_rounds + 1):
         run = runner(current, code)
@@ -41,6 +41,7 @@ def run_debugging(code: str, tests: str, client: LLMClient, runner: Runner, max_
         if round_no == max_rounds:
             break
         response = client.generate(DEBUG_PROMPT_TEMPLATE.format(code=code, tests=current, output=_tail(run.output)))
+        calls += 1
         tokens_in += response.input_tokens
         tokens_out += response.output_tokens
         latency_s += response.latency_ms / 1000.0
@@ -55,7 +56,7 @@ def run_debugging(code: str, tests: str, client: LLMClient, runner: Runner, max_
             break
         current = candidate
 
-    result = {"status": status, "rounds": len(history) - 1, "tests": current, "history": history}
+    result = {"status": status, "rounds": calls, "tests": current, "history": history}
     return AgentResponse(
         agent="debugging", result=json.dumps(result, ensure_ascii=False),
         tokens_in=tokens_in, tokens_out=tokens_out, latency_s=latency_s,
