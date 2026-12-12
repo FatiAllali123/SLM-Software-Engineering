@@ -8,6 +8,7 @@ from .prompts import (
     ANALYSIS_CONTEXT_TEMPLATE,
     PROMPT_VARIANTS,
     TEST_GENERATION_PROMPT_GUIDED,
+    TEST_GENERATION_PROMPT_GUIDED2,
     TEST_GENERATION_PROMPT_TEMPLATE,
 )
 from .schemas import AgentResponse
@@ -102,8 +103,9 @@ def run_test_generation(
         )
 
     shown_code = code if prompt_code is None else prompt_code
-    if variant == "guided":
-        prompt = TEST_GENERATION_PROMPT_GUIDED.format(code=shown_code, facts=code_facts(tree))
+    if variant in ("guided", "guided2"):
+        template = TEST_GENERATION_PROMPT_GUIDED if variant == "guided" else TEST_GENERATION_PROMPT_GUIDED2
+        prompt = template.format(code=shown_code, facts=code_facts(tree))
     else:
         prompt = TEST_GENERATION_PROMPT_TEMPLATE.format(
             skeleton=generator.test_code,

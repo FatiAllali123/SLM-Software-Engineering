@@ -109,3 +109,21 @@ def test_evaluate_v2_records_variant_and_uses_its_own_file(tmp_path):
     assert json.loads(output.read_text(encoding="utf-8"))["prompt_variant"] == "guided"
     with pytest.raises(ValueError):
         ev.evaluate_v2(None, split="dev", prompt_variant="inconnue", runner=trusted_runner)
+
+
+def test_guided2_only_changes_the_anti_truncation_rules():
+    from .prompts import TEST_GENERATION_PROMPT_GUIDED, TEST_GENERATION_PROMPT_GUIDED2
+    llm = RecLLM()
+    run_test_generation(CLAMP, llm, variant="guided2")
+    prompt = llm.prompts[0]
+    assert "ne recopie pas leur code" in prompt and "au plus 8 assertions" in prompt
+    assert "N'invente aucune erreur" in prompt and "exceptions levées : ValueError" in prompt  # règles 1 à 4 intactes
+    first_four = lambda text: text.split("5. ")[0]
+    assert first_four(TEST_GENERATION_PROMPT_GUIDED) == first_four(TEST_GENERATION_PROMPT_GUIDED2)
+    assert TEST_GENERATION_PROMPT_GUIDED2 != TEST_GENERATION_PROMPT_GUIDED
+
+
+def test_guided_prompt_is_frozen_so_the_first_guided_run_stays_reproducible():
+    """Empreinte du premier run « guided » (commit 7e5e50f) : ce prompt ne doit plus changer."""
+    assert ev.prompts_fingerprint("guided") == "53eb3d5f5e76"
+    assert ev.prompts_fingerprint("guided2") not in {ev.prompts_fingerprint("guided"), ev.prompts_fingerprint("standard")}

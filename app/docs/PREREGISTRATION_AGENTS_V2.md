@@ -58,3 +58,54 @@ sur le code correct), nombre de fonctions où les 3 bugs sont détectés, appels
 - Les fonctions sont courtes et écrites par nous (docstrings claires) : le résultat ne dit pas comment le système se comporte sur du code réel.
 - Les faits statiques ne couvrent que les `raise` explicites, pas les exceptions levées par des appels internes.
 - Le coût est une estimation (formule du notebook d'analyse de Mina : latence ÷ 3600 × tarif horaire du GPU).
+
+---
+
+## Amendement 1 (12 décembre, écrit APRÈS avoir vu le premier run « guided »)
+
+Cet amendement est ajouté après la lecture des résultats. Il est committé tel quel : l'historique Git en fait foi.
+
+### Résultat du premier run « guided » (commit `7e5e50f`, empreinte des prompts `53eb3d5f5e76`, jeu « dev »)
+
+| | Passent sur le code correct | Score de détection moyen |
+|---|---|---|
+| single, standard → guided | 6 → 3 sur 10 | 0,30 → 0,20 |
+| multi, standard → guided | 7 → 3 sur 10 | 0,37 → 0,13 |
+
+Test des signes : p = 0,69 (single) et p = 0,22 (multi), différence non démontrée. Après la boucle de correction : single 0,30 → 0,43,
+multi 0,40 → 0,43 (p = 0,45 et 1,0), non démontré non plus.
+
+### Ce que l'on a constaté
+
+- **Défaut évident (règle 4) :** 6 réponses « guided » sur 20 étaient coupées à la limite de 512 tokens (bloc de code jamais fermé), contre 1 sur 20
+  avec « standard ». Le modèle recopie la fonction puis répète les mêmes tests. La réponse est alors illisible, le pipeline garde le squelette
+  (`assert result is not None` avec des 0), qui échoue sur le code correct. Une grande partie de la baisse vient de là, pas des règles elles-mêmes.
+- **H1 (moins d'exceptions inventées) :** 2 cas avec « standard », 1 avec « guided ». Trop peu pour conclure.
+- **La boucle de correction réussit surtout quand elle part du squelette** : elle réécrit alors les tests à partir du code et de l'erreur
+  (par exemple 1 → 3 assertions et 3 bugs sur 3 détectés pour `compter_occurrences`), au lieu de supprimer une assertion.
+  Les gains « après correction » de « guided » viennent de ces sauvetages, pas du prompt de génération.
+
+### Ambiguïté de la règle de décision (signalée honnêtement)
+
+La règle 2 ne précisait pas quelle étape compare les prompts : la génération seule ou la génération suivie de la correction. Deux lectures donnent
+deux verdicts : sur la génération seule, « guided » est moins bon dans les deux modes ; après correction, il dépasse « standard » de justesse
+(0,43 contre 0,30 et 0,40) sans baisse des tests passants. On retient la **génération seule** : les hypothèses H1 et H2 portent sur le prompt de
+génération, et la correction est la même pour les deux variantes. **Verdict : « guided » n'est pas retenu ; « standard » reste le prompt par défaut.**
+Cette lecture a été choisie après avoir vu les chiffres. Le rapport doit citer les deux lectures.
+
+### Révision unique autorisée par la règle 4 : « guided2 »
+
+Seule modification : les règles 5 et 6 (ne pas recopier le code de la fonction ; au plus 8 assertions au total, sans répétition ; un seul bloc).
+Les règles 1 à 4 et les faits statiques sont identiques. « guided » reste inchangé dans le code (empreinte vérifiée par un test), pour que son run
+reste reproductible. « guided2 » est mesuré une fois sur « dev » ; **il n'y aura plus de révision** quel que soit le résultat.
+Le critère de la règle 2 s'applique à « guided2 » sur la génération seule.
+
+### Bras de contrôle ajouté : « squelette + correction »
+
+Pour savoir si l'appel de génération apporte quelque chose, tous les runs mesurent aussi le squelette sans génération suivi de la même boucle
+de correction (0 appel de génération, au plus 2 appels de débogage). Ce bras ne dépend pas de la variante de prompt. Il sera aussi mesuré
+sur « test ». Il n'existe pas dans `v2_dev.json` (run « standard » du 12 décembre) ; la comparaison sur « dev » utilisera le run « guided2 ».
+
+### Rappel de la suite
+
+Une fois le code et les prompts figés (avant le 28 décembre) : « standard » et « guided2 » sont lancés **une seule fois chacun** sur « test ».

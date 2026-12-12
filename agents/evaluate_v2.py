@@ -36,6 +36,8 @@ PROMPT_NAMES = {
                  "DEBUG_PROMPT_TEMPLATE"),
     "guided": ("ANALYSIS_PROMPT_TEMPLATE", "TEST_GENERATION_PROMPT_GUIDED", "ANALYSIS_CONTEXT_TEMPLATE",
                "DEBUG_PROMPT_TEMPLATE"),
+    "guided2": ("ANALYSIS_PROMPT_TEMPLATE", "TEST_GENERATION_PROMPT_GUIDED2", "ANALYSIS_CONTEXT_TEMPLATE",
+                "DEBUG_PROMPT_TEMPLATE"),
 }
 
 
@@ -122,6 +124,14 @@ def evaluate_v2(
         print(f"Traitement de {problem['name']}...")
         skeleton = _skeleton(problem["code"])
         entry = {"name": problem["name"], "skeleton": score_tests(skeleton, problem, runner)}
+        if repair_rounds > 0:  # bras de contrôle : squelette sans génération, puis la même boucle de correction
+            debug = run_debugging(problem["code"], skeleton, llm, runner, repair_rounds)
+            outcome = json.loads(debug.result)
+            entry["skeleton_repair"] = {
+                "after": score_tests(outcome["tests"], problem, runner), "repair_status": outcome["status"],
+                "repair_rounds": outcome["rounds"], "repaired_tests": outcome["tests"],
+                "repair_input_tokens": debug.tokens_in, "repair_output_tokens": debug.tokens_out,
+                "repair_latency_ms": int(debug.latency_s * 1000)}
         for mode in MODES:
             recorder = _Recorder(llm)
             res = run_pipeline("generate_tests", problem["code"], "python", mode, recorder,
@@ -155,6 +165,14 @@ def evaluate_v2(
                                                       for r in rows)
             mode_summary["repair_extra_latency_s"] = round(sum(r["repair_latency_ms"] for r in rows) / 1000, 1)
         summary[mode] = mode_summary
+    if repair_rounds > 0:
+        rows = [d["skeleton_repair"] for d in details]
+        summary["skeleton_repair"] = {
+            "after": _summarize([r["after"] for r in rows]),
+            "repaired": sum(r["repair_status"] == "fixed" for r in rows),
+            "repair_extra_calls": sum(r["repair_rounds"] for r in rows),
+            "repair_extra_tokens": sum(r["repair_input_tokens"] + r["repair_output_tokens"] for r in rows),
+            "repair_extra_latency_s": round(sum(r["repair_latency_ms"] for r in rows) / 1000, 1)}
     comparison = {"before": _compare([d["single_agent"]["before"] for d in details],
                                      [d["multi_agent"]["before"] for d in details])}
     if repair_rounds > 0:
@@ -192,6 +210,10 @@ def _print_table(summary: dict, comparison: dict, n: int, repair_rounds: int) ->
         if repair_rounds > 0:
             print(f"| {mode} + correction | {_fmt(s['after'])} | +{s['repair_extra_calls']} appels au total "
                   f"| +{s['repair_extra_tokens']} tokens | +{s['repair_extra_latency_s']} s |")
+    if "skeleton_repair" in summary:
+        s = summary["skeleton_repair"]
+        print(f"| squelette + correction (sans génération) | {_fmt(s['after'])} | +{s['repair_extra_calls']} appels au total "
+              f"| +{s['repair_extra_tokens']} tokens | +{s['repair_extra_latency_s']} s |")
     c = comparison["before"]
     print(f"\nSingle contre multi (score de détection, par fonction) : single meilleur {c['single_better']}, "
           f"multi meilleur {c['multi_better']}, égalités {c['ties']}, test des signes p = {c['sign_test_p']}")

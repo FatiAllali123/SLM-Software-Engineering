@@ -4,7 +4,7 @@ Permet le versionnage et facilite les expériences d'ablation (Q3).
 """
 
 # Version actuelle des prompts (à incrémenter à chaque modification)
-PROMPT_VERSION = "v1.5"  # v1.5 : variante "guided" du prompt de tests (le prompt "standard" est inchangé) ; v1.4 : débogage ; v1.3 : revue et documentation ; analyse et tests inchangés depuis v1.2
+PROMPT_VERSION = "v1.6"  # v1.6 : variante "guided2" (révision de "guided", anti-troncature) ; v1.5 : variante "guided" du prompt de tests (le prompt "standard" est inchangé) ; v1.4 : débogage ; v1.3 : revue et documentation ; analyse et tests inchangés depuis v1.2
 
 # ============================================================
 # Prompts pour l'agent d'Analyse
@@ -58,7 +58,19 @@ Règles :
 6. Renvoie UN SEUL bloc de code Python (avec "import pytest" et des fonctions test_...), sans aucune explication.
 """
 
-PROMPT_VARIANTS = ("standard", "guided")
+# Variante "guided2" : unique révision de "guided" prévue par le pré-enregistrement (amendement 1).
+# Défaut corrigé : avec "guided", 6 réponses sur 20 étaient coupées à la limite de 512 tokens (le modèle recopiait la
+# fonction puis répétait les mêmes tests). Seules les règles 5 et 6 changent ; "guided" reste inchangé pour être reproductible.
+TEST_GENERATION_PROMPT_GUIDED2 = TEST_GENERATION_PROMPT_GUIDED.replace(
+    "5. Les fonctions sont déjà définies : ne les importe pas et ne les réécris pas.\n"
+    "6. Renvoie UN SEUL bloc de code Python (avec \"import pytest\" et des fonctions test_...), sans aucune explication.",
+    "5. Les fonctions sont déjà définies : ne recopie pas leur code et ne les importe pas. Écris seulement "
+    "\"import pytest\" puis les fonctions de test.\n"
+    "6. Reste concis : au plus 8 assertions au total, sans jamais répéter deux fois le même test.\n"
+    "7. Renvoie UN SEUL bloc de code Python, sans aucune explication.")
+assert TEST_GENERATION_PROMPT_GUIDED2 != TEST_GENERATION_PROMPT_GUIDED
+
+PROMPT_VARIANTS = ("standard", "guided", "guided2")
 
 # Ajouté au prompt ci-dessus en mode multi-agent seulement
 ANALYSIS_CONTEXT_TEMPLATE = """

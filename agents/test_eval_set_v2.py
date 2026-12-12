@@ -87,7 +87,9 @@ def test_evaluate_v2_end_to_end_with_stub(tmp_path):
     report = ev.evaluate_v2(None, split="dev", repair_rounds=1, output_path=str(output), runner=trusted_runner)
     assert output.exists()
     assert report["stub"] and report["n_problems"] == 10 and report["n_mutants"] == 30
-    assert set(report["summary"]) == {"skeleton", "single_agent", "multi_agent"}
+    assert set(report["summary"]) == {"skeleton", "skeleton_repair", "single_agent", "multi_agent"}
+    assert report["details"][0]["skeleton_repair"]["repair_status"] in {"already_passing", "fixed", "still_failing",
+                                                                         "repair_unusable"}
     assert "after" in report["summary"]["single_agent"]
     assert report["comparison"]["before"]["ties"] + report["comparison"]["before"]["single_better"] \
         + report["comparison"]["before"]["multi_better"] == 10
