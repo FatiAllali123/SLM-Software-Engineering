@@ -109,3 +109,40 @@ sur « test ». Il n'existe pas dans `v2_dev.json` (run « standard » du 12 dé
 ### Rappel de la suite
 
 Une fois le code et les prompts figés (avant le 28 décembre) : « standard » et « guided2 » sont lancés **une seule fois chacun** sur « test ».
+
+---
+
+## Amendement 2 (12 décembre, après le run « guided2 » sur « dev »)
+
+Run : commit `721fad8`, empreinte des prompts `088fe81c0181`, Run 1 en bf16 (contrôle 7/7), `langgraph 1.2.17` sur Kaggle.
+
+### Résultat (génération seule, 10 fonctions de « dev »)
+
+| | Passent sur le code correct | Score de détection moyen |
+|---|---|---|
+| single, standard → guided2 | 6 → 3 | 0,30 → 0,10 |
+| multi, standard → guided2 | 7 → 2 | 0,37 → 0,03 |
+
+Test des signes : p = 0,125 (single) et p = 0,0625 (multi). Après la boucle de correction : single 0,30 → 0,33, multi 0,40 → 0,47 (p = 1,0 dans les deux cas).
+
+### Décision (règle 2, lecture « génération seule » de l'amendement 1)
+
+« guided2 » ne remplit pas le critère : son score moyen est inférieur à « standard » dans les deux modes. **« standard » reste le prompt par défaut.**
+La règle 4 n'autorise qu'une révision : il n'y en aura pas d'autre. « guided » et « guided2 » sont rapportés comme **essais négatifs**.
+
+### Diagnostic
+
+La révision n'a pas corrigé le défaut : 10 réponses sur 20 sont encore coupées à la limite de 512 tokens (6 sur 20 avec « guided », 1 sur 20 avec « standard »)
+et 17 sur 20 recopient la fonction malgré la consigne de ne pas le faire. Le modèle de 1,5 milliard de paramètres ne suit pas cette consigne. Hypothèse non testée :
+le squelette du prompt « standard » ancre le format de la réponse (fonctions `test_...` directement), ce que l'absence de squelette ne fait pas.
+
+### Observation sur le bras de contrôle « squelette + correction » (sans génération)
+
+Sur « dev » : 9 tests sur 10 passent, 1 sur 10 détecte les 3 bugs, score de détection moyen 0,23, pour 7 appels et 45,9 s au total.
+À titre de comparaison (run « standard », mêmes 10 fonctions) : génération puis correction donne 0,30 en single et 0,40 en multi, pour environ 173 s et 261 s.
+La génération apporterait donc de +0,07 à +0,17 de score de détection pour 4 à 6 fois plus de temps. Ce n'est **pas démontré** (10 fonctions) : à confirmer sur « test ».
+Les tests de ce bras ont souvent une seule assertion : ils passent, mais détectent peu de bugs. Le nombre de tests qui passent seul ne doit donc pas servir de critère de qualité.
+
+### Suite
+
+Code et prompts figés (avant le 28 décembre), puis « test » une seule fois pour « standard » et « guided2 » (règle 5), avec le bras « squelette + correction ».
