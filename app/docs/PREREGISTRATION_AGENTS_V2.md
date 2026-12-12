@@ -202,3 +202,37 @@ Une différence avec p > 0,05 est écrite comme « non démontrée », jamais co
 - Une seule façon de réduire (signatures, avec ou sans docstring). Le résultat ne dit rien sur d'autres réductions (résumé, sélection de fonctions voisines).
 - 10 fonctions courtes, un modèle, un jeu écrit par nous : les différences moyennes ne se généralisent pas sans réserve.
 - Le travail de A sur la réduction de tokens porte sur d'autres tâches et d'autres mesures : ses résultats ne sont pas réutilisés ici. À confirmer avec A pour que le rapport ne présente pas deux ablations de contexte contradictoires sans explication.
+
+---
+
+## Amendement 3 (12 décembre, après l'ablation du contexte sur « dev »)
+
+Run : commit `6c99ab5`, prompts « standard » (`e2b99169406f`), réductions de contexte `b1780d0570f6`, Run 1 en bf16 (contrôle 7/7), `langgraph 1.2.17` sur Kaggle,
+génération seule sur les 10 fonctions de « dev ». Le bras `full` reproduit les scores de `v2_dev.json`. Aucun changement du code, des prompts ou des réductions entre le pré-enregistrement et le run.
+
+### Résultat (score de détection moyen, génération seule)
+
+| Contexte | single | multi | Tokens d'entrée (single / multi) |
+|---|---|---|---|
+| `full` | 0,30 | 0,37 | 281,4 / 679,6 |
+| `reduced` | 0,10 | 0,20 | 197,0 (−30,0 %) / 482,9 (−28,9 %) |
+| `reduced_doc` | 0,10 | 0,17 | 232,6 (−17,3 %) / 605,6 (−10,9 %) |
+
+Test des signes contre `full` : p = 0,125 et 0,375 pour `reduced` (single, multi) ; p = 0,25 et 0,25 pour `reduced_doc`. Aucune différence n'est démontrée.
+
+### Hypothèses
+
+- **H1** (le contexte réduit baisse le score) : observée dans le sens, dans les deux modes, non démontrée (p ≥ 0,125).
+- **H2** (il baisse les tokens d'entrée) : confirmée, environ −30 % pour `reduced`.
+- **H3** (`reduced_doc` retrouve une partie du score perdu) : **non confirmée** (0,10 contre 0,10 en single ; 0,17 contre 0,20 en multi).
+
+### Décision (règle pré-enregistrée)
+
+Le score de `reduced` est inférieur à celui de `full` dans les deux modes : **`reduced` n'est pas retenu comme mode économique ; `full` reste le contexte par défaut.** Le résultat de `reduced_doc` ne change pas ce défaut.
+
+### Réserves à citer dans le rapport
+
+- L'économie en tokens d'entrée (−30 %) devient −14 % (single) et −23 % (multi) en comptant les tokens de sortie, qui ne baissent pas : le modèle recopie dans le test une fonction qu'il invente. La latence ne baisse pas de façon fiable.
+- Seule la génération de tests est mesurée, avec une seule façon de réduire le contexte, un modèle, un décodage déterministe et 10 fonctions courtes. La différence entre contextes n'est pas démontrée.
+- Cette ablation n'a **pas** été relancée sur « test » : ce jeu reste réservé à la mesure finale.
+- A avait pré-enregistré une expérience analogue (E2 dans `TOKEN_OPT_PREREGISTRATION.md`) sans la réaliser. Cette ablation est la seule mesure de la réduction de contexte du rapport.

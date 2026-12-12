@@ -3,7 +3,7 @@
 **Auteur :** Ikrame Houzane (D)
 **Date :** 12 décembre 2026
 **Branche :** `feature/agents-langgraph`
-**Statut :** agents, expériences Q3, Q4 et jeu v2 (partie « dev ») terminés ; mesure finale sur « test » et fusion dans `main` à faire ; limites connues en section 7.
+**Statut :** agents, expériences Q3, Q4, jeu v2 (partie « dev ») et ablation du contexte terminés ; mesure finale sur « test » et fusion dans `main` à faire ; limites connues en section 7.
 
 ## 1. Résumé
 
@@ -12,6 +12,7 @@
 | Un ou plusieurs agents pour générer des tests ? | Pas de gain de qualité démontré. Multi-agent : environ 2 fois plus d'appels, de tokens et de temps. | 2 jeux de 10 fonctions, un seul modèle, test des signes p = 1,0 sur v2 « dev » |
 | Une boucle de correction améliore-t-elle les tests ? | Oui sur v1 (6 → 8 valides sur 10) ; sur v2 elle sauve surtout les réponses illisibles. Quand elle corrige, elle supprime souvent l'assertion fautive au lieu de corriger la valeur. | 10 fonctions, non significatif |
 | Un prompt « optimisé » aide-t-il ? | Non : deux variantes testées sur « dev », toutes deux moins bonnes que le prompt standard (essais négatifs, section 5.4). | 10 fonctions, non significatif |
+| Réduire le contexte montré au modèle économise-t-il sans perdre en qualité ? | Non : environ −30 % de tokens d'entrée (−14 % à −23 % au total) mais le score de détection baisse dans les deux modes (0,30 → 0,10 en single, 0,37 → 0,20 en multi). Contexte complet conservé (section 5.6). | 10 fonctions « dev », génération seule, non démontré (p ≥ 0,125) |
 | La génération apporte-t-elle quelque chose par rapport au squelette seul + correction ? | Peut-être (+0,07 à +0,17 de score de détection pour 4 à 6 fois plus de temps). À confirmer sur « test ». | 10 fonctions, non démontré |
 
 La mesure finale sur les 20 fonctions « test » n'a **pas encore été lancée** (protocole en section 4). Aucun chiffre de ce document ne vient d'elle.
@@ -56,6 +57,7 @@ La mesure finale sur les 20 fonctions « test » n'a **pas encore été lancée*
 | v2 « dev », prompt standard | `Q3v2_dev_Run1` | `a1530b4` | https://www.kaggle.com/code/ikramehouzane/q3v2-dev-run1 |
 | v2 « dev », prompt guided | `Q3v2_dev_guided_Run1_7e5e…` (Save & Run All) | `7e5e50f` | https://www.kaggle.com/code/ikramehouzane/q3v2-dev-guided-run1?scriptVersionId=381694524 |
 | v2 « dev », prompt guided2 | `Q3v2_dev_guided2_Run1` (Quick Version) | `721fad8`, reproduit sur `7893a84` | https://www.kaggle.com/code/ikramehouzane/q3v2-dev-guided-run1?scriptVersionId=381830278 |
+| v2 « dev », ablation du contexte (full, reduced, reduced_doc) | `Q3v2_dev_ablation_Run1` | `6c99ab5` | à ajouter |
 
 **Les runs « guided » et « guided2 » sont deux versions du même notebook Kaggle** (`q3v2-dev-guided-run1`). Le lien court ouvre toujours la dernière version (guided2) : utiliser les liens avec `scriptVersionId`, un par version.
 - « guided » : version `Q3v2_dev_guided_Run1_7e5e…`, *Save & Run All*, 15 min 59 s, commit `7e5e50f`.
@@ -130,11 +132,49 @@ Aucune différence n'est démontrée (p entre 0,06 et 0,69), mais la règle de d
 
 Ce bras sert à savoir si l'appel de génération apporte quelque chose. Face à « standard » (0,30 en single, 0,40 en multi, après correction), la génération apporterait +0,07 à +0,17 de score pour environ 4 à 6 fois plus de temps. **Non démontré** avec 10 fonctions. Ses tests ont souvent une seule assertion : ils passent (9/10) mais détectent peu.
 
-### 5.6 Ce qu'on peut écrire dans le rapport, et ce qu'il faut éviter
+### 5.6 Ablation « contexte complet contre réduit » (génération de tests)
+
+Protocole pré-enregistré **avant** le run (section « Ablation du contexte » de `PREREGISTRATION_AGENTS_V2.md`). Run : commit `6c99ab5`, prompts « standard » (`e2b99169406f`), code des réductions `b1780d0570f6`, Run 1 en bf16 (contrôle 7/7), `langgraph 1.2.17` sur Kaggle, 10 fonctions de « dev », génération seule (pas de boucle de correction). Le bras `full` reproduit les scores de `v2_dev.json` (contrôle d'intégrité réussi). Fichiers : `v2_dev_ctx_full.json`, `v2_dev_ctx_reduced.json`, `v2_dev_ctx_reduced_doc.json`.
+
+| Contexte | Mode | Passent sur le code correct | Détectent les 3 bugs | Score de détection moyen | Tokens d'entrée | Tokens entrée + sortie | Latence |
+|---|---|---|---|---|---|---|---|
+| `full` (code complet) | single | 6/10 | 0/10 | 0,30 | 281,4 | 473,3 | 9,4 s |
+| `full` | multi | 7/10 | 2/10 | 0,37 | 679,6 | 1056,4 | 18,5 s |
+| `reduced` (signatures seules) | single | 3/10 | 0/10 | 0,10 | 197,0 (−30,0 %) | 406,4 (−14,1 %) | 10,1 s (+7 %) |
+| `reduced` | multi | 3/10 | 1/10 | 0,20 | 482,9 (−28,9 %) | 818,1 (−22,6 %) | 16,3 s (−12 %) |
+| `reduced_doc` (signatures + docstrings) | single | 3/10 | 0/10 | 0,10 | 232,6 (−17,3 %) | 458,5 (−3,1 %) | 10,9 s (+16 %) |
+| `reduced_doc` | multi | 4/10 | 1/10 | 0,17 | 605,6 (−10,9 %) | 960,7 (−9,1 %) | 17,4 s (−6 %) |
+
+Comparaison par paires avec `full` (score de détection par fonction, test des signes) :
+
+| Contexte | Mode | Meilleur que `full` | Moins bon | Égalités | p |
+|---|---|---|---|---|---|
+| `reduced` | single | 0 | 4 | 6 | 0,125 |
+| `reduced` | multi | 1 | 4 | 5 | 0,375 |
+| `reduced_doc` | single | 0 | 3 | 7 | 0,25 |
+| `reduced_doc` | multi | 0 | 3 | 7 | 0,25 |
+
+**Hypothèses pré-enregistrées.** H1 (le contexte réduit baisse le score) : observée dans le sens, dans les deux modes, mais **non démontrée** (p ≥ 0,125 avec 10 fonctions). H2 (il baisse les tokens d'entrée) : confirmée, environ −30 %. H3 (`reduced_doc` retrouve une partie du score perdu) : **non confirmée** (0,10 contre 0,10 en single ; 0,17 contre 0,20 en multi).
+
+**Décision (règle pré-enregistrée).** `reduced` aurait été un « mode économique optionnel » seulement si son score n'était pas inférieur à `full` dans les deux modes. Il est inférieur dans les deux : **il n'est pas retenu, `full` reste le contexte par défaut.** Le résultat de `reduced_doc` ne change pas ce défaut.
+
+**Lecture, avec ce qui est observé dans les fichiers :**
+- **L'économie est plus petite que le « −30 % » d'entrée.** Les tokens de sortie ne baissent pas (en single : 191,9 → 209,4), car le modèle recopie dans le test une fonction qu'il invente. Cette copie ne fausse pas la mesure (le code visé est placé après les tests et la remplace), mais elle coûte des tokens. Au total, entrée et sortie : −14 % en single, −23 % en multi. La latence ne baisse pas de façon fiable (+7 % en single, −12 % en multi).
+- **Sans le corps de la fonction, le modèle invente son comportement.** Exemples : `fizzbuzz(1) == 1` alors que la fonction renvoie `"1"` ; une version récursive inventée de `somme_chiffres` (`n + somme_chiffres(n-1)`) avec `somme_chiffres(5) == 15` ; `capitaliser_mots` inventée comme `phrase.upper()`. En single, 6 fonctions avaient un score de détection non nul avec `full`, contre 2 avec `reduced` (`compter_occurrences`, `Pile`).
+- **La docstring seule ne suffit pas.** Avec `reduced_doc`, le test de `clamp` attend une `ValueError` pour `clamp(10, 11, 12)`, alors que la docstring dit « Lève ValueError si bas > haut ».
+- **Résultats non monotones.** En multi, `fusionner_intervalles` passe de 0,33 (`full`) à 1,00 (`reduced`) et `moyenne_ponderee` de 1,00 à 0. Avec 10 fonctions, le hasard d'une réponse pèse beaucoup.
+- **Réponses coupées.** Une réponse en single est coupée à 512 tokens puis remplacée par le squelette, dans `reduced` (`est_bissextile`) et dans `reduced_doc` (`moyenne_ponderee`) ; aucune avec `full`.
+
+**Ce que l'ablation ne dit pas.** Seule la génération de tests est mesurée ; une seule façon de réduire le contexte (signatures) ; un modèle, un décodage déterministe (aucune variabilité mesurée) ; jeu « dev » de 10 fonctions courtes écrites par nous. L'analyse statique voit toujours le code complet.
+
+**Lien avec le travail de A.** A a pré-enregistré cette expérience (E2 dans `TOKEN_OPT_PREREGISTRATION.md`) mais ne l'a pas réalisée ; son E1 porte sur l'optimisation du prompt côté sortie, pour d'autres tâches. Cette ablation est donc la seule mesure de la réduction de contexte du rapport. Elle doit être citée comme telle, et E2 comme « pré-enregistrée par A, non réalisée ».
+
+### 5.7 Ce qu'on peut écrire dans le rapport, et ce qu'il faut éviter
 
 - **À écrire :** « Sur nos jeux de 10 fonctions, nous n'observons pas de gain de qualité démontré du multi-agent, pour un coût environ double. »
 - **À écrire :** « La boucle de correction sauve des tests illisibles ou faux, mais elle supprime souvent l'assertion fautive plutôt que de corriger la valeur attendue. »
-- **À éviter :** « le multi-agent ne sert à rien », « le modèle réussit X % des tests » (sans l'intervalle de confiance), ou toute généralisation hors de ces fonctions courtes écrites par nous.
+- **À écrire :** « Sur 10 fonctions, réduire le contexte aux signatures a économisé environ 30 % des tokens d'entrée (14 à 23 % au total) mais a fait baisser le score de détection dans les deux modes ; la différence n'est pas démontrée (p ≥ 0,125). Nous gardons le contexte complet. »
+- **À éviter :** « le multi-agent ne sert à rien », « le modèle réussit X % des tests » (sans l'intervalle de confiance), « le contexte réduit économise 30 % » (sans préciser que c'est l'entrée seule), ou toute généralisation hors de ces fonctions courtes écrites par nous.
 
 ## 6. Preuves d'intégration
 
@@ -162,7 +202,7 @@ L'API FastAPI de Fati a été testée en local avec mon module d'agents. La requ
 - **MCP** n'est utilisé que par l'analyse de dépôt, pas par le pipeline des agents.
 - **Filtre d'injection à base de règles :** il bloque les 10 attaques connues mais reste contournable par une formulation nouvelle.
 - **Pas d'agent DevOps.** Les agents d'analyse, de tests, de débogage, de documentation et de revue sont en place.
-- **Ablation « contexte complet contre réduit » : pré-enregistrée, pas encore mesurée.** Le code et le protocole sont prêts (`evaluate_ablation.py`, section « Ablation du contexte » de `PREREGISTRATION_AGENTS_V2.md`) ; aucun résultat avec le vrai modèle. Elle ne mesure que la génération de tests.
+- **Ablation du contexte limitée à la génération de tests** (section 5.6) : une seule façon de réduire (signatures), 10 fonctions de « dev », pas relancée sur « test ». Les contextes réduits des agents d'analyse, de documentation et de revue ne sont pas mesurés.
 - **Pas de coût par tâche ni de taux d'hallucination.** La formule de coût de A (latence ÷ 3600 × tarif horaire du GPU) n'est pas encore branchée.
 - **Petits échantillons :** 10 fonctions par mesure, un modèle, un décodage, une exécution par configuration. Aucune variabilité mesurée. Les fonctions sont courtes et écrites par nous.
 - **Versions Kaggle** non enregistrées avant les runs « guided » (section 3).
@@ -171,8 +211,7 @@ L'API FastAPI de Fati a été testée en local avec mon module d'agents. La requ
 ## 8. Reste à faire
 
 1. **Mesure finale sur « test »** (20 fonctions), **une seule fois** : « standard », « guided2 » et le bras « squelette + correction », une fois le code et les prompts figés (avant le gel du 28 décembre).
-2. **Ablation contexte complet contre réduit** : pré-enregistrée le 12 décembre ; reste à la lancer sur Kaggle (« dev », une fois) puis à rapporter, en coordination avec A (réduction de contexte côté tokens).
-3. **Coût par tâche** avec la formule de A.
-4. **Décisions de groupe :** validation humaine, bac à sable de Fati, agent DevOps.
-5. **Pull request vers `main`** (le point du 15 décembre) et test de bout en bout avec l'API de Fati et l'interface de A.
-6. **Section « Agents » du rapport** et démo de 5 minutes.
+2. **Coût par tâche** avec la formule de A.
+3. **Décisions de groupe :** validation humaine, bac à sable de Fati, agent DevOps.
+4. **Pull request vers `main`** (le point du 15 décembre) et test de bout en bout avec l'API de Fati et l'interface de A.
+5. **Section « Agents » du rapport** et démo de 5 minutes.

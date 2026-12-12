@@ -1,0 +1,551 @@
+{
+  "split": "dev",
+  "n_problems": 10,
+  "n_mutants": 30,
+  "prompt_version": "v1.6",
+  "prompt_variant": "standard",
+  "context_mode": "reduced_doc",
+  "context_sha256": "b1780d0570f6",
+  "prompts_sha256": "e2b99169406f",
+  "git_commit": "6c99ab5",
+  "repair_rounds": 0,
+  "stub": false,
+  "summary": {
+    "skeleton": {
+      "n": 10,
+      "passes_correct": 4,
+      "passes_correct_ci95": [
+        16.8,
+        68.7
+      ],
+      "valid": 0,
+      "valid_ci95": [
+        0.0,
+        27.8
+      ],
+      "mean_mutation_score": 0.033
+    },
+    "single_agent": {
+      "before": {
+        "n": 10,
+        "passes_correct": 3,
+        "passes_correct_ci95": [
+          10.8,
+          60.3
+        ],
+        "valid": 0,
+        "valid_ci95": [
+          0.0,
+          27.8
+        ],
+        "mean_mutation_score": 0.1
+      },
+      "from_model": 9,
+      "avg_llm_calls": 1.0,
+      "avg_input_tokens": 232.6,
+      "avg_output_tokens": 225.9,
+      "avg_latency_ms": 10923.7
+    },
+    "multi_agent": {
+      "before": {
+        "n": 10,
+        "passes_correct": 4,
+        "passes_correct_ci95": [
+          16.8,
+          68.7
+        ],
+        "valid": 1,
+        "valid_ci95": [
+          1.8,
+          40.4
+        ],
+        "mean_mutation_score": 0.167
+      },
+      "from_model": 10,
+      "avg_llm_calls": 2.0,
+      "avg_input_tokens": 605.6,
+      "avg_output_tokens": 355.1,
+      "avg_latency_ms": 17446.6
+    }
+  },
+  "comparison": {
+    "before": {
+      "single_better": 1,
+      "multi_better": 1,
+      "ties": 8,
+      "sign_test_p": 1.0
+    }
+  },
+  "details": [
+    {
+      "name": "clamp",
+      "skeleton": {
+        "passes_correct": true,
+        "killed": 1,
+        "mutants": 3,
+        "mutation_score": 0.333,
+        "valid": false
+      },
+      "single_agent": {
+        "before": {
+          "passes_correct": false,
+          "killed": 0,
+          "mutants": 3,
+          "mutation_score": 0.0,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\ndef clamp(x, bas, haut):\n    \"\"\"Ramène x dans l'intervalle [bas, haut]. Lève ValueError si bas > haut.\"\"\"\n    if bas > haut:\n        raise ValueError(\"bas doit être inférieur ou égal à haut\")\n    return max(bas, min(haut, x))\n\ndef test_clamp():\n    assert clamp(-1, -2, 3) == -1\n    assert clamp(5, 4, 6) == 5\n    assert clamp(7, 8, 9) == 8\n    with pytest.raises(ValueError):\n        clamp(10, 11, 12)\n    with pytest.raises(ValueError):\n        clamp(13, 14, 13)",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef clamp(x, bas, haut):\n    \"\"\"Ramène x dans l'intervalle [bas, haut]. Lève ValueError si bas > haut.\"\"\"\n    if bas > haut:\n        raise ValueError(\"bas doit être inférieur ou égal à haut\")\n    return max(bas, min(haut, x))\n\ndef test_clamp():\n    assert clamp(-1, -2, 3) == -1\n    assert clamp(5, 4, 6) == 5\n    assert clamp(7, 8, 9) == 8\n    with pytest.raises(ValueError):\n        clamp(10, 11, 12)\n    with pytest.raises(ValueError):\n        clamp(13, 14, 13)\n```"
+        ],
+        "input_tokens": 206,
+        "output_tokens": 165,
+        "latency_ms": 8040,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": false,
+          "killed": 0,
+          "mutants": 3,
+          "mutation_score": 0.0,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\ndef clamp(x, bas, haut):\n    \"\"\"Ramène x dans l'intervalle [bas, haut]. Lève ValueError si bas > haut.\"\"\"\n    if bas > haut:\n        raise ValueError(\"bas doit être inférieur ou égal à haut\")\n    return max(bas, min(haut, x))\n\ndef test_clamp():\n    assert clamp(10, 5, 20) == 10\n    assert clamp(-3, -5, 0) == -3\n    assert clamp(15, 10, 25) == 20\n    with pytest.raises(ValueError):\n        clamp(10, 20, 5)\n    with pytest.raises(ValueError):\n        clamp(5, 10, 20)",
+        "raw_outputs": [
+          "Le code définit une fonction `clamp` qui prend trois arguments : `x`, `bas`, et `haut`. La fonction ramène `x` dans l'intervalle `[bas, haut]` en utilisant la condition `if bas <= x <= haut`. Si `bas` est supérieur à `haut`, la fonction levée une exception `ValueError`.",
+          "```python\nimport pytest\n\ndef clamp(x, bas, haut):\n    \"\"\"Ramène x dans l'intervalle [bas, haut]. Lève ValueError si bas > haut.\"\"\"\n    if bas > haut:\n        raise ValueError(\"bas doit être inférieur ou égal à haut\")\n    return max(bas, min(haut, x))\n\ndef test_clamp():\n    assert clamp(10, 5, 20) == 10\n    assert clamp(-3, -5, 0) == -3\n    assert clamp(15, 10, 25) == 20\n    with pytest.raises(ValueError):\n        clamp(10, 20, 5)\n    with pytest.raises(ValueError):\n        clamp(5, 10, 20)\n```"
+        ],
+        "input_tokens": 488,
+        "output_tokens": 248,
+        "latency_ms": 12207,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "fizzbuzz",
+      "skeleton": {
+        "passes_correct": true,
+        "killed": 0,
+        "mutants": 3,
+        "mutation_score": 0.0,
+        "valid": false
+      },
+      "single_agent": {
+        "before": {
+          "passes_correct": false,
+          "killed": 0,
+          "mutants": 3,
+          "mutation_score": 0.0,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\ndef test_fizzbuzz():\n    assert fizzbuzz(15) == \"FizzBuzz\"\n    assert fizzbuzz(3) == \"Fizz\"\n    assert fizzbuzz(5) == \"Buzz\"\n    assert fizzbuzz(7) == \"7\"\n    assert fizzbuzz(0) == \"\"",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef test_fizzbuzz():\n    assert fizzbuzz(15) == \"FizzBuzz\"\n    assert fizzbuzz(3) == \"Fizz\"\n    assert fizzbuzz(5) == \"Buzz\"\n    assert fizzbuzz(7) == \"7\"\n    assert fizzbuzz(0) == \"\"\n```"
+        ],
+        "input_tokens": 229,
+        "output_tokens": 69,
+        "latency_ms": 3557,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": false,
+          "killed": 0,
+          "mutants": 3,
+          "mutation_score": 0.0,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\ndef fizzbuzz(n):\n    \"\"\"Renvoie \"FizzBuzz\" si n est multiple de 15, \"Fizz\" s'il est multiple de 3, \"Buzz\" s'il est multiple de 5,\n    sinon n écrit sous forme de chaîne.\"\"\"\n    if n % 15 == 0:\n        return \"FizzBuzz\"\n    elif n % 3 == 0:\n        return \"Fizz\"\n    elif n % 5 == 0:\n        return \"Buzz\"\n    else:\n        return str(n)\n\n# Test cases for the fizzbuzz function\n@pytest.mark.parametrize(\"input_value, expected_output\", [\n    (0, \"0\"),\n    (1, \"1\"),\n    (3, \"Fizz\"),\n    (5, \"Buzz\"),\n    (15, \"FizzBuzz\"),\n    (7, \"7\")\n])\ndef test_fizzbuzz(input_value, expected_output):\n    assert fizzbuzz(input_value) == expected_output",
+        "raw_outputs": [
+          "Le code `fizzbuzz(n)` est une fonction qui prend un entier `n` en entrée et renvoie une chaîne de caractères selon les conditions suivantes :\n\n1. Si `n` est multiple de 15, la fonction retourne la chaîne \"FizzBuzz\".\n2. Si `n` est multiple de 3, la fonction retourne la chaîne \"Fizz\".\n3. Si `n` est multiple de 5, la fonction retourne la chaîne \"Buzz\".\n4. Sinon, la fonction retourne la chaîne représentative de `n`.\n\nCette fonction utilise des conditions multiples pour déterminer la chaîne de sortie en fonction de la valeur de `n`.",
+          "```python\nimport pytest\n\ndef fizzbuzz(n):\n    \"\"\"Renvoie \"FizzBuzz\" si n est multiple de 15, \"Fizz\" s'il est multiple de 3, \"Buzz\" s'il est multiple de 5,\n    sinon n écrit sous forme de chaîne.\"\"\"\n    if n % 15 == 0:\n        return \"FizzBuzz\"\n    elif n % 3 == 0:\n        return \"Fizz\"\n    elif n % 5 == 0:\n        return \"Buzz\"\n    else:\n        return str(n)\n\n# Test cases for the fizzbuzz function\n@pytest.mark.parametrize(\"input_value, expected_output\", [\n    (0, \"0\"),\n    (1, \"1\"),\n    (3, \"Fizz\"),\n    (5, \"Buzz\"),\n    (15, \"FizzBuzz\"),\n    (7, \"7\")\n])\ndef test_fizzbuzz(input_value, expected_output):\n    assert fizzbuzz(input_value) == expected_output\n```"
+        ],
+        "input_tokens": 610,
+        "output_tokens": 361,
+        "latency_ms": 17657,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "est_bissextile",
+      "skeleton": {
+        "passes_correct": true,
+        "killed": 0,
+        "mutants": 3,
+        "mutation_score": 0.0,
+        "valid": false
+      },
+      "single_agent": {
+        "before": {
+          "passes_correct": true,
+          "killed": 1,
+          "mutants": 3,
+          "mutation_score": 0.333,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\ndef est_bissextile(annee):\n    \"\"\"Une année est bissextile si elle est divisible par 4, sauf les multiples de 100 qui ne sont pas\n    multiples de 400.\"\"\"\n    if (annee % 4 == 0 and annee % 100 != 0) or (annee % 400 == 0):\n        return True\n    else:\n        return False\n\n\n@pytest.mark.parametrize(\"test_input,expected\", [\n    (2000, True),\n    (1900, False),\n    (2020, True),\n    (2021, False),\n])\ndef test_est_bissextile(test_input, expected):\n    assert est_bissextile(test_input) == expected",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef est_bissextile(annee):\n    \"\"\"Une année est bissextile si elle est divisible par 4, sauf les multiples de 100 qui ne sont pas\n    multiples de 400.\"\"\"\n    if (annee % 4 == 0 and annee % 100 != 0) or (annee % 400 == 0):\n        return True\n    else:\n        return False\n\n\n@pytest.mark.parametrize(\"test_input,expected\", [\n    (2000, True),\n    (1900, False),\n    (2020, True),\n    (2021, False),\n])\ndef test_est_bissextile(test_input, expected):\n    assert est_bissextile(test_input) == expected\n```"
+        ],
+        "input_tokens": 229,
+        "output_tokens": 176,
+        "latency_ms": 8556,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": true,
+          "killed": 1,
+          "mutants": 3,
+          "mutation_score": 0.333,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\ndef est_bissextile(annee):\n    \"\"\"Une année est bissextile si elle est divisible par 4, sauf les multiples de 100 qui ne sont pas\n    multiples de 400.\"\"\"\n    if (annee % 4 == 0 and annee % 100 != 0) or (annee % 400 == 0):\n        return True\n    else:\n        return False\n\n\n@pytest.mark.parametrize(\"test_input,expected\", [\n    (2000, True),\n    (1900, False),\n    (2020, True),\n    (2021, False),\n])\ndef test_est_bissextile(test_input, expected):\n    assert est_bissextile(test_input) == expected",
+        "raw_outputs": [
+          "Le code définit une fonction `est_bissextile` qui détermine si une année donnée est bissextile ou non. Voici une brève analyse sémantique de ce code :\n\nLa fonction `est_bissextile` prend en entrée un paramètre `annee`, qui représente l'année dont on souhaite vérifier la bisexité. Elle utilise une condition pour déterminer si l'année est bissextile ou non. Si l'année est divisible par 4, elle est considérée comme bissextile, sauf si elle est également divisible par 100 et non par 400. Cela correspond à la règle générale utilisée pour déterminer la bisexité d'une année selon le calendrier gregorien.",
+          "```python\nimport pytest\n\ndef est_bissextile(annee):\n    \"\"\"Une année est bissextile si elle est divisible par 4, sauf les multiples de 100 qui ne sont pas\n    multiples de 400.\"\"\"\n    if (annee % 4 == 0 and annee % 100 != 0) or (annee % 400 == 0):\n        return True\n    else:\n        return False\n\n\n@pytest.mark.parametrize(\"test_input,expected\", [\n    (2000, True),\n    (1900, False),\n    (2020, True),\n    (2021, False),\n])\ndef test_est_bissextile(test_input, expected):\n    assert est_bissextile(test_input) == expected\n```"
+        ],
+        "input_tokens": 624,
+        "output_tokens": 347,
+        "latency_ms": 17121,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "moyenne_ponderee",
+      "skeleton": {
+        "passes_correct": false,
+        "killed": 0,
+        "mutants": 3,
+        "mutation_score": 0.0,
+        "valid": false
+      },
+      "single_agent": {
+        "before": {
+          "passes_correct": false,
+          "killed": 0,
+          "mutants": 3,
+          "mutation_score": 0.0,
+          "valid": false
+        },
+        "from_model": false,
+        "tests": "import pytest\n\ndef test_moyenne_ponderee():\n    # TODO: remplacer les 0 par de vraies valeurs\n    result = moyenne_ponderee(0, 0)\n    assert result is not None\n\n",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef test_moyenne_ponderee():\n    # Test avec une liste vide\n    with pytest.raises(ValueError):\n        moyenne_ponderee([], [])\n\n    # Test avec une liste de valeurs et une liste de poids\n    result = moyenne_ponderee([1, 2, 3], [1, 2, 3])\n    assert result == 2.0\n\n    # Test avec une liste de valeurs et une liste de poids non égales\n    with pytest.raises(ValueError):\n        moyenne_ponderee([1, 2, 3], [1, 2])\n\n    # Test avec une liste de valeurs et une liste de poids négatives\n    with pytest.raises(ValueError):\n        moyenne_ponderee([1, 2, 3], [-1, -2, -3])\n\n    # Test avec une liste de valeurs et une liste de poids nulles\n    with pytest.raises(ValueError):\n        moyenne_ponderee([1, 2, 3], [0, 0, 0])\n\n    # Test avec une liste de valeurs et une liste de poids égales\n    result = moyenne_ponderee([1, 2, 3], [1, 1, 1])\n    assert result == 2.0\n\n    # Test avec une liste de valeurs et une liste de poids égales et non nulles\n    result = moyenne_ponderee([1, 2, 3], [1, 2, 3])\n    assert result == 2.0\n\n    # Test avec une liste de valeurs et une liste de poids égales et non nulles et non égales\n    result = moyenne_ponderee([1, 2, 3], [1, 2, 3])\n    assert result == 2.0\n\n    # Test avec une liste de valeurs et une liste de poids égales et non nulles et non égales et non nulles\n    result = moyenne_ponderee([1, 2, 3], [1, 2, 3])\n    assert result == 2.0\n\n    # Test avec une liste de valeurs et une liste de poids égales et non nulles et non égales et non nulles et non nulles\n    result = moyenne_ponderee([1, "
+        ],
+        "input_tokens": 239,
+        "output_tokens": 512,
+        "latency_ms": 24461,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": false,
+          "killed": 0,
+          "mutants": 3,
+          "mutation_score": 0.0,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\ndef moyenne_ponderee(valeurs, poids):\n    \"\"\"Moyenne des valeurs pondérée par les poids. Lève ValueError si les deux listes n'ont pas la même\n    longueur ou si la somme des poids est nulle.\"\"\"\n    if len(valeurs) != len(poids):\n        raise ValueError(\"Les deux listes doivent avoir la même longueur\")\n    if sum(poids) == 0:\n        raise ValueError(\"La somme des poids doit être non-nulle\")\n    \n    return sum(value * weight for value, weight in zip(valeurs, poids)) / sum(poids)\n\n# Test cases\n@pytest.mark.parametrize(\"valeurs, poids, expected\", [\n    ([1, 2, 3], [1, 2, 3], 2),\n    ([-1, -2, -3], [-1, -2, -3], -2),\n    ([10, 20, 30], [0, 0, 0], 0),\n])\ndef test_moyenne_ponderee(valeurs, poids, expected):\n    result = moyenne_ponderee(valeurs, poids)\n    assert result == expected",
+        "raw_outputs": [
+          "Le code définit une fonction `moyenne_ponderee` qui calcule la moyenne pondérée des éléments d'une liste `valeurs` en utilisant leurs poids correspondants dans une autre liste `poids`. La fonction vérifie que les deux listes ont la même longueur et que la somme des poids n'est pas nulle avant de calculer la moyenne pondérée.",
+          "```python\nimport pytest\n\ndef moyenne_ponderee(valeurs, poids):\n    \"\"\"Moyenne des valeurs pondérée par les poids. Lève ValueError si les deux listes n'ont pas la même\n    longueur ou si la somme des poids est nulle.\"\"\"\n    if len(valeurs) != len(poids):\n        raise ValueError(\"Les deux listes doivent avoir la même longueur\")\n    if sum(poids) == 0:\n        raise ValueError(\"La somme des poids doit être non-nulle\")\n    \n    return sum(value * weight for value, weight in zip(valeurs, poids)) / sum(poids)\n\n# Test cases\n@pytest.mark.parametrize(\"valeurs, poids, expected\", [\n    ([1, 2, 3], [1, 2, 3], 2),\n    ([-1, -2, -3], [-1, -2, -3], -2),\n    ([10, 20, 30], [0, 0, 0], 0),\n])\ndef test_moyenne_ponderee(valeurs, poids, expected):\n    result = moyenne_ponderee(valeurs, poids)\n    assert result == expected\n```"
+        ],
+        "input_tokens": 556,
+        "output_tokens": 347,
+        "latency_ms": 16961,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "somme_chiffres",
+      "skeleton": {
+        "passes_correct": true,
+        "killed": 0,
+        "mutants": 3,
+        "mutation_score": 0.0,
+        "valid": false
+      },
+      "single_agent": {
+        "before": {
+          "passes_correct": false,
+          "killed": 0,
+          "mutants": 3,
+          "mutation_score": 0.0,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\ndef somme_chiffres(n):\n    \"\"\"Somme des chiffres de l'entier n (le signe est ignoré).\"\"\"\n    return sum(int(digit) for digit in str(abs(n)))\n\n@pytest.mark.parametrize(\"n, expected\", [\n    (123, 6),\n    (-456, 15),\n    (0, 0),\n    (987654321, 27),\n])\ndef test_somme_chiffres(n, expected):\n    result = somme_chiffres(n)\n    assert result == expected",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef somme_chiffres(n):\n    \"\"\"Somme des chiffres de l'entier n (le signe est ignoré).\"\"\"\n    return sum(int(digit) for digit in str(abs(n)))\n\n@pytest.mark.parametrize(\"n, expected\", [\n    (123, 6),\n    (-456, 15),\n    (0, 0),\n    (987654321, 27),\n])\ndef test_somme_chiffres(n, expected):\n    result = somme_chiffres(n)\n    assert result == expected\n```"
+        ],
+        "input_tokens": 211,
+        "output_tokens": 132,
+        "latency_ms": 6466,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": false,
+          "killed": 0,
+          "mutants": 3,
+          "mutation_score": 0.0,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\ndef somme_chiffres(n):\n    \"\"\"Somme des chiffres de l'entier n (le signe est ignoré).\"\"\"\n    return sum(int(digit) for digit in str(abs(n)))\n\n@pytest.mark.parametrize(\"input_val, expected\", [\n    (123, 6),\n    (-456, 15),\n    (0, 0),\n    (987654321, 27),\n])\ndef test_somme_chiffres(input_val, expected):\n    result = somme_chiffres(input_val)\n    assert result == expected",
+        "raw_outputs": [
+          "Le code définit une fonction `somme_chiffres` qui prend un entier `n` en entrée et retourne la somme de ses chiffres. Le signe de `n` n'est pas pris en compte dans la somme.",
+          "```python\nimport pytest\n\ndef somme_chiffres(n):\n    \"\"\"Somme des chiffres de l'entier n (le signe est ignoré).\"\"\"\n    return sum(int(digit) for digit in str(abs(n)))\n\n@pytest.mark.parametrize(\"input_val, expected\", [\n    (123, 6),\n    (-456, 15),\n    (0, 0),\n    (987654321, 27),\n])\ndef test_somme_chiffres(input_val, expected):\n    result = somme_chiffres(input_val)\n    assert result == expected\n```"
+        ],
+        "input_tokens": 468,
+        "output_tokens": 189,
+        "latency_ms": 9423,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "capitaliser_mots",
+      "skeleton": {
+        "passes_correct": false,
+        "killed": 0,
+        "mutants": 3,
+        "mutation_score": 0.0,
+        "valid": false
+      },
+      "single_agent": {
+        "before": {
+          "passes_correct": false,
+          "killed": 0,
+          "mutants": 3,
+          "mutation_score": 0.0,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\ndef test_capitaliser_mots():\n    phrase = \"hello world\"\n    result = capitaliser_mots(phrase)\n    assert result == \"Hello World\"\n\ndef test_capitaliser_mots_with_punctuation():\n    phrase = \"hello, world!\"\n    result = capitaliser_mots(phrase)\n    assert result == \"Hello, World!\"\n\ndef test_capitalizer_mots_with_numbers():\n    phrase = \"123abc ABC\"\n    result = capitalizer_mots(phrase)\n    assert result == \"123ABC abc\"\n\ndef test_capitalizer_mots_with_accented_characters():\n    phrase = \"éàîöù\"\n    result = capitalizer_mots(phrase)\n    assert result == \"ÉàÎÖÙ\"\n\ndef test_capitalizer_mots_with_multiple_spaces():\n    phrase = \"   hello   world   \"\n    result = capitalizer_mots(phrase)\n    assert result == \"   Hello   World   \"\n\ndef test_capitalizer_mots_with_empty_string():\n    phrase = \"\"\n    result = capitalizer_mots(phrase)\n    assert result == \"\"\n\ndef test_capitalizer_mots_with_none_input():\n    with pytest.raises(TypeError):\n        capitalizer_mots(None)\n\ndef test_capitalizer_mots_with_non_string_input():\n    with pytest.raises(TypeError):\n        capitalizer_mots(123)",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef test_capitaliser_mots():\n    phrase = \"hello world\"\n    result = capitaliser_mots(phrase)\n    assert result == \"Hello World\"\n\ndef test_capitaliser_mots_with_punctuation():\n    phrase = \"hello, world!\"\n    result = capitaliser_mots(phrase)\n    assert result == \"Hello, World!\"\n\ndef test_capitalizer_mots_with_numbers():\n    phrase = \"123abc ABC\"\n    result = capitalizer_mots(phrase)\n    assert result == \"123ABC abc\"\n\ndef test_capitalizer_mots_with_accented_characters():\n    phrase = \"éàîöù\"\n    result = capitalizer_mots(phrase)\n    assert result == \"ÉàÎÖÙ\"\n\ndef test_capitalizer_mots_with_multiple_spaces():\n    phrase = \"   hello   world   \"\n    result = capitalizer_mots(phrase)\n    assert result == \"   Hello   World   \"\n\ndef test_capitalizer_mots_with_empty_string():\n    phrase = \"\"\n    result = capitalizer_mots(phrase)\n    assert result == \"\"\n\ndef test_capitalizer_mots_with_none_input():\n    with pytest.raises(TypeError):\n        capitalizer_mots(None)\n\ndef test_capitalizer_mots_with_non_string_input():\n    with pytest.raises(TypeError):\n        capitalizer_mots(123)\n```"
+        ],
+        "input_tokens": 231,
+        "output_tokens": 288,
+        "latency_ms": 13831,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": false,
+          "killed": 0,
+          "mutants": 3,
+          "mutation_score": 0.0,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\ndef capitaliser_mots(phrase):\n    \"\"\"Met la première lettre de chaque mot en majuscule et le reste en minuscules. Les mots sont séparés\n    par des espaces ; le résultat les sépare par un seul espace.\"\"\"\n    return ' '.join(word.capitalize() for word in phrase.split())\n\n# Test cases\n@pytest.mark.parametrize(\"input_phrase, expected_output\", [\n    (\"hello world\", \"Hello World\"),\n    (\"this is a test\", \"This Is A Test\"),\n    (\"123abc\", \"123Abc\"),\n    (\"\", \"\"),\n    (\"singleword\", \"Singleword\")\n])\ndef test_capitaliser_mots(input_phrase, expected_output):\n    result = capitaliser_mots(input_phrase)\n    assert result == expected_output",
+        "raw_outputs": [
+          "Le code fourni est une fonction `capitaliser_mots` qui prend une phrase en entrée et retourne une nouvelle phrase avec la première lettre de chaque mot en majuscule et le reste en minuscules. Voici quelques points clés sur cette fonction :\n\n1. La fonction utilise la méthode `split()` pour séparer la phrase en mots individuels.\n\n2. Pour chaque mot, elle utilise la méthode `capitalize()` pour mettre la première lettre en majuscule et la reste en minuscules.\n\n3. Enfin, elle utilise la méthode `join()` pour re-concatener les mots en une seule chaîne, séparés par des espaces.\n\n4. Le résultat final est une phrase où chaque mot commence par une lettre majuscule et les autres lettres sont en minuscules.\n\n5. Lorsque la fonction est appelée, elle ne modifie pas la chaîne d'entrée, mais crée une nouvelle chaîne avec les modifications apportées.\n\n6. Si la chaîne d'entrée contient plusieurs mots, elles seront tous mis en majuscule et les autres en minuscules, sauf si le mot est déjà en majuscule ou contient des caractères spéciaux.\n\n7. La fonction ne gère pas les cas où les mots contiennent des chiffres ou des symboles non-alphabétiques.\n\n8. Elle ne gère pas les cas où la chaîne d'entrée est vide ou contient uniquement des espaces.\n\n9. Elle ne gère pas les cas où la chaîne d'entrée contient des mots avec des apostrophes ou des guillemets.\n\n10. Elle ne gère pas les cas où la chaîne d'entrée contient des mots avec des accents ou des caractères spéciaux.\n\n11. Elle ne gère pas les cas où la chaîne d'entrée contient des mots avec des ponctuations.\n\n12. Elle ne gère pas les cas où la chaîne d'entrée contient des mots avec des tirets ou des underscores.\n\n13. Elle ne gère pas les cas où la chaîne d'entrée contient des mots avec des guillemets ou des apostrophes.\n\n14. Elle ne gère pas les cas où la chaîne d'entrée contient des mots avec des guillemets ou des apostrophes.\n\n15. Elle",
+          "```python\nimport pytest\n\ndef capitaliser_mots(phrase):\n    \"\"\"Met la première lettre de chaque mot en majuscule et le reste en minuscules. Les mots sont séparés\n    par des espaces ; le résultat les sépare par un seul espace.\"\"\"\n    return ' '.join(word.capitalize() for word in phrase.split())\n\n# Test cases\n@pytest.mark.parametrize(\"input_phrase, expected_output\", [\n    (\"hello world\", \"Hello World\"),\n    (\"this is a test\", \"This Is A Test\"),\n    (\"123abc\", \"123Abc\"),\n    (\"\", \"\"),\n    (\"singleword\", \"Singleword\")\n])\ndef test_capitaliser_mots(input_phrase, expected_output):\n    result = capitaliser_mots(input_phrase)\n    assert result == expected_output\n```"
+        ],
+        "input_tokens": 971,
+        "output_tokens": 682,
+        "latency_ms": 33303,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "fusionner_intervalles",
+      "skeleton": {
+        "passes_correct": false,
+        "killed": 0,
+        "mutants": 3,
+        "mutation_score": 0.0,
+        "valid": false
+      },
+      "single_agent": {
+        "before": {
+          "passes_correct": true,
+          "killed": 1,
+          "mutants": 3,
+          "mutation_score": 0.333,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\ndef test_fusionner_intervalles():\n    # Test avec des intervalles simples\n    result = fusionner_intervalles([(1, 3), (5, 7)])\n    assert result == [(1, 3), (5, 7)]\n\n    # Test avec des intervalles qui se chevauchent\n    result = fusionner_intervalles([(1, 4), (2, 6)])\n    assert result == [(1, 6)]\n\n    # Test avec des intervalles qui se touchent\n    result = fusionner_intervalles([(1, 3), (3, 5)])\n    assert result == [(1, 5)]\n\n    # Test avec des intervalles qui ne se chevauchent ni se touchent\n    result = fusionner_intervalles([(1, 2), (3, 4)])\n    assert result == [(1, 2), (3, 4)]",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef test_fusionner_intervalles():\n    # Test avec des intervalles simples\n    result = fusionner_intervalles([(1, 3), (5, 7)])\n    assert result == [(1, 3), (5, 7)]\n\n    # Test avec des intervalles qui se chevauchent\n    result = fusionner_intervalles([(1, 4), (2, 6)])\n    assert result == [(1, 6)]\n\n    # Test avec des intervalles qui se touchent\n    result = fusionner_intervalles([(1, 3), (3, 5)])\n    assert result == [(1, 5)]\n\n    # Test avec des intervalles qui ne se chevauchent ni se touchent\n    result = fusionner_intervalles([(1, 2), (3, 4)])\n    assert result == [(1, 2), (3, 4)]\n```"
+        ],
+        "input_tokens": 225,
+        "output_tokens": 198,
+        "latency_ms": 9610,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": true,
+          "killed": 0,
+          "mutants": 3,
+          "mutation_score": 0.0,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\ndef test_fusionner_intervalles():\n    # Test avec deux intervalles non adjacent\n    result = fusionner_intervalles([(1, 3), (5, 7)])\n    assert result == [(1, 3), (5, 7)], f\"Expected [{1, 3}, {5, 7}], got {result}\"\n\n    # Test avec deux intervalles adjacent\n    result = fusionner_intervalles([(1, 4), (2, 6)])\n    assert result == [(1, 6)], f\"Expected [(1, 6)], got {result}\"\n\n    # Test avec un seul intervalle\n    result = fusionner_intervalles([(1, 1)])\n    assert result == [(1, 1)], f\"Expected [(1, 1)], got {result}\"\n\n    # Test avec plusieurs intervalles non adjacent\n    result = fusionner_intervalles([(1, 3), (5, 7), (8, 10)])\n    assert result == [(1, 3), (5, 7), (8, 10)], f\"Expected [(1, 3), (5, 7), (8, 10)], got {result}\"\n\n    # Test avec plusieurs intervalles adjacent\n    result = fusionner_intervalles([(1, 4), (2, 5), (6, 9)])\n    assert result == [(1, 5), (6, 9)], f\"Expected [(1, 5), (6, 9)], got {result}\"",
+        "raw_outputs": [
+          "Le code `fusionner_intervalles` est une fonction en Python qui prend une liste d'intervalle sous la forme de tuples `(debut, fin)` et retourne une nouvelle liste de tuples contenant les intervalles fusionnés. Les intervalles sont fusionnés si ils se chevauchent ou se touchent. La fonction renvoie une liste de tuples triée par début.",
+          "```python\nimport pytest\n\ndef test_fusionner_intervalles():\n    # Test avec deux intervalles non adjacent\n    result = fusionner_intervalles([(1, 3), (5, 7)])\n    assert result == [(1, 3), (5, 7)], f\"Expected [{1, 3}, {5, 7}], got {result}\"\n\n    # Test avec deux intervalles adjacent\n    result = fusionner_intervalles([(1, 4), (2, 6)])\n    assert result == [(1, 6)], f\"Expected [(1, 6)], got {result}\"\n\n    # Test avec un seul intervalle\n    result = fusionner_intervalles([(1, 1)])\n    assert result == [(1, 1)], f\"Expected [(1, 1)], got {result}\"\n\n    # Test avec plusieurs intervalles non adjacent\n    result = fusionner_intervalles([(1, 3), (5, 7), (8, 10)])\n    assert result == [(1, 3), (5, 7), (8, 10)], f\"Expected [(1, 3), (5, 7), (8, 10)], got {result}\"\n\n    # Test avec plusieurs intervalles adjacent\n    result = fusionner_intervalles([(1, 4), (2, 5), (6, 9)])\n    assert result == [(1, 5), (6, 9)], f\"Expected [(1, 5), (6, 9)], got {result}\"\n```"
+        ],
+        "input_tokens": 527,
+        "output_tokens": 412,
+        "latency_ms": 20019,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "compter_occurrences",
+      "skeleton": {
+        "passes_correct": false,
+        "killed": 0,
+        "mutants": 3,
+        "mutation_score": 0.0,
+        "valid": false
+      },
+      "single_agent": {
+        "before": {
+          "passes_correct": false,
+          "killed": 0,
+          "mutants": 3,
+          "mutation_score": 0.0,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\ndef compter_occurrences(mots):\n    \"\"\"Compte les occurrences de chaque mot, sans tenir compte de la casse.\n    Renvoie un dictionnaire {mot_en_minuscules: nombre}.\"\"\"\n    mots = [m.lower() for m in mots]\n    occurences = {}\n    for mot in mots:\n        if mot in occurences:\n            occurences[mot] += 1\n        else:\n            occurences[mot] = 1\n    return occurences\n\n\n@pytest.mark.parametrize(\"test_input, expected\", [\n    ([\"hello\", \"world\", \"hello\"], {\"hello\": 2, \"world\": 1}),\n    ([\"Python\", \"PYTHON\", \"python\"], {\"python\": 3}),\n    ([\"\", \"a\", \"b\", \"c\"], {\"a\": 1, \"b\": 1, \"c\": 1})\n])\ndef test_compter_occurrences(test_input, expected):\n    result = compter_occurrences(test_input)\n    assert result == expected",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef compter_occurrences(mots):\n    \"\"\"Compte les occurrences de chaque mot, sans tenir compte de la casse.\n    Renvoie un dictionnaire {mot_en_minuscules: nombre}.\"\"\"\n    mots = [m.lower() for m in mots]\n    occurences = {}\n    for mot in mots:\n        if mot in occurences:\n            occurences[mot] += 1\n        else:\n            occurences[mot] = 1\n    return occurences\n\n\n@pytest.mark.parametrize(\"test_input, expected\", [\n    ([\"hello\", \"world\", \"hello\"], {\"hello\": 2, \"world\": 1}),\n    ([\"Python\", \"PYTHON\", \"python\"], {\"python\": 3}),\n    ([\"\", \"a\", \"b\", \"c\"], {\"a\": 1, \"b\": 1, \"c\": 1})\n])\ndef test_compter_occurrences(test_input, expected):\n    result = compter_occurrences(test_input)\n    assert result == expected\n```"
+        ],
+        "input_tokens": 223,
+        "output_tokens": 226,
+        "latency_ms": 10969,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": true,
+          "killed": 3,
+          "mutants": 3,
+          "mutation_score": 1.0,
+          "valid": true
+        },
+        "from_model": true,
+        "tests": "import pytest\n\ndef compter_occurrences(mots):\n    \"\"\"Compte les occurrences de chaque mot, sans tenir compte de la casse.\n    Renvoie un dictionnaire {mot_en_minuscules: nombre}.\"\"\"\n    occurrences = {}\n    for mot in mots:\n        mot = mot.lower()\n        if mot in occurrences:\n            occurrences[mot] += 1\n        else:\n            occurrences[mot] = 1\n    return occurrences\n\n\ndef test_compter_occurrences():\n    assert compter_occurrences([]) == {}\n    assert compter_occurrences(['hello', 'world']) == {'hello': 1, 'world': 1}\n    assert compter_occurrences(['Hello', 'World', 'hello']) == {'hello': 2, 'world': 1}\n    assert compter_occurrences(['Python', 'PYTHON', 'python']) == {'python': 3}\n    assert compter_occurrences(['test', 'TEST', 'Test']) == {'test': 3}",
+        "raw_outputs": [
+          "Le code fourni définit une fonction `compter_occurrences` qui prend en entrée une liste de mots et retourne un dictionnaire contenant le nombre d'occurrences de chaque mot dans la liste, sans prendre en compte la casse.",
+          "```python\nimport pytest\n\ndef compter_occurrences(mots):\n    \"\"\"Compte les occurrences de chaque mot, sans tenir compte de la casse.\n    Renvoie un dictionnaire {mot_en_minuscules: nombre}.\"\"\"\n    occurrences = {}\n    for mot in mots:\n        mot = mot.lower()\n        if mot in occurrences:\n            occurrences[mot] += 1\n        else:\n            occurrences[mot] = 1\n    return occurrences\n\n\ndef test_compter_occurrences():\n    assert compter_occurrences([]) == {}\n    assert compter_occurrences(['hello', 'world']) == {'hello': 1, 'world': 1}\n    assert compter_occurrences(['Hello', 'World', 'hello']) == {'hello': 2, 'world': 1}\n    assert compter_occurrences(['Python', 'PYTHON', 'python']) == {'python': 3}\n    assert compter_occurrences(['test', 'TEST', 'Test']) == {'test': 3}\n```"
+        ],
+        "input_tokens": 496,
+        "output_tokens": 269,
+        "latency_ms": 13342,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "convertir_temperature",
+      "skeleton": {
+        "passes_correct": false,
+        "killed": 0,
+        "mutants": 3,
+        "mutation_score": 0.0,
+        "valid": false
+      },
+      "single_agent": {
+        "before": {
+          "passes_correct": false,
+          "killed": 0,
+          "mutants": 3,
+          "mutation_score": 0.0,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\ndef convertir_temperature(valeur, unite):\n    \"\"\"Convertit une température. unite \"C\" : de Celsius vers Fahrenheit ; unite \"F\" : de Fahrenheit\n    vers Celsius. Lève ValueError pour toute autre unité.\"\"\"\n    if unite == \"C\":\n        return (valeur * 9/5) + 32\n    elif unite == \"F\":\n        return (valeur - 32) * 5/9\n    else:\n        raise ValueError(\"Unité invalide\")\n\ndef test_convertir_temperature():\n    assert convertir_temperature(0, \"C\") == 32\n    assert convertir_temperature(100, \"C\") == 212\n    assert convertir_temperature(0, \"F\") == 32\n    assert convertir_temperature(68, \"F\") == 20\n    with pytest.raises(ValueError):\n        convertir_temperature(0, \"X\")",
+        "raw_outputs": [
+          "```python\nimport pytest\n\ndef convertir_temperature(valeur, unite):\n    \"\"\"Convertit une température. unite \"C\" : de Celsius vers Fahrenheit ; unite \"F\" : de Fahrenheit\n    vers Celsius. Lève ValueError pour toute autre unité.\"\"\"\n    if unite == \"C\":\n        return (valeur * 9/5) + 32\n    elif unite == \"F\":\n        return (valeur - 32) * 5/9\n    else:\n        raise ValueError(\"Unité invalide\")\n\ndef test_convertir_temperature():\n    assert convertir_temperature(0, \"C\") == 32\n    assert convertir_temperature(100, \"C\") == 212\n    assert convertir_temperature(0, \"F\") == 32\n    assert convertir_temperature(68, \"F\") == 20\n    with pytest.raises(ValueError):\n        convertir_temperature(0, \"X\")\n```"
+        ],
+        "input_tokens": 226,
+        "output_tokens": 205,
+        "latency_ms": 9920,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": false,
+          "killed": 0,
+          "mutants": 3,
+          "mutation_score": 0.0,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\ndef convertir_temperature(valeur, unite):\n    \"\"\"Convertit une température. unite \"C\" : de Celsius vers Fahrenheit ; unite \"F\" : de Fahrenheit\n    vers Celsius. Lève ValueError pour toute autre unité.\"\"\"\n    if unite == \"C\":\n        return (valeur * 9/5) + 32\n    elif unite == \"F\":\n        return (valeur - 32) * 5/9\n    else:\n        raise ValueError(\"Unité invalide\")\n\ndef test_convertir_temperature():\n    assert convertir_temperature(0, \"C\") == 32\n    assert convertir_temperature(100, \"C\") == 212\n    assert convertir_temperature(0, \"F\") == 32\n    assert convertir_temperature(100, \"F\") == 212\n    with pytest.raises(ValueError):\n        convertir_temperature(0, \"X\")",
+        "raw_outputs": [
+          "Le code fourni définit une fonction `convertir_temperature` qui prend deux arguments : `valeur` et `unite`. Cette fonction est destinée à convertir une température entre Celsius et Fahrenheit en fonction de la valeur spécifiée dans `unite`.\n\nLa fonction utilise un bloc try-except pour vérifier si l'unite est valide (\"C\" ou \"F\"). Si l'unite n'est pas valide, elle levera une exception `ValueError`.\n\nEn résumé, le code semble correcte et fonctionne bien pour effectuer la conversion de températures entre Celsius et Fahrenheit en fonction de la valeur spécifiée dans `unite`.",
+          "```python\nimport pytest\n\ndef convertir_temperature(valeur, unite):\n    \"\"\"Convertit une température. unite \"C\" : de Celsius vers Fahrenheit ; unite \"F\" : de Fahrenheit\n    vers Celsius. Lève ValueError pour toute autre unité.\"\"\"\n    if unite == \"C\":\n        return (valeur * 9/5) + 32\n    elif unite == \"F\":\n        return (valeur - 32) * 5/9\n    else:\n        raise ValueError(\"Unité invalide\")\n\ndef test_convertir_temperature():\n    assert convertir_temperature(0, \"C\") == 32\n    assert convertir_temperature(100, \"C\") == 212\n    assert convertir_temperature(0, \"F\") == 32\n    assert convertir_temperature(100, \"F\") == 212\n    with pytest.raises(ValueError):\n        convertir_temperature(0, \"X\")\n```"
+        ],
+        "input_tokens": 588,
+        "output_tokens": 346,
+        "latency_ms": 17129,
+        "llm_calls": 2
+      }
+    },
+    {
+      "name": "Pile",
+      "skeleton": {
+        "passes_correct": false,
+        "killed": 0,
+        "mutants": 3,
+        "mutation_score": 0.0,
+        "valid": false
+      },
+      "single_agent": {
+        "before": {
+          "passes_correct": true,
+          "killed": 1,
+          "mutants": 3,
+          "mutation_score": 0.333,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\nclass Pile:\n    def __init__(self):\n        self.elements = []\n\n    def push(self, element):\n        self.elements.append(element)\n\n    def pop(self):\n        if not self.is_empty():\n            return self.elements.pop()\n        else:\n            raise IndexError(\"La pile est vide\")\n\n    def sommet(self):\n        if not self.is_empty():\n            return self.elements[-1]\n        else:\n            raise IndexError(\"La pile est vide\")\n\n    def est_vide(self):\n        return len(self.elements) == 0\n\n    def taille(self):\n        return len(self.elements)\n\n\n@pytest.fixture\ndef pile():\n    return Pile()\n\n\ndef test_init(pile):\n    assert pile is not None\n\n\ndef test_push(pile):\n    pile.push(5)\n    assert pile.taille() == 1\n\n\ndef test_pop(pile):\n    pile.push(5)\n    pile.pop()\n    assert pile.est_vide()\n\n\ndef test_sommet(pile):\n    pile.push(5)\n    assert pile.sommet() == 5\n\n\ndef test_est_vide(pile):\n    assert pile.est_vide() is True\n    pile.push(5)\n    assert pile.est_vide() is False\n\n\ndef test_taille(pile):\n    assert pile.taille() == 0\n    pile.push(5)\n    assert pile.taille() == 1",
+        "raw_outputs": [
+          "```python\nimport pytest\n\nclass Pile:\n    def __init__(self):\n        self.elements = []\n\n    def push(self, element):\n        self.elements.append(element)\n\n    def pop(self):\n        if not self.is_empty():\n            return self.elements.pop()\n        else:\n            raise IndexError(\"La pile est vide\")\n\n    def sommet(self):\n        if not self.is_empty():\n            return self.elements[-1]\n        else:\n            raise IndexError(\"La pile est vide\")\n\n    def est_vide(self):\n        return len(self.elements) == 0\n\n    def taille(self):\n        return len(self.elements)\n\n\n@pytest.fixture\ndef pile():\n    return Pile()\n\n\ndef test_init(pile):\n    assert pile is not None\n\n\ndef test_push(pile):\n    pile.push(5)\n    assert pile.taille() == 1\n\n\ndef test_pop(pile):\n    pile.push(5)\n    pile.pop()\n    assert pile.est_vide()\n\n\ndef test_sommet(pile):\n    pile.push(5)\n    assert pile.sommet() == 5\n\n\ndef test_est_vide(pile):\n    assert pile.est_vide() is True\n    pile.push(5)\n    assert pile.est_vide() is False\n\n\ndef test_taille(pile):\n    assert pile.taille() == 0\n    pile.push(5)\n    assert pile.taille() == 1\n```"
+        ],
+        "input_tokens": 307,
+        "output_tokens": 288,
+        "latency_ms": 13827,
+        "llm_calls": 1
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": true,
+          "killed": 1,
+          "mutants": 3,
+          "mutation_score": 0.333,
+          "valid": false
+        },
+        "from_model": true,
+        "tests": "import pytest\n\nclass Pile:\n    def __init__(self):\n        self.elements = []\n\n    def push(self, element):\n        self.elements.append(element)\n\n    def pop(self):\n        if not self.is_empty():\n            return self.elements.pop()\n        else:\n            raise IndexError(\"La pile est vide\")\n\n    def sommet(self):\n        if not self.is_empty():\n            return self.elements[-1]\n        else:\n            raise IndexError(\"La pile est vide\")\n\n    def est_vide(self):\n        return len(self.elements) == 0\n\n    def taille(self):\n        return len(self.elements)\n\n\ndef test___init__():\n    result = Pile()\n    assert result is not None\n\n\ndef test_push():\n    p = Pile()\n    p.push(10)\n    assert p.taille() == 1\n\n\ndef test_pop():\n    p = Pile()\n    with pytest.raises(IndexError):\n        p.pop()\n\n\ndef test_sommet():\n    p = Pile()\n    with pytest.raises(IndexError):\n        p.sommet()\n\n\ndef test_est_vide():\n    p = Pile()\n    assert p.est_vide() is True\n\n\ndef test_taille():\n    p = Pile()\n    assert p.taille() == 0",
+        "raw_outputs": [
+          "Le code fourni semble être une implémentation d'une structure de pile en Python. Il définit une classe avec les méthodes nécessaires pour manipuler la pile, tels que `push`, `pop`, `sommet`, `est_vide` et `taille`. Cependant, il manque le corps de chaque méthode, ce qui rend difficile d'évaluer sa validité ou son utilisation.",
+          "```python\nimport pytest\n\nclass Pile:\n    def __init__(self):\n        self.elements = []\n\n    def push(self, element):\n        self.elements.append(element)\n\n    def pop(self):\n        if not self.is_empty():\n            return self.elements.pop()\n        else:\n            raise IndexError(\"La pile est vide\")\n\n    def sommet(self):\n        if not self.is_empty():\n            return self.elements[-1]\n        else:\n            raise IndexError(\"La pile est vide\")\n\n    def est_vide(self):\n        return len(self.elements) == 0\n\n    def taille(self):\n        return len(self.elements)\n\n\ndef test___init__():\n    result = Pile()\n    assert result is not None\n\n\ndef test_push():\n    p = Pile()\n    p.push(10)\n    assert p.taille() == 1\n\n\ndef test_pop():\n    p = Pile()\n    with pytest.raises(IndexError):\n        p.pop()\n\n\ndef test_sommet():\n    p = Pile()\n    with pytest.raises(IndexError):\n        p.sommet()\n\n\ndef test_est_vide():\n    p = Pile()\n    assert p.est_vide() is True\n\n\ndef test_taille():\n    p = Pile()\n    assert p.taille() == 0\n```"
+        ],
+        "input_tokens": 728,
+        "output_tokens": 350,
+        "latency_ms": 17304,
+        "llm_calls": 2
+      }
+    }
+  ]
+}
