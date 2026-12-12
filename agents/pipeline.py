@@ -96,6 +96,36 @@ def reduce_context(code: str) -> str:
     return "\n".join(signatures) if signatures else "# Aucune fonction trouvée"
 
 
+def reduce_context_doc(code: str) -> str:
+    """Contexte réduit avec docstrings : les signatures et la description du comportement, sans le corps."""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return code
+    blocks = []
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            args = [a.arg for a in node.args.args if a.arg not in ("self", "cls")]
+            lines = [f"def {node.name}({', '.join(args)}):"]
+            doc = ast.get_docstring(node)
+            if doc:
+                body = doc.replace('"""', "\'\'\'").replace("\n", "\n    ")
+                lines.append(f'    """{body}"""')
+            lines.append("    ...")
+            blocks.append("\n".join(lines))
+    return "\n".join(blocks) if blocks else "# Aucune fonction trouvée"
+
+
+# Contexte montré au modèle. L'analyse statique voit toujours le code complet, quel que soit le mode.
+CONTEXT_MODES = ("full", "reduced", "reduced_doc")
+
+
+def _prompt_code_for(context_mode: str, code: str) -> str | None:
+    if context_mode == "full":
+        return None
+    return reduce_context(code) if context_mode == "reduced" else reduce_context_doc(code)
+
+
 def _syntax_error_result(task: str, message: str) -> str:
     """Pour /analyze et /review, un code invalide est un résultat (une anomalie), pas une panne."""
     found = re.search(r"ligne (\d+)", message)
@@ -156,6 +186,8 @@ def run_pipeline(
         raise ValueError(f"Mode inconnu : {mode}")
     if prompt_variant not in PROMPT_VARIANTS:
         raise ValueError(f"Variante de prompt inconnue : {prompt_variant}")
+    if context_mode not in CONTEXT_MODES:
+        raise ValueError(f"Mode de contexte inconnu : {context_mode} (attendu : {', '.join(CONTEXT_MODES)})")
     if language.lower() not in SUPPORTED_LANGUAGES:
         raise AgentInvalidInputError(f"Langage non pris en charge : {language}. Seul Python est géré.")
 
@@ -171,7 +203,7 @@ def run_pipeline(
         trace.append({"agent": "security", "step": "sanitize", "input_tokens": 0, "output_tokens": 0, "latency_ms": 0})
 
     # 3. Contexte : l'analyse statique voit toujours le code complet, le modèle voit le contexte choisi
-    prompt_code = reduce_context(sanitized_code) if context_mode == "reduced" else None
+    prompt_code = _prompt_code_for(context_mode, sanitized_code)
 
     # 4. Agents
     if mode == "single_agent":

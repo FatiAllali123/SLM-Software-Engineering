@@ -146,3 +146,59 @@ Les tests de ce bras ont souvent une seule assertion : ils passent, mais détect
 ### Suite
 
 Code et prompts figés (avant le 28 décembre), puis « test » une seule fois pour « standard » et « guided2 » (règle 5), avec le bras « squelette + correction ».
+
+---
+
+## Ablation du contexte « complet contre réduit » (12 décembre, écrite avant tout run)
+
+Ce texte est poussé sur GitHub **avant** que l'ablation ne tourne avec le vrai modèle. Aucun résultat de cette ablation n'existe au moment de l'écrire.
+
+### Question
+
+Montrer au modèle moins de code, pour générer des tests, fait-il économiser des tokens sans dégrader la détection de bugs ?
+
+### Les trois contextes
+
+| Contexte | Ce que le modèle voit | Statut |
+|---|---|---|
+| `full` | le code complet de la fonction | référence, celui de toutes les mesures précédentes |
+| `reduced` | les signatures seules, sans docstring (`reduce_context`, inchangé depuis le début) | comparaison principale |
+| `reduced_doc` | les signatures et les docstrings, sans le corps | **exploratoire** : sert à comprendre ce qui compte, ne décide rien |
+
+L'analyse statique voit toujours le code complet, quel que soit le contexte. Le squelette de test (noms de fonctions, nombre d'arguments) est construit
+sur le code complet dans les trois cas.
+
+### Ce qui est fixé
+
+- **Prompts :** « standard » (empreinte `e2b99169406f`). Le contexte ne change que le code inséré dans le prompt.
+- **Code des réductions :** empreinte `b1780d0570f6` (`reduce_context` et `reduce_context_doc`), vérifiée par un test. **Aucune modification après avoir vu un résultat.**
+- **Modèle et décodage :** Run 1 en bf16, décodage déterministe, 512 tokens maximum (contrôle 7/7 avant le run).
+- **Jeu :** « dev » (10 fonctions, 3 bugs chacune). **Pas de relance sur « test »** : ce jeu reste réservé à la mesure finale.
+- **Génération seule, sans boucle de correction** : la correction voit le code complet de la fonction et masquerait l'effet du contexte.
+- **Modes :** single-agent et multi-agent. En multi-agent, l'agent d'analyse et l'agent de tests voient le même contexte réduit.
+- **Un seul run par contexte** (le décodage est déterministe).
+
+### Mesures
+
+Principale : **score de détection moyen** par fonction (part des 3 bugs détectés, 0 si le test échoue sur le code correct), comparé à `full` par paires avec le test des signes.
+Secondaires : tests qui passent sur le code correct, tokens d'entrée et de sortie moyens, latence. Contrôle d'intégrité : le bras `full` doit redonner exactement les scores de
+`v2_dev.json` (génération seule), sinon l'ablation n'est pas interprétée.
+
+### Hypothèses (écrites avant le run)
+
+- **H1 :** `reduced` baisse le score de détection moyen dans les deux modes, parce que le modèle ne voit plus ni le corps de la fonction ni la description de son comportement (les docstrings du jeu v2).
+- **H2 :** `reduced` baisse les tokens d'entrée moyens dans les deux modes. La baisse est limitée par la part fixe du prompt (consignes et squelette), qui ne dépend pas du contexte.
+- **H3 (exploratoire) :** `reduced_doc` retrouve une partie du score perdu par `reduced`, avec une économie de tokens intermédiaire.
+
+### Règle de décision
+
+`reduced` est présenté comme un **mode économique optionnel** seulement si son score de détection moyen n'est **pas inférieur** à celui de `full` dans les deux modes **et** si ses tokens d'entrée baissent.
+Sinon, il est rapporté comme dégradant la qualité, et `full` reste le contexte par défaut. Le résultat de `reduced_doc` ne change pas ce défaut.
+Une différence avec p > 0,05 est écrite comme « non démontrée », jamais comme une égalité.
+
+### Ce que cette ablation ne mesure pas
+
+- Seule la **génération de tests** est mesurée. Les contextes réduits des agents d'analyse, de documentation et de revue ne le sont pas (en multi-agent, l'analyse voit le contexte réduit, mais seul le score des tests est évalué).
+- Une seule façon de réduire (signatures, avec ou sans docstring). Le résultat ne dit rien sur d'autres réductions (résumé, sélection de fonctions voisines).
+- 10 fonctions courtes, un modèle, un jeu écrit par nous : les différences moyennes ne se généralisent pas sans réserve.
+- Le travail de A sur la réduction de tokens porte sur d'autres tâches et d'autres mesures : ses résultats ne sont pas réutilisés ici. À confirmer avec A pour que le rapport ne présente pas deux ablations de contexte contradictoires sans explication.

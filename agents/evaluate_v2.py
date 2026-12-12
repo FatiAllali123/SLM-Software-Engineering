@@ -14,6 +14,7 @@ Mesures par fonction : le test passe-t-il sur le code correct ? combien des 3 ve
 Un test qui échoue sur le code correct vaut 0 (il ferait de fausses alertes).
 """
 import hashlib
+import inspect
 import json
 import subprocess
 from collections.abc import Callable
@@ -26,7 +27,7 @@ from .eval_stats import sign_test, wilson_interval
 from .evaluate_quality import MODES, TIMEOUT_S, _Recorder, _skeleton, check_runner
 from .llm_client_stub import LLMClientStub
 from .llm_protocol import LLMClient
-from .pipeline import run_pipeline
+from .pipeline import CONTEXT_MODES, reduce_context, reduce_context_doc, run_pipeline
 from .test_runner import RunResult, run_pytest
 
 Runner = Callable[[str, str], RunResult]
@@ -48,6 +49,12 @@ def _subprocess_runner(tests_code: str, target_code: str) -> RunResult:
 def prompts_fingerprint(variant: str = "standard") -> str:
     """Empreinte des prompts utilisés : prouve que les prompts n'ont pas changé entre deux exécutions."""
     text = "\n".join(getattr(prompts, name) for name in PROMPT_NAMES[variant])
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+
+def context_fingerprint() -> str:
+    """Empreinte du code qui construit les contextes réduits : prouve qu'il n'a pas changé entre deux exécutions."""
+    text = inspect.getsource(reduce_context) + inspect.getsource(reduce_context_doc)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 
 
@@ -100,9 +107,12 @@ def evaluate_v2(
     force: bool = False,
     runner: Runner | None = None,
     prompt_variant: str = "standard",
+    context_mode: str = "full",
 ) -> dict:
     if prompt_variant not in PROMPT_NAMES:
         raise ValueError(f"Variante de prompt inconnue : {prompt_variant}")
+    if context_mode not in CONTEXT_MODES:
+        raise ValueError(f"Mode de contexte inconnu : {context_mode}")
     stub = llm is None
     runner = runner or _subprocess_runner
     if runner is _subprocess_runner:
@@ -110,7 +120,8 @@ def evaluate_v2(
     if stub:
         llm = LLMClientStub()
         print("⚠️ Utilisation du Stub (les chiffres sont simulés).")
-    suffix = "" if prompt_variant == "standard" else f"_{prompt_variant}"
+    suffix = ("" if prompt_variant == "standard" else f"_{prompt_variant}") + (
+        "" if context_mode == "full" else f"_ctx_{context_mode}")
     output = Path(output_path or (f"results/v2_{split}{suffix}_stub.json" if stub
                                   else f"app/docs/data/v2_{split}{suffix}.json"))
     if split == "test" and output.exists() and not force:
@@ -135,7 +146,7 @@ def evaluate_v2(
         for mode in MODES:
             recorder = _Recorder(llm)
             res = run_pipeline("generate_tests", problem["code"], "python", mode, recorder,
-                               prompt_variant=prompt_variant)
+                               context_mode=context_mode, prompt_variant=prompt_variant)
             tests = res["result"]["tests"]
             row = {"before": score_tests(tests, problem, runner), "from_model": tests != skeleton,
                    "tests": tests, "raw_outputs": recorder.outputs, **res["metrics"]}
@@ -182,13 +193,14 @@ def evaluate_v2(
     _print_table(summary, comparison, len(details), repair_rounds)
     report = {"split": split, "n_problems": len(details), "n_mutants": sum(len(p["mutants"]) for p in problems),
               "prompt_version": prompts.PROMPT_VERSION, "prompt_variant": prompt_variant,
+              "context_mode": context_mode, "context_sha256": context_fingerprint(),
               "prompts_sha256": prompts_fingerprint(prompt_variant),
               "git_commit": _git_commit(), "repair_rounds": repair_rounds, "stub": stub,
               "summary": summary, "comparison": comparison, "details": details}
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\n✅ Détails sauvegardés dans {output} (commit {report['git_commit']}, "
-          f"prompts {report['prompts_sha256']}, variante {prompt_variant})")
+          f"prompts {report['prompts_sha256']}, variante {prompt_variant}, contexte {context_mode})")
     return report
 
 

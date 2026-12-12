@@ -1,6 +1,6 @@
 # État d'avancement : Piste 4 (Agents)
 
-**Auteur :** Ikrame Houzane 
+**Auteur :** Ikrame Houzane (D)
 **Date :** 12 décembre 2026
 **Branche :** `feature/agents-langgraph`
 **Statut :** agents, expériences Q3, Q4 et jeu v2 (partie « dev ») terminés ; mesure finale sur « test » et fusion dans `main` à faire ; limites connues en section 7.
@@ -162,7 +162,7 @@ L'API FastAPI de Fati a été testée en local avec mon module d'agents. La requ
 - **MCP** n'est utilisé que par l'analyse de dépôt, pas par le pipeline des agents.
 - **Filtre d'injection à base de règles :** il bloque les 10 attaques connues mais reste contournable par une formulation nouvelle.
 - **Pas d'agent DevOps.** Les agents d'analyse, de tests, de débogage, de documentation et de revue sont en place.
-- **Ablation « contexte complet contre réduit » non mesurée.** Le mode `context_mode="reduced"` existe (signatures seulement) mais n'a jamais tourné avec le vrai modèle, et il signale à tort des docstrings manquantes.
+- **Ablation « contexte complet contre réduit » : pré-enregistrée, pas encore mesurée.** Le code et le protocole sont prêts (`evaluate_ablation.py`, section « Ablation du contexte » de `PREREGISTRATION_AGENTS_V2.md`) ; aucun résultat avec le vrai modèle. Elle ne mesure que la génération de tests.
 - **Pas de coût par tâche ni de taux d'hallucination.** La formule de coût de A (latence ÷ 3600 × tarif horaire du GPU) n'est pas encore branchée.
 - **Petits échantillons :** 10 fonctions par mesure, un modèle, un décodage, une exécution par configuration. Aucune variabilité mesurée. Les fonctions sont courtes et écrites par nous.
 - **Versions Kaggle** non enregistrées avant les runs « guided » (section 3).
@@ -171,7 +171,7 @@ L'API FastAPI de Fati a été testée en local avec mon module d'agents. La requ
 ## 8. Reste à faire
 
 1. **Mesure finale sur « test »** (20 fonctions), **une seule fois** : « standard », « guided2 » et le bras « squelette + correction », une fois le code et les prompts figés (avant le gel du 28 décembre).
-2. **Ablation contexte complet contre réduit** : à pré-enregistrer avant de la lancer, en coordination avec A (réduction de contexte côté tokens).
+2. **Ablation contexte complet contre réduit** : pré-enregistrée le 12 décembre ; reste à la lancer sur Kaggle (« dev », une fois) puis à rapporter, en coordination avec A (réduction de contexte côté tokens).
 3. **Coût par tâche** avec la formule de A.
 4. **Décisions de groupe :** validation humaine, bac à sable de Fati, agent DevOps.
 5. **Pull request vers `main`** (le point du 15 décembre) et test de bout en bout avec l'API de Fati et l'interface de A.

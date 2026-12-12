@@ -117,6 +117,7 @@ print(result)
 |---|---|
 | `evaluate_quality.py` | Q3 (v1) : 10 fonctions, un bug chacune. Premier essai, gardé tel quel. |
 | `evaluate_repair.py` | Q4 : la boucle de correction sur les tests de Q3. |
+| `evaluate_ablation.py` | Ablation « contexte complet contre réduit » (`full`, `reduced`, `reduced_doc`) sur la génération de tests, jeu « dev », génération seule. Pré-enregistrée avant le run. |
 | `evaluate_v2.py` | Jeu v2 (`eval_set_v2.py`) : 30 fonctions, 3 bugs chacune, séparé en « dev » (réglage) et « test » (une seule fois). Score de détection, intervalles de confiance, comparaison par paires, bras de contrôle « squelette + correction ». |
 | `compare_runs.py` | Compare deux exécutions (par exemple prompt `standard` contre `guided`). |
 
