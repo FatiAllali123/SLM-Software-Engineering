@@ -204,7 +204,8 @@ L'API FastAPI de Fati a été testée en local avec mon module d'agents. La requ
 - **Filtre d'injection à base de règles :** il bloque les 10 attaques connues mais reste contournable par une formulation nouvelle.
 - **Pas d'agent DevOps.** Les agents d'analyse, de tests, de débogage, de documentation et de revue sont en place.
 - **Ablation du contexte limitée à la génération de tests** (section 5.6) : une seule façon de réduire (signatures), 10 fonctions de « dev », pas relancée sur « test ». Les contextes réduits des agents d'analyse, de documentation et de revue ne sont pas mesurés.
-- **Pas de coût par tâche ni de taux d'hallucination.** La formule de coût de A (latence ÷ 3600 × tarif horaire du GPU) n'est pas encore branchée.
+- **Pas de taux d'hallucination.**
+- **Le coût par tâche est une estimation.** Formule commune avec A : coût = latence moyenne (s) ÷ 3600 × 0,35 $/h (`agents/cost.py`). Le tarif de 0,35 $/h est une hypothèse non sourcée (convenue avec A le 13 décembre) ; le GPU de Kaggle est gratuit. Le coût est proportionnel à la latence, donc les comparaisons restent valables quel que soit le tarif. La latence varie d'environ 7 % entre deux sessions pour un travail identique (mesuré par A sur le modèle de base) : on ne compare les coûts qu'à l'intérieur d'une même session. Les coûts ne sont pas encore calculés sur des résultats « test ».
 - **Petits échantillons :** 10 fonctions par mesure, un modèle, un décodage, une exécution par configuration. Aucune variabilité mesurée. Les fonctions sont courtes et écrites par nous.
 - **Versions Kaggle** non enregistrées avant les runs « guided » (section 3).
 - **Le prompt de test standard** est celui de Q3, hérité d'une première mesure.
@@ -212,7 +213,7 @@ L'API FastAPI de Fati a été testée en local avec mon module d'agents. La requ
 ## 8. Reste à faire
 
 1. **Mesure finale sur « test »** (20 fonctions), **une seule fois** : « standard », « guided2 » et le bras « squelette + correction », une fois le code et les prompts figés (avant le gel du 28 décembre).
-2. **Coût par tâche** avec la formule de A.
+2. **Coût par tâche** : formule branchée (`agents/cost.py`, tarif convenu avec A) ; à calculer sur les résultats « test ».
 3. **Décisions de groupe :** validation humaine, bac à sable de Fati, agent DevOps.
 4. **Pull request vers `main`** (le point du 15 décembre) et test de bout en bout avec l'API de Fati et l'interface de A.
 5. **Section « Agents » du rapport** et démo de 5 minutes.

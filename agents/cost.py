@@ -3,8 +3,11 @@
     coût (USD)   = latence (s) / 3600 × tarif horaire du GPU
     énergie (Wh) = latence (s) / 3600 × puissance maximale du GPU   (un majorant, pas une mesure)
 
-Le tarif de 0,35 USD/h est celui, **indicatif**, du notebook de A : à remplacer par un tarif cité dans le rapport.
-Kaggle est gratuit : le coût est une estimation de ce que coûterait la même latence sur un GPU loué.
+Le tarif de 0,35 USD/h est repris du notebook de A. Décision du groupe (A, 13 décembre 2026) : on le garde partout comme
+**hypothèse non sourcée**. Kaggle est gratuit : le coût est une estimation, pas un coût facturé.
+Le coût est proportionnel à la latence : changer le tarif change les montants, jamais les comparaisons.
+La latence varie d'environ 7 % entre deux sessions pour un travail identique (mesuré par A sur le modèle de base) :
+comparer les coûts seulement à l'intérieur d'une même session Kaggle.
 Usage : python -m agents.cost app/docs/data/v2_test.json [tarif_usd_par_heure]
 """
 import json
@@ -46,7 +49,7 @@ def cost_per_task(report: dict, price: float = GPU_PRICE_USD_PER_HOUR, power_w: 
 
 
 def print_costs(costs: dict, price: float = GPU_PRICE_USD_PER_HOUR) -> None:
-    print(f"\nCoût estimé par fonction (tarif {price} USD/h, indicatif ; énergie = majorant à {T4_MAX_POWER_W} W)")
+    print(f"\nCoût estimé par fonction (tarif {price} USD/h, hypothèse non sourcée ; énergie = majorant à {T4_MAX_POWER_W} W)")
     print("| Bras | Étape | Latence (s) | Coût (USD) | Énergie max (Wh) |")
     print("|---|---|---|---|---|")
     for arm, stages in costs.items():

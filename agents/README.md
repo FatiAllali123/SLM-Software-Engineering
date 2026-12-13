@@ -119,7 +119,7 @@ print(result)
 | `evaluate_repair.py` | Q4 : la boucle de correction sur les tests de Q3. |
 | `evaluate_ablation.py` | Ablation « contexte complet contre réduit » (`full`, `reduced`, `reduced_doc`) sur la génération de tests, jeu « dev », génération seule. Pré-enregistrée avant le run. |
 | `evaluate_final.py` | Mesure finale sur « test » : `evaluate_final(llm, variant)`, une seule fois par variante, empreintes des prompts vérifiées. |
-| `cost.py` | Coût et énergie estimés par fonction, avec la formule de A (tarif horaire indicatif). `python -m agents.cost fichier.json` |
+| `cost.py` | Coût et énergie estimés par fonction, avec la formule de A (0,35 $/h, hypothèse non sourcée convenue avec A ; comparer seulement à l'intérieur d'une même session). `python -m agents.cost fichier.json` |
 | `hardening.py` | Durcissement contre l'injection indirecte : garde de sortie, protection de la zone de code du prompt, rappel ajouté seulement si le filtre émet un signal. |
 | `provenance.py` | Empreintes du code mesuré. `python -m agents.provenance app/docs/data/v2_test.json` dit si le code a changé depuis la mesure. |
 | `evaluate_v2.py` | Jeu v2 (`eval_set_v2.py`) : 30 fonctions, 3 bugs chacune, séparé en « dev » (réglage) et « test » (une seule fois). Score de détection, intervalles de confiance, comparaison par paires, bras de contrôle « squelette + correction ». |
