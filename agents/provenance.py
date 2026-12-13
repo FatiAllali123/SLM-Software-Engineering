@@ -11,7 +11,7 @@ from pathlib import Path
 # Tout ce qui peut changer le résultat de la génération de tests, de la correction ou de la notation.
 FROZEN_FILES = (
     "pipeline.py", "graph.py", "analysis.py", "static_checks.py", "test_generation.py", "debugging.py",
-    "prompts.py", "test_runner.py", "injection_filter.py", "security.py", "schemas.py", "exceptions.py",
+    "prompts.py", "hardening.py", "test_runner.py", "injection_filter.py", "security.py", "schemas.py", "exceptions.py",
     "llm_protocol.py", "evaluate_quality.py", "evaluate_v2.py", "eval_set_v2.py", "eval_set_v2_reference.py",
     "eval_stats.py",
 )
