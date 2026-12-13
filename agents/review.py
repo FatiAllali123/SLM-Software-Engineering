@@ -3,6 +3,7 @@ import ast
 import json
 
 from .analysis import syntax_error_response
+from .hardening import guard_summary
 from .llm_protocol import LLMClient
 from .prompts import REVIEW_PROMPT_TEMPLATE
 from .schemas import AgentResponse
@@ -37,6 +38,10 @@ def run_review(code: str, client: LLMClient, prompt_code: str | None = None) -> 
         "verdict": verdict_for(findings),
         "summary": response.text.strip() if response.text else "Revue terminée.",
     }
+    if response.text:
+        result["summary"], guard = guard_summary(result["summary"])
+        if guard:
+            result["guard"] = guard
     return AgentResponse(
         agent="code_review", status="ok",
         result=json.dumps(result, ensure_ascii=False),

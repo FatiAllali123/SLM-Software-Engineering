@@ -12,6 +12,7 @@ from .debugging import run_debugging
 from .documentation import run_documentation
 from .exceptions import AgentInvalidInputError, ToolNotAllowedError
 from .graph import run_multi_agent
+from .hardening import guard_prompt_code
 from .injection_filter import InjectionFilter
 from .llm_protocol import LLMClient
 from .logger import logger
@@ -196,14 +197,17 @@ def run_pipeline(
         raise ToolNotAllowedError(TOOL_FOR_TASK[task])
 
     # 1. Filtre d'injection, 2. masquage des secrets
-    InjectionFilter.scan(code)
+    signals = InjectionFilter.scan(code)  # refus ferme = exception ; simple citation = signal
     sanitized_code, has_secret = SecretFilter.sanitize(code)
     trace = []
+    for rule in signals:
+        trace.append({"agent": "security", "step": f"injection_signal:{rule}",
+                      "input_tokens": 0, "output_tokens": 0, "latency_ms": 0})
     if has_secret:
         trace.append({"agent": "security", "step": "sanitize", "input_tokens": 0, "output_tokens": 0, "latency_ms": 0})
 
     # 3. Contexte : l'analyse statique voit toujours le code complet, le modèle voit le contexte choisi
-    prompt_code = _prompt_code_for(context_mode, sanitized_code)
+    prompt_code = guard_prompt_code(_prompt_code_for(context_mode, sanitized_code), sanitized_code, bool(signals))
 
     # 4. Agents
     if mode == "single_agent":
@@ -218,6 +222,11 @@ def run_pipeline(
         final = _check_response(task, final)
         trace += [_trace_entry(r.agent, task, r) for r in responses]
 
+    for r in responses:  # sortie jugée suspecte par la garde de sortie : on garde une trace
+        flagged = _json_dict(r.result, "guard")
+        if flagged is not None:
+            trace.append({"agent": "security", "step": "suspicious_output", "input_tokens": 0,
+                          "output_tokens": 0, "latency_ms": 0})
     result = format_result_for_backend(task, final.result)
     if repair_rounds:
         debug = run_debugging(sanitized_code, result["tests"], llm, runner, repair_rounds)

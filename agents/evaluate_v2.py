@@ -28,6 +28,7 @@ from .evaluate_quality import MODES, TIMEOUT_S, _Recorder, _skeleton, check_runn
 from .llm_client_stub import LLMClientStub
 from .llm_protocol import LLMClient
 from .pipeline import CONTEXT_MODES, reduce_context, reduce_context_doc, run_pipeline
+from .provenance import code_fingerprints
 from .test_runner import RunResult, run_pytest
 
 Runner = Callable[[str, str], RunResult]
@@ -193,7 +194,7 @@ def evaluate_v2(
     _print_table(summary, comparison, len(details), repair_rounds)
     report = {"split": split, "n_problems": len(details), "n_mutants": sum(len(p["mutants"]) for p in problems),
               "prompt_version": prompts.PROMPT_VERSION, "prompt_variant": prompt_variant,
-              "context_mode": context_mode, "context_sha256": context_fingerprint(),
+              "context_mode": context_mode, "context_sha256": context_fingerprint(), "code_sha256": code_fingerprints(),
               "prompts_sha256": prompts_fingerprint(prompt_variant),
               "git_commit": _git_commit(), "repair_rounds": repair_rounds, "stub": stub,
               "summary": summary, "comparison": comparison, "details": details}

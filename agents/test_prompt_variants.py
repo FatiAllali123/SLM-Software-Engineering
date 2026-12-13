@@ -22,7 +22,7 @@ class RecLLM:
 
     def generate(self, prompt, max_new_tokens=512, temperature=0.0):
         self.prompts.append(prompt)
-        return LLMResponse("RESUME", 10, 5, 1, "rec", "none")
+        return LLMResponse("RESUME du code : une fonction simple.", 10, 5, 1, "rec", "none")
 
 
 def test_facts_list_exceptions_and_say_none_when_there_are_none():

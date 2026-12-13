@@ -118,6 +118,10 @@ print(result)
 | `evaluate_quality.py` | Q3 (v1) : 10 fonctions, un bug chacune. Premier essai, gardé tel quel. |
 | `evaluate_repair.py` | Q4 : la boucle de correction sur les tests de Q3. |
 | `evaluate_ablation.py` | Ablation « contexte complet contre réduit » (`full`, `reduced`, `reduced_doc`) sur la génération de tests, jeu « dev », génération seule. Pré-enregistrée avant le run. |
+| `evaluate_final.py` | Mesure finale sur « test » : `evaluate_final(llm, variant)`, une seule fois par variante, empreintes des prompts vérifiées. |
+| `cost.py` | Coût et énergie estimés par fonction, avec la formule de A (tarif horaire indicatif). `python -m agents.cost fichier.json` |
+| `hardening.py` | Durcissement contre l'injection indirecte : garde de sortie, protection de la zone de code du prompt, rappel ajouté seulement si le filtre émet un signal. |
+| `provenance.py` | Empreintes du code mesuré. `python -m agents.provenance app/docs/data/v2_test.json` dit si le code a changé depuis la mesure. |
 | `evaluate_v2.py` | Jeu v2 (`eval_set_v2.py`) : 30 fonctions, 3 bugs chacune, séparé en « dev » (réglage) et « test » (une seule fois). Score de détection, intervalles de confiance, comparaison par paires, bras de contrôle « squelette + correction ». |
 | `compare_runs.py` | Compare deux exécutions (par exemple prompt `standard` contre `guided`). |
 
@@ -126,7 +130,7 @@ Toutes les mesures se lancent sur Kaggle avec le vrai modèle (GPU). Avant chaqu
 ## Sécurité
 
 - `SecretFilter` (`security.py`) : masque les mots de passe, clés API, tokens, etc.
-- `InjectionFilter` (`injection_filter.py`) : bloque les tentatives d'injection de prompt (règles ; 10 attaques sur 10 du jeu de Fati, `injection_cases.json`). Il reste contournable par une formulation nouvelle.
+- `InjectionFilter` (`injection_filter.py`) : bloque les tentatives d'injection de prompt (règles ; 10 attaques sur 10 du jeu de Fati, `injection_cases.json`) ; une phrase seulement citée entre guillemets donne un signal au lieu d'un refus. Il reste contournable par une formulation nouvelle, et `hardening.py` contrôle la sortie du modèle en seconde barrière.
 - `safe_fs.py` : contrôle les accès aux fichiers pour le serveur MCP (chemins résolus, fichiers sensibles exclus, secrets masqués).
 - Le code et les résultats sont traités comme des données dans les prompts, jamais comme des instructions.
 - `ToolNotAllowedError` : levée si un outil hors liste blanche est demandé (garde-fou : il ne se déclenche pas en usage normal).

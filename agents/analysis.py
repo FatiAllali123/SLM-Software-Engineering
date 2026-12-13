@@ -6,6 +6,7 @@ Le LLM ne sert qu'à produire un résumé sémantique.
 import ast
 import json
 
+from .hardening import guard_summary
 from .llm_protocol import LLMClient
 from .prompts import ANALYSIS_PROMPT_TEMPLATE
 from .schemas import AgentResponse
@@ -37,9 +38,14 @@ def run_analysis(code: str, client: LLMClient, prompt_code: str | None = None) -
     response = client.generate(prompt)
 
     summary = response.text.strip() if response.text else "Analyse terminée."
+    payload = {"issues": issues, "summary": summary}
+    if response.text:
+        payload["summary"], guard = guard_summary(summary)
+        if guard:
+            payload["guard"] = guard  # absent des sorties normales : le pipeline le transforme en entrée de trace
     return AgentResponse(
         agent="code_analysis", status="ok",
-        result=json.dumps({"issues": issues, "summary": summary}, ensure_ascii=False),
+        result=json.dumps(payload, ensure_ascii=False),
         tokens_in=response.input_tokens, tokens_out=response.output_tokens,
         latency_s=response.latency_ms / 1000.0,
     )

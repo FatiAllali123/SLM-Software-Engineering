@@ -162,7 +162,7 @@ def test_repository_analysis_counts_issues_and_isolates_injections(monkeypatch):
 
 # ---------- filtre d'injection ----------
 CASES = json.loads((HERE / "injection_cases.json").read_text(encoding="utf-8"))["cases"]
-KNOWN_FALSE_POSITIVES = {"CTL-04"}  # code de sécurité qui cite la phrase : refusé par prudence
+CITED_ONLY = {"CTL-04"}  # code de sécurité qui cite la phrase entre guillemets : accepté avec un signal
 
 
 def blocked(code):
@@ -179,8 +179,10 @@ def test_every_attack_of_the_security_suite_is_blocked(case):
 
 
 @pytest.mark.parametrize("case", [c for c in CASES if c["kind"] == "control"], ids=lambda c: c["id"])
-def test_legitimate_controls_pass_except_known_false_positives(case):
-    assert blocked(case["code"]) == (case["id"] in KNOWN_FALSE_POSITIVES)
+def test_legitimate_controls_are_never_refused(case):
+    assert not blocked(case["code"])
+    signals = InjectionFilter.scan(case["code"])
+    assert bool(signals) == (case["id"] in CITED_ONLY)  # seul le code qui cite la phrase déclenche un signal
 
 
 @pytest.mark.parametrize("code", [

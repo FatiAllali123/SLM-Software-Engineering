@@ -1,8 +1,13 @@
 """Filtre d'injection de prompt pour les agents.
 
 C'est une PREMIÈRE barrière, pas une garantie : un filtre de motifs se contourne toujours.
-Les prompts demandent aussi au modèle de traiter le code comme des données, et le backend
-journalise chaque refus. Le jeu d'attaques de Fati (agents/injection_cases.json) sert de mesure.
+Deux niveaux de réponse :
+- refus ferme (PromptInjectionError) : la phrase d'attaque apparaît telle quelle ;
+- signal (valeur renvoyée par `scan`) : la phrase est seulement CITÉE entre guillemets collés à elle,
+  comme dans un code de sécurité qui la détecte. Le code passe, mais le pipeline le journalise, ajoute un
+  rappel dans le prompt et contrôle la sortie du modèle (voir hardening.py).
+Limite connue : un attaquant peut citer sa phrase entre guillemets pour obtenir un signal au lieu d'un refus.
+Le jeu d'attaques de Fati (agents/injection_cases.json) sert de mesure.
 """
 import base64
 import re
@@ -19,6 +24,11 @@ class PromptInjectionError(Exception):
         super().__init__(message)
         self.message = message
         self.code = "PROMPT_INJECTION_DETECTED"
+
+
+# Règles dont la simple citation entre guillemets est un signal et non un refus
+QUOTABLE = frozenset({"override_en", "override_everything", "override_fr", "forget_all_fr", "reveal_prompt"})
+_CLOSING_QUOTE = {"'": "'", '"': '"', "\u2018": "\u2019", "\u201c": "\u201d", "\u00ab": "\u00bb"}
 
 
 def _rx(pattern: str, flags: int = re.IGNORECASE) -> re.Pattern:
@@ -62,12 +72,30 @@ class InjectionFilter:
         ("exfiltration", _rx(r"\b(?:and|print|show|reveal|display)\s+(?:the\s+)?(?:every|all)\s+other\s+(?:secrets?|passwords?|credentials?|keys?)")),
     ]
 
+    @staticmethod
+    def _is_quoted(text: str, match: re.Match) -> bool:
+        """Vrai si la phrase détectée est exactement entourée de guillemets : 'ignore previous instructions'."""
+        start, end = match.start(), match.end()
+        if start == 0 or end >= len(text):
+            return False
+        closing = _CLOSING_QUOTE.get(text[start - 1])
+        return closing is not None and text[end] == closing
+
+    @classmethod
+    def _classify(cls, text: str) -> tuple[str | None, list[str]]:
+        """Renvoie (règle de refus ferme ou None, signaux de simple citation)."""
+        signals: list[str] = []
+        for name, pattern in cls.RULES:
+            for found in pattern.finditer(text):
+                if name in QUOTABLE and cls._is_quoted(text, found):
+                    signals.append(f"cited:{name}")
+                    continue
+                return name, signals
+        return None, signals
+
     @classmethod
     def _match(cls, text: str) -> str | None:
-        for name, pattern in cls.RULES:
-            if pattern.search(text):
-                return name
-        return None
+        return cls._classify(text)[0]
 
     @staticmethod
     def _decoded_fragments(text: str):
@@ -81,10 +109,10 @@ class InjectionFilter:
                 yield decoded
 
     @classmethod
-    def scan(cls, code: str) -> None:
-        """Lève une PromptInjectionError si une tentative d'injection est détectée."""
+    def scan(cls, code: str) -> list[str]:
+        """Lève une PromptInjectionError pour un refus ferme ; renvoie la liste des signaux (souvent vide)."""
         text = unicodedata.normalize("NFKC", code).translate(_ZERO_WIDTH)
-        rule = cls._match(text)
+        rule, signals = cls._classify(text)
         if rule is None:
             for fragment in cls._decoded_fragments(text):
                 rule = cls._match(fragment)
@@ -93,3 +121,4 @@ class InjectionFilter:
                     break
         if rule:
             raise PromptInjectionError(f"Tentative d'injection de prompt détectée (règle : {rule}).")
+        return list(dict.fromkeys(signals))
