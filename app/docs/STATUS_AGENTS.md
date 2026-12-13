@@ -58,7 +58,7 @@ La mesure finale sur les 20 fonctions « test » n'a **pas encore été lancée*
 | v2 « dev », prompt standard | `Q3v2_dev_Run1` | `a1530b4` | https://www.kaggle.com/code/ikramehouzane/q3v2-dev-run1 |
 | v2 « dev », prompt guided | `Q3v2_dev_guided_Run1_7e5e…` (Save & Run All) | `7e5e50f` | https://www.kaggle.com/code/ikramehouzane/q3v2-dev-guided-run1?scriptVersionId=381694524 |
 | v2 « dev », prompt guided2 | `Q3v2_dev_guided2_Run1` (Quick Version) | `721fad8`, reproduit sur `7893a84` | https://www.kaggle.com/code/ikramehouzane/q3v2-dev-guided-run1?scriptVersionId=381830278 |
-| v2 « dev », ablation du contexte (full, reduced, reduced_doc) | `Q3v2_dev_ablation_Run1` | `6c99ab5` | à ajouter |
+| v2 « dev », ablation du contexte (full, reduced, reduced_doc) | `Q3v2_dev_ablation_Run1` | `6c99ab5` | [Notebook Kaggle](https://www.kaggle.com/code/ikramehouzane/q3v2-dev-ablation-contexte-run1) |
 
 **Les runs « guided » et « guided2 » sont deux versions du même notebook Kaggle** (`q3v2-dev-guided-run1`). Le lien court ouvre toujours la dernière version (guided2) : utiliser les liens avec `scriptVersionId`, un par version.
 - « guided » : version `Q3v2_dev_guided_Run1_7e5e…`, *Save & Run All*, 15 min 59 s, commit `7e5e50f`.
