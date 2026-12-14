@@ -6,6 +6,8 @@ Le graphe s'adapte à la tâche demandée :
 - task="documentation" : exécute l'analyse puis la documentation (2 appels).
 - task="review" : exécute l'analyse puis la revue (2 appels).
 - task="full" : exécute tous les agents (4 appels, mode complet).
+- task="devops" : graphe à part, avec un seul nœud (l'agent DevOps, 1 appel) ; un fichier DevOps n'est pas du Python,
+  il ne passe donc pas par l'agent d'analyse.
 """
 import json
 from typing import TypedDict
@@ -13,6 +15,7 @@ from typing import TypedDict
 from langgraph.graph import END, StateGraph
 
 from .analysis import run_analysis
+from .devops import run_devops
 from .documentation import run_documentation
 from .llm_protocol import LLMClient
 from .review import run_review
@@ -114,12 +117,26 @@ def build_graph(client: LLMClient):
     return workflow.compile()
 
 
+def build_devops_graph(client: LLMClient):
+    """Graphe de l'agent DevOps : un nœud, un appel. Les contrôles sont déterministes (devops_checks.py)."""
+    workflow = StateGraph(GraphState)
+
+    def node_devops(state):
+        res = run_devops(state["code"], client, state.get("prompt_code"))
+        return {"results": state.get("results", []) + [res]}
+
+    workflow.add_node("devops", node_devops)
+    workflow.set_entry_point("devops")
+    workflow.add_edge("devops", END)
+    return workflow.compile()
+
+
 def run_multi_agent(
     code: str, client: LLMClient, task: str = "full", prompt_code: str | None = None,
     prompt_variant: str = "standard",
 ) -> list[AgentResponse]:
     """Exécute le graphe multi-agent pour une tâche donnée."""
-    app = build_graph(client)
+    app = build_devops_graph(client) if task == "devops" else build_graph(client)
     final_state = app.invoke(
         {"code": code, "task": task, "results": [], "prompt_code": prompt_code, "prompt_variant": prompt_variant})
     return final_state["results"]

@@ -411,6 +411,72 @@ def run_devops_checks(text: str, kind: str) -> tuple[list[dict], dict]:
     raise ValueError(f"Type DevOps inconnu : {kind}")
 
 
+# Liste de contrôle avant déploiement : chaque point regroupe les règles qui le concernent.
+# AIDE seulement : l'agent ne déploie jamais, il dit ce qu'il faut corriger avant que l'humain décide.
+READINESS_ITEMS: dict[str, list[tuple[str, tuple[str, ...]]]] = {
+    "dockerfile": [
+        ("Image de base figée (version ou empreinte)", ("DF001",)),
+        ("Exécution sans droits administrateur", ("DF002",)),
+        ("Aucun secret dans l'image", ("DF008",)),
+        ("Aucun téléchargement exécuté directement", ("DF004",)),
+        ("Paquets installés avec versions figées", ("DF010",)),
+        ("Surveillance de l'état du service (HEALTHCHECK)", ("DF009",)),
+        ("Image légère et propre", ("DF003", "DF005", "DF006", "DF007")),
+    ],
+    "workflow": [
+        ("Actions épinglées sur un commit", ("GH001",)),
+        ("Permissions minimales déclarées", ("GH002", "GH011")),
+        ("Déclencheur sans risque (pull_request_target)", ("GH003",)),
+        ("Aucune entrée non fiable dans un script", ("GH004",)),
+        ("Aucun secret ni téléchargement exécuté dans un script", ("GH007", "GH010")),
+        ("Exécution bornée et reproductible (délai, système figé)", ("GH005", "GH008")),
+        ("Aucun échec ignoré", ("GH006",)),
+        ("Paquets installés avec versions figées", ("GH009",)),
+    ],
+    "requirements": [
+        ("Versions figées", ("RQ001",)),
+        ("Dépendances Git épinglées sur un commit", ("RQ002",)),
+        ("Sources de paquets sûres (https, pas d'index supplémentaire)", ("RQ003", "RQ004", "RQ005")),
+    ],
+    "ci_log": [
+        ("Tests réussis", ("LG001",)),
+        ("Style conforme", ("LG002",)),
+        ("Dépendances installables", ("LG003", "LG004")),
+        ("Aucun délai dépassé", ("LG005",)),
+        ("Aucune erreur d'étape", ("LG006",)),
+    ],
+}
+MAX_NEXT_STEPS = 5
+
+
+def deployment_readiness(kind: str, findings: list[dict]) -> dict:
+    """Aide au déploiement, calculée à partir des problèmes (jamais du modèle, jamais d'exécution).
+
+    `ready` veut dire : aucun problème GRAVE détecté par CES règles. Ce n'est pas une preuve que le déploiement
+    est sûr, seulement l'absence des problèmes que ces règles savent trouver."""
+    by_rule: dict[str, list[dict]] = {}
+    for finding in findings:
+        by_rule.setdefault(finding["rule"], []).append(finding)
+    checklist = []
+    for label, rule_ids in READINESS_ITEMS[kind]:
+        hits = [f for rule in rule_ids for f in by_rule.get(rule, [])]
+        top = max((SEVERITY_RANK[f["severity"]] for f in hits), default=-1)
+        status = "ok" if top < 0 else "a_surveiller" if top == 0 else "a_corriger"
+        checklist.append({"item": label, "status": status, "rules": sorted({f["rule"] for f in hits})})
+    ordered = sorted(by_rule, key=lambda rule: (-max(SEVERITY_RANK[f["severity"]] for f in by_rule[rule]), rule))
+    next_steps = [{"rule": rule, "severity": max((f["severity"] for f in by_rule[rule]), key=SEVERITY_RANK.get),
+                   "occurrences": len(by_rule[rule]), "action": RULES[rule][2]}
+                  for rule in ordered if rule in RULES][:MAX_NEXT_STEPS]
+    blocking = sum(1 for f in findings if f["severity"] == "high")
+    return {
+        "ready": blocking == 0,
+        "reason": ("Aucun problème grave détecté par ces règles." if blocking == 0 else
+                   f"{blocking} problème(s) grave(s) à corriger avant tout déploiement."),
+        "checklist": checklist,
+        "next_steps": next_steps,
+    }
+
+
 def verdict_for(findings: list[dict]) -> str:
     """Verdict déterministe : « blocking » (au moins un problème grave), « warnings » (moyens), sinon « ok »."""
     top = max((SEVERITY_RANK[f["severity"]] for f in findings), default=-1)

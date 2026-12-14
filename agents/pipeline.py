@@ -89,7 +89,7 @@ def format_result_for_backend(task: str, raw_result: str) -> dict[str, Any]:
         if data is None:
             raise ValueError("Résultat DevOps illisible.")
         result = {"kind": data.get("kind", ""), "findings": data["findings"], "verdict": data["verdict"],
-                  "summary": str(data.get("summary", ""))}
+                  "deployment_readiness": data.get("deployment_readiness"), "summary": str(data.get("summary", ""))}
         if "stats" in data:
             result["stats"] = data["stats"]
         return result
@@ -224,7 +224,7 @@ def run_pipeline(
     prompt_code = guard_prompt_code(reduced, sanitized_code, bool(signals))
 
     # 4. Agents
-    if mode == "single_agent" or task == "devops":  # l'agent DevOps est autonome : un seul appel dans les deux modes
+    if mode == "single_agent":  # (l'agent DevOps n'a qu'un nœud : un seul appel aussi en multi_agent)
         extra = {"variant": prompt_variant} if task == "generate_tests" else {}
         final = _check_response(task, SINGLE_AGENT[task](sanitized_code, llm, prompt_code=prompt_code, **extra))
         responses = [final]
@@ -250,6 +250,19 @@ def run_pipeline(
         responses.append(debug)
         trace.append(_trace_entry("debugging", task, debug))
 
+    # Validation humaine : le résultat est signalé quand il ne faut pas agir dessus sans qu'un humain l'ait relu.
+    # Le pipeline n'exécute rien lui-même ; la décision et l'arrêt avant une action sont du ressort de l'appelant.
+    approval_reasons = []
+    if signals:
+        approval_reasons.append("injection_signal")
+    if any(step["step"] == "suspicious_output" for step in trace):
+        approval_reasons.append("suspicious_output")
+    if task == "devops" and result.get("verdict") == "blocking":
+        approval_reasons.append("devops_blocking")
+    if approval_reasons:
+        trace.append({"agent": "security", "step": "needs_approval:" + ",".join(approval_reasons),
+                      "input_tokens": 0, "output_tokens": 0, "latency_ms": 0})
+
     _log_trace(task, mode, code, trace)
     return {
         "result": result,
@@ -260,4 +273,6 @@ def run_pipeline(
             "llm_calls": sum(1 for r in responses if r.tokens_in > 0),
         },
         "trace": trace,
+        "needs_approval": bool(approval_reasons),
+        "approval_reasons": approval_reasons,
     }

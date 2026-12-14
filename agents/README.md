@@ -144,6 +144,10 @@ Tâche `devops` de `run_pipeline` (langage : `devops`). Le type de fichier est r
 - **Les règles font foi**, le modèle écrit seulement le résumé, qui passe par la garde de sortie. Les constats ne dépendent pas du modèle.
 - **Aucune exécution, aucun déploiement** : le plan du groupe écarte le déploiement réel automatisé. L'agent ne construit pas d'image et ne lance rien. Les secrets sont masqués avant le modèle, les valeurs ne sont jamais recopiées dans les messages.
 - **Ligne de commande sans modèle**, utilisable dans un workflow : `python -m agents.devops [--fail-on high|medium|low] [--json] FICHIER...` (code de sortie 1 si un problème atteint la gravité demandée, 2 si un fichier est illisible ou d'un type inconnu).
+- **Dans le graphe LangGraph :** `graph.py` contient un graphe à un nœud pour la tâche `devops` (`build_devops_graph`), utilisé en mode `multi_agent`. Un fichier DevOps n'est pas du Python : il ne passe pas par l'agent d'analyse. Un seul appel au modèle dans les deux modes.
+- **Aide au déploiement** (`deployment_readiness` dans le résultat) : une liste de contrôle avant déploiement (par exemple « Image de base figée », « Exécution sans droits administrateur », « Permissions minimales déclarées »), chaque point valant `ok`, `a_surveiller` (problèmes faibles) ou `a_corriger`, plus les 5 actions prioritaires. `ready` veut dire « aucun problème grave détecté par ces règles », pas « le déploiement est sûr ». **L'agent ne déploie jamais** : il dit ce qu'il faut corriger avant que l'humain décide.
+- **Analyse du dépôt par MCP :** `analyze_devops_files(llm, directories=(".",))` (dans `repo_analyzer.py`) lit en lecture seule les `requirements*.txt` et les workflows `.github/workflows/*.yml`, puis passe chaque fichier par le pipeline (filtre d'injection, masquage des secrets). **Un fichier nommé `Dockerfile` n'est pas lu par ce chemin** : le serveur MCP n'autorise que certaines extensions (`safe_fs.py`) et nous n'avons pas élargi cette liste de sécurité sans l'accord de son auteur.
+- **Résultat pour l'interface** (tâche `devops`) : `kind`, `verdict` (`ok`, `warnings`, `blocking`), `findings` (ligne, gravité, règle, message, recommandation), `deployment_readiness`, `summary`, et au niveau du pipeline `needs_approval`, `approval_reasons`, `metrics`, `trace`.
 - **Validation** (`devops_eval_set.py`, `python -m agents.devops_eval_set`) : 56 cas écrits à la main (Dockerfile 19, workflow 19, requirements 10, journaux 8, dont 14 propres ou piégeux) et 4 textes qui ne doivent pas être reconnus. Résultat dans `app/docs/data/devops_eval.json` : 56/56 conformes, précision 1,0, rappel 1,0. **Ce chiffre vérifie que les règles font ce qui est prévu sur des cas connus ; les cas et les règles ont le même auteur, ce n'est pas une précision mesurée sur des fichiers réels.**
 
 ## Sécurité
@@ -153,7 +157,8 @@ Tâche `devops` de `run_pipeline` (langage : `devops`). Le type de fichier est r
 - `safe_fs.py` : contrôle les accès aux fichiers pour le serveur MCP (chemins résolus, fichiers sensibles exclus, secrets masqués).
 - Le code et les résultats sont traités comme des données dans les prompts, jamais comme des instructions.
 - `ToolNotAllowedError` : levée si un outil hors liste blanche est demandé (garde-fou : il ne se déclenche pas en usage normal).
-- **Limites :** pas de bac à sable complet, pas de validation humaine (`needs_approval` reste à faux). Voir `STATUS_AGENTS.md`.
+- **Validation humaine :** `run_pipeline` renvoie `needs_approval` (booléen) et `approval_reasons` quand il ne faut pas agir sur le résultat sans relecture humaine : `injection_signal` (le filtre a vu une phrase d'attaque citée), `suspicious_output` (la garde de sortie a remplacé une réponse), `devops_blocking` (un fichier DevOps a un problème grave). Chaque cas est ajouté à la trace (journal d'audit). **Le pipeline n'exécute rien lui-même et ne s'arrête pas pour attendre une réponse** : l'exécuteur des tests est fourni par l'appelant, et c'est l'appelant (le backend, puis l'interface) qui doit s'arrêter, afficher « Approuver / Refuser » et journaliser la décision. Ce n'est pas encore branché côté API ni interface.
+- **Limites :** pas de bac à sable complet. Voir `STATUS_AGENTS.md`.
 
 ## LLMOps
 
@@ -162,7 +167,7 @@ Tâche `devops` de `run_pipeline` (langage : `devops`). Le type de fichier est r
 
 ## CI/CD
 
-L'agent DevOps peut aussi servir de contrôle dans un workflow, sans modèle : `python -m agents.devops Dockerfile .github/workflows/*.yml --fail-on high`. Ce n'est pas activé dans `agents-ci.yml` : à décider avec le groupe.
+L'agent DevOps sert aussi de contrôle dans un workflow, sans modèle. Il est **actif dans `agents-ci.yml`** (étape « DevOps checks ») : `python -m agents.devops .github/workflows/agents-ci.yml agents/requirements.txt --github --fail-on high`. Avec `--github`, chaque problème devient une annotation GitHub affichée sur la bonne ligne du fichier ; seuls les problèmes de gravité haute font échouer l'étape. Un test vérifie que notre propre workflow passe ce contrôle.
 
 Le workflow GitHub Actions (`.github/workflows/agents-ci.yml`, Python 3.11) installe `agents/requirements.txt`, puis lance :
 

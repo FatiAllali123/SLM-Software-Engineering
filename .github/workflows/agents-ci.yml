@@ -12,9 +12,14 @@ on:
     paths:
       - 'agents/**'
 
+# Droits minimaux : ce workflow ne fait que lire le dépôt (recommandation GH002 de l'agent DevOps)
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20  # recommandation GH005 de l'agent DevOps
     
     steps:
     # 1. Récupération du code
@@ -46,3 +51,9 @@ jobs:
     - name: 🧪 Run tests
       run: |
         python -m pytest agents/ -v
+
+    # 6. Contrôles DevOps (sans modèle) sur les fichiers de configuration de ce dépôt.
+    #    Les problèmes graves font échouer l'étape ; les autres s'affichent en annotations sur les lignes.
+    - name: 🛠️ DevOps checks
+      run: |
+        python -m agents.devops .github/workflows/agents-ci.yml agents/requirements.txt --github --fail-on high

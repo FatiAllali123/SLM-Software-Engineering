@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-from .devops_checks import KIND_LABELS, SEVERITY_RANK, detect_kind, run_devops_checks, verdict_for
+from .devops_checks import KIND_LABELS, SEVERITY_RANK, deployment_readiness, detect_kind, run_devops_checks, verdict_for
 from .hardening import guard_summary
 from .llm_protocol import LLMClient
 from .prompts import DEVOPS_PROMPT_TEMPLATE
@@ -50,6 +50,7 @@ def run_devops(code: str, client: LLMClient, prompt_code: str | None = None) -> 
     response = client.generate(prompt)
 
     payload = {"kind": kind, "findings": findings, "verdict": verdict_for(findings),
+               "deployment_readiness": deployment_readiness(kind, findings),
                "summary": response.text.strip() if response.text else "Analyse DevOps terminée."}
     if stats:
         payload["stats"] = stats
@@ -65,13 +66,36 @@ def run_devops(code: str, client: LLMClient, prompt_code: str | None = None) -> 
 
 
 # ---------------------------------------------------------------- ligne de commande (sans modèle)
+GITHUB_LEVEL = {"high": "error", "medium": "warning", "low": "notice"}
+
+
+def _escape_data(text: str) -> str:
+    return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def _escape_property(text: str) -> str:
+    return _escape_data(text).replace(":", "%3A").replace(",", "%2C")
+
+
+def github_annotation(file: str, finding: dict) -> str:
+    """Ligne d'annotation GitHub Actions : le problème s'affiche sur la bonne ligne du fichier dans la pull request."""
+    props = f"file={_escape_property(file)}"
+    if finding.get("line"):
+        props += f",line={int(finding['line'])}"
+    props += f",title={_escape_property(finding['rule'])}"
+    return f"::{GITHUB_LEVEL[finding['severity']]} {props}::{_escape_data(finding['message'])}"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m agents.devops",
                                      description="Contrôles DevOps déterministes (aucun modèle, rien n'est exécuté).")
     parser.add_argument("files", nargs="+", help="Dockerfile, workflow .yml, requirements.txt ou journal CI")
     parser.add_argument("--fail-on", choices=("high", "medium", "low"), default="high",
                         help="gravité minimale qui fait échouer la commande (défaut : high)")
-    parser.add_argument("--json", action="store_true", help="sortie JSON")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--json", action="store_true", help="sortie JSON")
+    output.add_argument("--github", action="store_true",
+                        help="annotations GitHub Actions (les problèmes s'affichent sur les lignes du fichier)")
     args = parser.parse_args(argv)
 
     report, worst, unreadable = [], -1, False
@@ -92,10 +116,18 @@ def main(argv: list[str] | None = None) -> int:
             continue
         findings, _ = run_devops_checks(text, kind)
         worst = max([worst, *(SEVERITY_RANK[f["severity"]] for f in findings)])
-        report.append({"file": name, "kind": kind, "verdict": verdict_for(findings), "findings": findings})
+        report.append({"file": name, "kind": kind, "verdict": verdict_for(findings), "findings": findings,
+                       "deployment_readiness": deployment_readiness(kind, findings)})
 
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
+    elif args.github:
+        for entry in report:
+            if "error" in entry:
+                print(f"::warning file={_escape_property(entry['file'])}::{_escape_data('ignoré : ' + entry['error'])}")
+                continue
+            for f in entry["findings"]:
+                print(github_annotation(entry["file"], f))
     else:
         for entry in report:
             if "error" in entry:

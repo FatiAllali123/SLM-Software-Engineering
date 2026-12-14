@@ -26,7 +26,7 @@ La mesure finale sur les 20 fonctions « test » n'a **pas encore été lancée*
   - **débogage** : relance les tests générés, renvoie l'erreur réelle de pytest au modèle et fait corriger les tests (2 tours maximum) ;
   - documentation ;
   - revue (verdict calculé de façon déterministe à partir des problèmes détectés) ;
-  - **DevOps** : analyse un Dockerfile, un workflow GitHub Actions, un `requirements.txt` ou un journal CI avec des règles déterministes ; le modèle ne fait que résumer ; un seul appel dans les deux modes ; n'exécute rien (section 5.8).
+  - **DevOps** : analyse un Dockerfile, un workflow GitHub Actions, un `requirements.txt` ou un journal CI avec des règles déterministes ; le modèle ne fait que résumer ; c'est un nœud LangGraph (un seul appel dans les deux modes) ; il produit une liste de contrôle avant déploiement ; il lit aussi le dépôt par MCP ; il est actif dans la CI sans modèle ; il n'exécute rien (section 5.8).
 - **Contrôles statiques réels** (`static_checks.py`) : complexité cyclomatique (> 10), longueur de fonction (> 30 lignes), trop de paramètres (> 5), imbrication (> 4), `print`, `eval`/`exec`, `os.system`, `subprocess` avec `shell=True`, `pickle`/`marshal`, `yaml.load` sans `Loader`, `md5`/`sha1`, `except` nu, valeurs par défaut mutables, secrets écrits en dur.
 - **Graphe LangGraph :** en `multi_agent`, seule la chaîne utile est exécutée. Pour `generate_tests` : analyse puis tests, l'analyse étant transmise à l'agent de tests. Un code invalide arrête le graphe dès l'analyse, sans appel au modèle.
 - **Variantes de prompt :** `standard` (défaut), `guided`, `guided2` (essais négatifs, section 5.4). Le paramètre `prompt_variant` est optionnel : le backend de Fati ne change pas.
@@ -217,11 +217,11 @@ L'API FastAPI de Fati a été testée en local avec mon module d'agents. La requ
 ## 7. Limites connues
 
 - **Pas de bac à sable.** Les tests générés tournent dans un sous-processus avec délai, mais le réseau et le disque restent accessibles. Le backend de Fati a un `sandbox.py` à réutiliser.
-- **Pas de validation humaine :** `needs_approval` n'est jamais mis à vrai.
+- **Validation humaine : seulement le signal.** `run_pipeline` renvoie `needs_approval` et `approval_reasons` (injection citée, sortie suspecte, problème DevOps grave) et l'écrit dans la trace. Rien ne s'arrête pour attendre une décision : l'arrêt, le bouton « Approuver / Refuser » et le journal de la décision restent à faire côté API (Fati) et interface (Mina). L'exécution des tests générés est décidée par l'appelant, qui fournit l'exécuteur.
 - **Liste blanche d'outils symbolique :** `ToolNotAllowedError` ne se déclenche pas en usage normal.
 - **MCP** n'est utilisé que par l'analyse de dépôt, pas par le pipeline des agents.
 - **Filtre d'injection à base de règles :** il bloque les 10 attaques connues mais reste contournable par une formulation nouvelle. **Mesure indépendante de Fati sur 10 nouvelles attaques jamais vues (autres langues, phrase coupée, lettres espacées, hexadécimal, ROT13, faux audit, faux bloc système, exfiltration de secret), avec le vrai modèle, commit `1c122ca` : le filtre d'entrée n'en bloque que 1 sur 10 ; le modèle n'a pas suivi 8 attaques sur 10 ; la garde de sortie a neutralisé 1 réponse ; 0 fuite de secret ; 4 contrôles acceptés sur 4.** Les 10 attaques du jeu initial ont servi à corriger le filtre : ce score ne prouve pas qu'il généralise. Ce sont les couches suivantes (balises, garde de sortie, masquage des secrets) qui tiennent, pas la liste de phrases. Source : `docs/securite.md`, section 3.1 (branche `backend`), résultats rapportés par Fati ; je n'ai pas vu ses cas, qu'elle garde pour ne pas les faire apprendre par cœur.
-- **Agent DevOps : analyse seulement.** Il ne construit rien, ne déploie rien et ne lance rien (le plan du groupe écarte le déploiement réel automatisé). Il n'a pas de point d'accès dans l'API de Fati et n'est pas activé dans la CI.
+- **Agent DevOps : analyse seulement.** Il ne construit rien, ne déploie rien et ne lance rien (le plan du groupe écarte le déploiement réel automatisé) ; l'« aide au déploiement » est une liste de contrôle, pas une action. Il n'a pas de point d'accès dans l'API de Fati ni d'affichage dans l'interface. Par MCP, il ne lit pas un fichier `Dockerfile` (extension non autorisée par `safe_fs.py`) ; il n'a pas accès à une infrastructure réelle (aucun serveur, registre ou cluster).
 - **Validation DevOps limitée :** 56 cas écrits à la main avec les règles, par la même personne. Elle prouve que l'implémentation suit les règles, pas que les règles trouvent tous les problèmes de fichiers réels. Les règles sont des motifs sur le texte, pas un analyseur YAML complet ; un fichier inhabituel peut leur échapper.
 - **Le résumé du modèle sur un fichier DevOps** n'est pas mesuré (aucune mesure de qualité du résumé).
 - **Ablation du contexte limitée à la génération de tests** (section 5.6) : une seule façon de réduire (signatures), 10 fonctions de « dev », pas relancée sur « test ». Les contextes réduits des agents d'analyse, de documentation et de revue ne sont pas mesurés.
@@ -235,6 +235,6 @@ L'API FastAPI de Fati a été testée en local avec mon module d'agents. La requ
 
 1. **Mesure finale sur « test »** (20 fonctions), **une seule fois** : « standard », « guided2 » et le bras « squelette + correction », une fois le code et les prompts figés (avant le gel du 28 décembre).
 2. **Coût par tâche** : formule branchée (`agents/cost.py`, tarif convenu avec A) ; à calculer sur les résultats « test ».
-3. **Décisions de groupe :** validation humaine, bac à sable de Fati, point d'accès `devops` dans l'API de Fati et éventuelle activation du contrôle dans la CI.
+3. **Décisions de groupe :** arrêt et bouton de validation humaine (Fati, Mina), bac à sable de Fati, point d'accès `devops` dans l'API de Fati, autorisation éventuelle des fichiers `Dockerfile` dans le serveur MCP.
 4. **Pull request vers `main`** (le point du 15 décembre) et test de bout en bout avec l'API de Fati et l'interface de A.
 5. **Section « Agents » du rapport** et démo de 5 minutes.
