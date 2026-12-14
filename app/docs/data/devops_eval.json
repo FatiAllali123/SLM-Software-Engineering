@@ -1,0 +1,15 @@
+{
+  "n_cases": 56,
+  "n_clean_or_tricky": 14,
+  "n_expected_findings": 45,
+  "true_positives": 45,
+  "false_positives": 0,
+  "false_negatives": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "cases_ok": 56,
+  "not_devops_rejected": 4,
+  "n_not_devops": 4,
+  "failures": [],
+  "note": "Validation sur des cas écrits à la main avec les règles : correction de l'implémentation, pas une mesure de précision sur des fichiers réels."
+}

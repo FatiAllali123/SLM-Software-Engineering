@@ -22,24 +22,26 @@ async def _call_tool(tool_name: str, arguments: dict, timeout_s: float = 10.0) -
         args=["-m", "agents.mcp_server"]
     )
     
-    try:
-        async with asyncio.timeout(timeout_s), \
-                   stdio_client(server_params) as (read, write), \
-                   ClientSession(read, write) as session:
+    async def _session_call() -> str:
+        async with stdio_client(server_params) as (read, write), ClientSession(read, write) as session:
             await session.initialize()
             result = await session.call_tool(tool_name, arguments)
-            
+
             if not result.content:
                 raise MCPError(f"Réponse vide pour l'outil '{tool_name}'")
-            
+
             text = result.content[0].text
-            
+
             # Si le serveur MCP renvoie une erreur, on lève une exception
             if text.startswith("Erreur :"):
                 raise MCPError(text)
-            
+
             return text
-    except TimeoutError:
+
+    try:
+        # asyncio.wait_for existe en Python 3.10 (asyncio.timeout demande 3.11)
+        return await asyncio.wait_for(_session_call(), timeout=timeout_s)
+    except (TimeoutError, asyncio.TimeoutError):  # noqa: UP041  (sous Python 3.10, ce sont deux classes différentes)
         raise MCPError(f"Timeout ({timeout_s}s) lors de l'appel à '{tool_name}'")
     except MCPError:
         raise

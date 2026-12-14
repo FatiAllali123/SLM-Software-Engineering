@@ -9,6 +9,7 @@ from typing import Any
 
 from .analysis import run_analysis
 from .debugging import run_debugging
+from .devops import run_devops
 from .documentation import run_documentation
 from .exceptions import AgentInvalidInputError, ToolNotAllowedError
 from .graph import run_multi_agent
@@ -26,12 +27,13 @@ from .test_runner import Runner
 log = logging.getLogger("agents.pipeline")
 
 # La liste blanche demandée par Fati
-ALLOWED_TOOLS = {"analyze_code", "generate_tests", "review_code", "execute_code"}
+ALLOWED_TOOLS = {"analyze_code", "generate_tests", "review_code", "execute_code", "devops_check"}
 TOOL_FOR_TASK = {
     "analyze": "analyze_code",
     "generate_tests": "generate_tests",
     "review": "review_code",
     "documentation": "review_code",
+    "devops": "devops_check",
 }
 SUPPORTED_LANGUAGES = {"python", "py", "python3"}
 SINGLE_AGENT = {
@@ -39,12 +41,14 @@ SINGLE_AGENT = {
     "generate_tests": run_test_generation,
     "documentation": run_documentation,
     "review": run_review,
+    "devops": run_devops,
 }
 TARGET_AGENT = {
     "analyze": "code_analysis",
     "generate_tests": "test_generation",
     "documentation": "documentation",
     "review": "code_review",
+    "devops": "devops",
 }
 
 
@@ -80,6 +84,15 @@ def format_result_for_backend(task: str, raw_result: str) -> dict[str, Any]:
             "verdict": "approve_with_comments",
             "summary": "Revue terminée (format non structuré).",
         }
+    if task == "devops":
+        data = _json_dict(raw_result, "findings")
+        if data is None:
+            raise ValueError("Résultat DevOps illisible.")
+        result = {"kind": data.get("kind", ""), "findings": data["findings"], "verdict": data["verdict"],
+                  "summary": str(data.get("summary", ""))}
+        if "stats" in data:
+            result["stats"] = data["stats"]
+        return result
     raise ValueError(f"Tâche inconnue : {task}")
 
 
@@ -189,7 +202,7 @@ def run_pipeline(
         raise ValueError(f"Variante de prompt inconnue : {prompt_variant}")
     if context_mode not in CONTEXT_MODES:
         raise ValueError(f"Mode de contexte inconnu : {context_mode} (attendu : {', '.join(CONTEXT_MODES)})")
-    if language.lower() not in SUPPORTED_LANGUAGES:
+    if task != "devops" and language.lower() not in SUPPORTED_LANGUAGES:  # un fichier DevOps n'est pas du Python
         raise AgentInvalidInputError(f"Langage non pris en charge : {language}. Seul Python est géré.")
 
     # 0. Liste blanche d'outils
@@ -207,10 +220,11 @@ def run_pipeline(
         trace.append({"agent": "security", "step": "sanitize", "input_tokens": 0, "output_tokens": 0, "latency_ms": 0})
 
     # 3. Contexte : l'analyse statique voit toujours le code complet, le modèle voit le contexte choisi
-    prompt_code = guard_prompt_code(_prompt_code_for(context_mode, sanitized_code), sanitized_code, bool(signals))
+    reduced = None if task == "devops" else _prompt_code_for(context_mode, sanitized_code)  # pas de contexte réduit
+    prompt_code = guard_prompt_code(reduced, sanitized_code, bool(signals))
 
     # 4. Agents
-    if mode == "single_agent":
+    if mode == "single_agent" or task == "devops":  # l'agent DevOps est autonome : un seul appel dans les deux modes
         extra = {"variant": prompt_variant} if task == "generate_tests" else {}
         final = _check_response(task, SINGLE_AGENT[task](sanitized_code, llm, prompt_code=prompt_code, **extra))
         responses = [final]

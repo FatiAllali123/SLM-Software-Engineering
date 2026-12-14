@@ -18,6 +18,7 @@ L'analyse statique (`ast`) est la source des problèmes signalés : le LLM n'éc
 | Débogage | `debugging.py` | Lance les tests générés (via un `Runner` fourni par l'appelant), renvoie l'erreur réelle de pytest au LLM et fait corriger les **tests** (2 tours au plus). Le code testé n'est jamais modifié. |
 | Documentation | `documentation.py` | Génère des docstrings pour les fonctions qui n'en ont pas. |
 | Revue | `review.py` | Problèmes issus de l'analyse statique, avec leur vraie ligne ; verdict calculé de façon déterministe (`approve`, `approve_with_comments`, `request_changes`). |
+| DevOps | `devops.py`, `devops_checks.py` | Analyse un Dockerfile, un workflow GitHub Actions, un `requirements.txt` ou un journal CI avec des règles déterministes (DF, GH, RQ, LG) ; le modèle ne fait que résumer. Un seul appel au modèle dans les deux modes. **Il analyse et recommande, il n'exécute jamais rien.** |
 
 **Contrôles statiques** (`static_checks.py`) : complexité cyclomatique, longueur de fonction, nombre de paramètres, imbrication, `print`, `eval`/`exec`, `os.system`, `subprocess` avec `shell=True`, `pickle`/`marshal`, `yaml.load` sans `Loader`, `md5`/`sha1`, `except` nu, valeurs par défaut mutables, secrets écrits en dur.
 
@@ -37,6 +38,8 @@ pip install -r agents/requirements.txt
 ```
 
 Les versions sont figées (`langgraph`, `mcp`, `pydantic`, `pytest`). La CI installe aussi `ruff` en version figée.
+
+**Python :** la CI utilise Python 3.11. Le code des agents n'utilise rien de réservé à 3.11 (`timezone.utc` au lieu de `datetime.UTC`, `asyncio.wait_for` au lieu de `asyncio.timeout`), donc il se charge aussi en 3.10 (vérifié par analyse de la syntaxe, pas par un test sous 3.10).
 
 ## Tests
 
@@ -127,10 +130,26 @@ print(result)
 
 Toutes les mesures se lancent sur Kaggle avec le vrai modèle (GPU). Avant chaque mesure, le modèle doit redonner les réponses de référence de A (contrôle 7/7). Le protocole est dans [`app/docs/PREREGISTRATION_AGENTS_V2.md`](../app/docs/PREREGISTRATION_AGENTS_V2.md).
 
+## DevOps
+
+Tâche `devops` de `run_pipeline` (langage : `devops`). Le type de fichier est reconnu automatiquement.
+
+| Type | Règles | Exemples |
+|---|---|---|
+| Dockerfile | DF001 à DF010 | image `latest` ou sans version, pas de `USER`, `ADD`, `curl \| sh`, secret dans `ENV`/`ARG`, pas de `HEALTHCHECK`, `pip` sans version |
+| Workflow GitHub Actions | GH001 à GH011 | action non figée, pas de `permissions:`, `pull_request_target`, entrée non fiable dans `run:`, pas de `timeout-minutes`, `continue-on-error` |
+| `requirements.txt` | RQ001 à RQ005 | version non figée (y compris `==1.*`), dépendance git sans commit, `--extra-index-url`, index en http |
+| Journal CI | LG000 à LG006 | tests en échec, diagnostics Ruff, module manquant, échec d'installation, délai dépassé |
+
+- **Les règles font foi**, le modèle écrit seulement le résumé, qui passe par la garde de sortie. Les constats ne dépendent pas du modèle.
+- **Aucune exécution, aucun déploiement** : le plan du groupe écarte le déploiement réel automatisé. L'agent ne construit pas d'image et ne lance rien. Les secrets sont masqués avant le modèle, les valeurs ne sont jamais recopiées dans les messages.
+- **Ligne de commande sans modèle**, utilisable dans un workflow : `python -m agents.devops [--fail-on high|medium|low] [--json] FICHIER...` (code de sortie 1 si un problème atteint la gravité demandée, 2 si un fichier est illisible ou d'un type inconnu).
+- **Validation** (`devops_eval_set.py`, `python -m agents.devops_eval_set`) : 56 cas écrits à la main (Dockerfile 19, workflow 19, requirements 10, journaux 8, dont 14 propres ou piégeux) et 4 textes qui ne doivent pas être reconnus. Résultat dans `app/docs/data/devops_eval.json` : 56/56 conformes, précision 1,0, rappel 1,0. **Ce chiffre vérifie que les règles font ce qui est prévu sur des cas connus ; les cas et les règles ont le même auteur, ce n'est pas une précision mesurée sur des fichiers réels.**
+
 ## Sécurité
 
 - `SecretFilter` (`security.py`) : masque les mots de passe, clés API, tokens, etc.
-- `InjectionFilter` (`injection_filter.py`) : bloque les tentatives d'injection de prompt (règles ; 10 attaques sur 10 du jeu de Fati, `injection_cases.json`) ; une phrase seulement citée entre guillemets donne un signal au lieu d'un refus. Il reste contournable par une formulation nouvelle, et `hardening.py` contrôle la sortie du modèle en seconde barrière.
+- `InjectionFilter` (`injection_filter.py`) : bloque les tentatives d'injection de prompt (règles ; 10 attaques sur 10 du jeu de Fati, `injection_cases.json`) ; une phrase seulement citée entre guillemets donne un signal au lieu d'un refus. Il reste contournable par une formulation nouvelle, et `hardening.py` contrôle la sortie du modèle en seconde barrière. Sur 10 nouvelles attaques jamais vues (mesure de Fati), il n'en bloque que 1 : voir `STATUS_AGENTS.md`, section 7.
 - `safe_fs.py` : contrôle les accès aux fichiers pour le serveur MCP (chemins résolus, fichiers sensibles exclus, secrets masqués).
 - Le code et les résultats sont traités comme des données dans les prompts, jamais comme des instructions.
 - `ToolNotAllowedError` : levée si un outil hors liste blanche est demandé (garde-fou : il ne se déclenche pas en usage normal).
@@ -138,10 +157,12 @@ Toutes les mesures se lancent sur Kaggle avec le vrai modèle (GPU). Avant chaqu
 
 ## LLMOps
 
-- **Prompts versionnés** (`prompts.py`, `PROMPT_VERSION = "v1.6"`). Les prompts du protocole Q3 sont figés par empreinte dans les tests.
+- **Prompts versionnés** (`prompts.py`, `PROMPT_VERSION = "v1.8"`). Les prompts du protocole Q3 sont figés par empreinte dans les tests.
 - **Journal JSONL** (`logger.py`) : une ligne par étape d'agent dans `logs/agent_traces.jsonl` (agent, version du prompt, tokens, latence, empreinte SHA-256 du code ; jamais le code).
 
 ## CI/CD
+
+L'agent DevOps peut aussi servir de contrôle dans un workflow, sans modèle : `python -m agents.devops Dockerfile .github/workflows/*.yml --fail-on high`. Ce n'est pas activé dans `agents-ci.yml` : à décider avec le groupe.
 
 Le workflow GitHub Actions (`.github/workflows/agents-ci.yml`, Python 3.11) installe `agents/requirements.txt`, puis lance :
 

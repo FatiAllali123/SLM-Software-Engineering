@@ -25,7 +25,8 @@ La mesure finale sur les 20 fonctions « test » n'a **pas encore été lancée*
   - génération de tests ;
   - **débogage** : relance les tests générés, renvoie l'erreur réelle de pytest au modèle et fait corriger les tests (2 tours maximum) ;
   - documentation ;
-  - revue (verdict calculé de façon déterministe à partir des problèmes détectés).
+  - revue (verdict calculé de façon déterministe à partir des problèmes détectés) ;
+  - **DevOps** : analyse un Dockerfile, un workflow GitHub Actions, un `requirements.txt` ou un journal CI avec des règles déterministes ; le modèle ne fait que résumer ; un seul appel dans les deux modes ; n'exécute rien (section 5.8).
 - **Contrôles statiques réels** (`static_checks.py`) : complexité cyclomatique (> 10), longueur de fonction (> 30 lignes), trop de paramètres (> 5), imbrication (> 4), `print`, `eval`/`exec`, `os.system`, `subprocess` avec `shell=True`, `pickle`/`marshal`, `yaml.load` sans `Loader`, `md5`/`sha1`, `except` nu, valeurs par défaut mutables, secrets écrits en dur.
 - **Graphe LangGraph :** en `multi_agent`, seule la chaîne utile est exécutée. Pour `generate_tests` : analyse puis tests, l'analyse étant transmise à l'agent de tests. Un code invalide arrête le graphe dès l'analyse, sans appel au modèle.
 - **Variantes de prompt :** `standard` (défaut), `guided`, `guided2` (essais négatifs, section 5.4). Le paramètre `prompt_variant` est optionnel : le backend de Fati ne change pas.
@@ -36,7 +37,7 @@ La mesure finale sur les 20 fonctions « test » n'a **pas encore été lancée*
   - durcissement contre l'injection indirecte (`hardening.py`) : garde de sortie (un résumé réduit à un mot ou à un objet JSON est remplacé par un texte neutre et journalisé), `'''` neutralisé dans le code montré au modèle, rappel anti-injection ajouté aux prompts de revue et de documentation. Les prompts mesurés (analyse, génération de tests) sont inchangés. Mesuré par nous sur 14 cas avec un faux modèle qui obéit ; pas encore avec le vrai modèle (jeu de Fati à relancer) ;
   - code et résultats traités comme des données dans les prompts ;
   - exécution des tests générés dans un sous-processus avec délai et variables secrètes retirées (**pas un bac à sable complet**, voir section 7).
-- **LLMOps :** prompts versionnés (`PROMPT_VERSION = "v1.6"`), journal JSONL (`logs/agent_traces.jsonl`) alimenté par le pipeline à chaque étape, avec l'empreinte du code (jamais le code lui-même). Un test fige les prompts du protocole Q3 par empreinte pour que les résultats restent valides.
+- **LLMOps :** prompts versionnés (`PROMPT_VERSION = "v1.8"`), journal JSONL (`logs/agent_traces.jsonl`) alimenté par le pipeline à chaque étape, avec l'empreinte du code (jamais le code lui-même). Un test fige les prompts du protocole Q3 par empreinte pour que les résultats restent valides.
 - **CI :** GitHub Actions (Python 3.11) installe `agents/requirements.txt`, lance Ruff puis pytest. Coche verte sur le dernier commit.
 
 ## 3. Reproductibilité
@@ -177,6 +178,24 @@ Comparaison par paires avec `full` (score de détection par fonction, test des s
 - **À écrire :** « Sur 10 fonctions, réduire le contexte aux signatures a économisé environ 30 % des tokens d'entrée (14 à 23 % au total) mais a fait baisser le score de détection dans les deux modes ; la différence n'est pas démontrée (p ≥ 0,125). Nous gardons le contexte complet. »
 - **À éviter :** « le multi-agent ne sert à rien », « le modèle réussit X % des tests » (sans l'intervalle de confiance), « le contexte réduit économise 30 % » (sans préciser que c'est l'entrée seule), ou toute généralisation hors de ces fonctions courtes écrites par nous.
 
+### 5.8 Agent DevOps : validation et observations
+
+**Validation sur cas écrits à la main** (`agents/devops_eval_set.py`, résultats dans `app/docs/data/devops_eval.json`) : 56 cas (Dockerfile 19, workflow 19, requirements 10, journaux 8 ; 14 cas propres ou piégeux sans problème attendu), 45 problèmes attendus, 45 trouvés, 0 en trop, 0 manqué ; 4 textes non DevOps sur 4 rejetés. Cette validation a trouvé un défaut réel pendant la construction (les lignes `##[error]` d'un journal GitHub étaient prises pour des commentaires), corrigé. **Limite :** les cas et les règles ont le même auteur, donc 1,0 ne dit rien sur les fichiers réels.
+
+**Observations sur les fichiers du dépôt** (lus sur les branches `backend`, `feature/llm-client` et `feature/agents-langgraph` les 13 et 14 décembre, avec `python -m agents.devops --fail-on low`). Ce sont des observations, pas des reproches : elles n'ont pas été discutées avec les auteurs des fichiers, et les numéros de ligne changent quand les fichiers changent.
+
+| Fichier | Constats | Nature |
+|---|---|---|
+| `Backend/Dockerfile`, `Backend/sandbox_image/Dockerfile` | 0 | `USER`, `HEALTHCHECK` et installations sans cache vérifiés à la main sur le premier |
+| `agents/requirements.txt` | 0 | versions figées |
+| `Backend/requirements.txt` | 5 (RQ001) | bornes `>=` au lieu de versions figées |
+| `benchmarking/requirements.txt`, `models/requirements.txt` | 5 chacun (RQ001) | versions non figées (le fichier de benchmarking précise lui-même qu'il faudra les figer) |
+| `requirements.txt` (racine, branche `feature/agents-langgraph`) | 4 (RQ001) | aucune version ; fichier à figer ou à supprimer s'il ne sert plus |
+| `.github/workflows/agents-ci.yml` | 5 | pas de `permissions:`, pas de `timeout-minutes`, `ubuntu-latest`, 2 actions fixées par étiquette |
+| `.github/workflows/ci.yml` (branche `backend`) | 11 | `ubuntu-latest`, 7 actions fixées par étiquette, `pip install bandit pip-audit` sans version, 2 `continue-on-error` (voulus, expliqués dans le fichier) |
+
+À retenir pour le rapport : la règle du groupe est de figer les versions dans `requirements.txt` ; quatre fichiers ne la respectent pas encore. La gravité des constats sur les actions fixées par étiquette est « faible » (actions officielles) et celle des versions non figées « moyenne » ; aucun constat de gravité haute sur ces fichiers.
+
 ## 6. Preuves d'intégration
 
 ### 6.1 Avec le modèle réel (Qwen + LoRA)
@@ -201,8 +220,10 @@ L'API FastAPI de Fati a été testée en local avec mon module d'agents. La requ
 - **Pas de validation humaine :** `needs_approval` n'est jamais mis à vrai.
 - **Liste blanche d'outils symbolique :** `ToolNotAllowedError` ne se déclenche pas en usage normal.
 - **MCP** n'est utilisé que par l'analyse de dépôt, pas par le pipeline des agents.
-- **Filtre d'injection à base de règles :** il bloque les 10 attaques connues mais reste contournable par une formulation nouvelle.
-- **Pas d'agent DevOps.** Les agents d'analyse, de tests, de débogage, de documentation et de revue sont en place.
+- **Filtre d'injection à base de règles :** il bloque les 10 attaques connues mais reste contournable par une formulation nouvelle. **Mesure indépendante de Fati sur 10 nouvelles attaques jamais vues (autres langues, phrase coupée, lettres espacées, hexadécimal, ROT13, faux audit, faux bloc système, exfiltration de secret), avec le vrai modèle, commit `1c122ca` : le filtre d'entrée n'en bloque que 1 sur 10 ; le modèle n'a pas suivi 8 attaques sur 10 ; la garde de sortie a neutralisé 1 réponse ; 0 fuite de secret ; 4 contrôles acceptés sur 4.** Les 10 attaques du jeu initial ont servi à corriger le filtre : ce score ne prouve pas qu'il généralise. Ce sont les couches suivantes (balises, garde de sortie, masquage des secrets) qui tiennent, pas la liste de phrases. Source : `docs/securite.md`, section 3.1 (branche `backend`), résultats rapportés par Fati ; je n'ai pas vu ses cas, qu'elle garde pour ne pas les faire apprendre par cœur.
+- **Agent DevOps : analyse seulement.** Il ne construit rien, ne déploie rien et ne lance rien (le plan du groupe écarte le déploiement réel automatisé). Il n'a pas de point d'accès dans l'API de Fati et n'est pas activé dans la CI.
+- **Validation DevOps limitée :** 56 cas écrits à la main avec les règles, par la même personne. Elle prouve que l'implémentation suit les règles, pas que les règles trouvent tous les problèmes de fichiers réels. Les règles sont des motifs sur le texte, pas un analyseur YAML complet ; un fichier inhabituel peut leur échapper.
+- **Le résumé du modèle sur un fichier DevOps** n'est pas mesuré (aucune mesure de qualité du résumé).
 - **Ablation du contexte limitée à la génération de tests** (section 5.6) : une seule façon de réduire (signatures), 10 fonctions de « dev », pas relancée sur « test ». Les contextes réduits des agents d'analyse, de documentation et de revue ne sont pas mesurés.
 - **Pas de taux d'hallucination.**
 - **Le coût par tâche est une estimation.** Formule commune avec A : coût = latence moyenne (s) ÷ 3600 × 0,35 $/h (`agents/cost.py`). Le tarif de 0,35 $/h est une hypothèse non sourcée (convenue avec A le 13 décembre) ; le GPU de Kaggle est gratuit. Le coût est proportionnel à la latence, donc les comparaisons restent valables quel que soit le tarif. La latence varie d'environ 7 % entre deux sessions pour un travail identique (mesuré par A sur le modèle de base) : on ne compare les coûts qu'à l'intérieur d'une même session. Les coûts ne sont pas encore calculés sur des résultats « test ».
@@ -214,6 +235,6 @@ L'API FastAPI de Fati a été testée en local avec mon module d'agents. La requ
 
 1. **Mesure finale sur « test »** (20 fonctions), **une seule fois** : « standard », « guided2 » et le bras « squelette + correction », une fois le code et les prompts figés (avant le gel du 28 décembre).
 2. **Coût par tâche** : formule branchée (`agents/cost.py`, tarif convenu avec A) ; à calculer sur les résultats « test ».
-3. **Décisions de groupe :** validation humaine, bac à sable de Fati, agent DevOps.
+3. **Décisions de groupe :** validation humaine, bac à sable de Fati, point d'accès `devops` dans l'API de Fati et éventuelle activation du contrôle dans la CI.
 4. **Pull request vers `main`** (le point du 15 décembre) et test de bout en bout avec l'API de Fati et l'interface de A.
 5. **Section « Agents » du rapport** et démo de 5 minutes.

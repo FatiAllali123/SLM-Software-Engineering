@@ -1,6 +1,6 @@
 import json
 import os
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from .prompts import PROMPT_VERSION
 
@@ -15,8 +15,9 @@ class AgentLogger:
 
     def log_step(self, agent_name: str, step: str, details: dict):
         """Écrit une ligne de log au format JSONL."""
+        # timezone.utc : compatible Python 3.10 (datetime.UTC demande Python 3.11)
         log_entry = {
-            "timestamp": datetime.now(UTC).isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),  # noqa: UP017
             "prompt_version": PROMPT_VERSION,
             "agent": agent_name,
             "step": step,
