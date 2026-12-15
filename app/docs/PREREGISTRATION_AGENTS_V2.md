@@ -292,3 +292,14 @@ Suite au test d'injection de C (Fati), nous avons modifié le filtre d'injection
 ## Précision sur le coût (13 décembre 2026, avant toute mesure sur « test »)
 
 Convenu avec A : le tarif horaire est fixé à **0,35 $/h pour un GPU T4, comme hypothèse non sourcée** (reprise du notebook d'analyse du groupe), partout dans le projet. Cela remplace la mention « tarif indicatif à remplacer par un tarif cité » ci-dessus. Le coût est une estimation (le GPU de Kaggle est gratuit), proportionnelle à la latence : le tarif ne change aucune comparaison. La latence varie d'environ 7 % entre sessions (mesuré par A) : les comparaisons de coût ne se font qu'à l'intérieur d'une même session Kaggle, par exemple single-agent contre multi-agent dans le même run.
+
+---
+
+## Précision sur le contrôle du modèle (15 décembre 2026, avant toute mesure sur « test »)
+
+Cette section **précise** les mentions « contrôle 7/7 » des sections précédentes ; elle ne change aucun protocole ni aucun résultat.
+
+- **Ce que notre contrôle couvre :** dans les notebooks, le modèle rejoue les prompts de `reference_run1.json` qui sont aussi dans `benchmarking/prompts.json`, soit 7 sur 10 (P1, P2, P7, P9, P10, P13, P14). Les trois autres (`HumanEval/0`, `HumanEval/6`, `V2`) ne sont pas rejoués chez nous.
+- **Ce que A a validé (15 décembre) :** 10/10 réponses identiques à la référence sur les 10 prompts du protocole, et 15/15 sur P1 à P15, avec le même modèle (bf16, adaptateur fusionné, décodage glouton, 512 tokens), **sans message système**. A confirme que le Run 1 (SHA-256 `02ec1511…`) est l'adaptateur final et qu'aucun autre n'est prévu avant le gel du 28 décembre.
+- **Message système :** les agents n'en ajoutent pas (aucun rôle « system » dans `agents/`). Les mesures sont donc faites dans la même configuration que le contrôle. Ce contrôle ne prouve pas que les réponses des agents soient les mêmes d'une machine à l'autre : il valide le chargement et le décodage.
+

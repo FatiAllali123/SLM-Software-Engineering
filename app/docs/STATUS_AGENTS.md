@@ -1,6 +1,6 @@
 # État d'avancement : Piste 4 (Agents)
 
-**Auteur :** Ikrame Houzane (D)
+**Auteur :** Ikrame Houzane 
 **Date :** 12 décembre 2026
 **Branche :** `feature/agents-langgraph`
 **Statut :** agents, expériences Q3, Q4, jeu v2 (partie « dev ») et ablation du contexte terminés ; mesure finale sur « test » et fusion dans `main` à faire ; limites connues en section 7.
@@ -46,7 +46,7 @@ La mesure finale sur les 20 fonctions « test » n'a **pas encore été lancée*
 
 **Versions figées (`agents/requirements.txt`) :** `langgraph==0.2.76`, `mcp==1.30.0`, `pydantic==2.14.4`, `pytest==9.2.0` ; `ruff==0.17.6` dans le workflow.
 
-**Modèle pour toutes les mesures :** Qwen2.5-Coder-1.5B-Instruct + Run 1 de A (SHA-256 `02ec1511…`), bf16, adaptateur fusionné, décodage glouton, 512 tokens maximum, Kaggle Tesla T4, via le backend `qwen_run1.py` de B (commit `a6e3907`). Avant chaque mesure, le modèle doit redonner les réponses de référence de A (contrôle 7/7). Attention : le backend `qwen_lora` charge le modèle en 4 bits (NF4) même avec `precision="fp16"` ; les anciennes mesures Q3 faites ainsi sont abandonnées.
+**Modèle pour toutes les mesures :** Qwen2.5-Coder-1.5B-Instruct + Run 1 de A (SHA-256 `02ec1511…`), bf16, adaptateur fusionné, décodage glouton, 512 tokens maximum, Kaggle Tesla T4, via le backend `qwen_run1.py` de B (commit `a6e3907`). Avant chaque mesure, le modèle doit redonner les réponses de référence de A (contrôle de A sur les 10 prompts du protocole : 10/10 réponses identiques à la référence, et 15/15 sur P1 à P15, sans message système ; notre contrôle dans les notebooks porte sur les 7 prompts de la référence présents dans `benchmarking/prompts.json` (P1, P2, P7, P9, P10, P13, P14) : 7/7). **A a confirmé le 15 décembre que le Run 1 (SHA-256 `02ec1511…`) est l'adaptateur final** : aucun autre entraînement n'est prévu, les runs 2A et 3 sont refusés. Attention : le backend `qwen_lora` charge le modèle en 4 bits (NF4) même avec `precision="fp16"` ; les anciennes mesures Q3 faites ainsi sont abandonnées.
 
 **Environnement Kaggle :** les runs « guided » et « guided2 » ont tourné avec `langgraph 1.2.17`, `langchain-core 1.7.0`, `pydantic 2.14.1`, `pytest 8.4.2`, `mcp 1.30.0`, `peft 0.21.2`, `torch 2.11.0+cu130`, `transformers 5.20.2`. Les versions Kaggle des runs précédents n'ont **pas été enregistrées** (image Kaggle par défaut). Les tests locaux et la CI utilisent `langgraph 0.2.76`.
 
@@ -227,6 +227,7 @@ L'API FastAPI de Fati a été testée en local avec mon module d'agents. La requ
 - **Ablation du contexte limitée à la génération de tests** (section 5.6) : une seule façon de réduire (signatures), 10 fonctions de « dev », pas relancée sur « test ». Les contextes réduits des agents d'analyse, de documentation et de revue ne sont pas mesurés.
 - **Pas de taux d'hallucination.**
 - **Le coût par tâche est une estimation.** Formule commune avec A : coût = latence moyenne (s) ÷ 3600 × 0,35 $/h (`agents/cost.py`). Le tarif de 0,35 $/h est une hypothèse non sourcée (convenue avec A le 13 décembre) ; le GPU de Kaggle est gratuit. Le coût est proportionnel à la latence, donc les comparaisons restent valables quel que soit le tarif. La latence varie d'environ 7 % entre deux sessions pour un travail identique (mesuré par A sur le modèle de base) : on ne compare les coûts qu'à l'intérieur d'une même session. Les coûts ne sont pas encore calculés sur des résultats « test ».
+- **Contrôle du modèle partiel.** Le contrôle d'identité avec la référence de A est fait sans message système. Les agents n'en ajoutent pas (vérifié dans le code), donc les mesures sont faites dans la même configuration ; mais le contrôle valide le chargement et le décodage du modèle sur ses prompts, pas les réponses des agents. Nos notebooks ne rejouent que 7 des 10 prompts de la référence : les trois autres (`HumanEval/0`, `HumanEval/6`, `V2`) ne sont pas dans `benchmarking/prompts.json`, et leur mise en forme exacte n'est pas dans le dépôt. Ils sont couverts par le contrôle de A (10/10).
 - **Petits échantillons :** 10 fonctions par mesure, un modèle, un décodage, une exécution par configuration. Aucune variabilité mesurée. Les fonctions sont courtes et écrites par nous.
 - **Versions Kaggle** non enregistrées avant les runs « guided » (section 3).
 - **Le prompt de test standard** est celui de Q3, hérité d'une première mesure.
