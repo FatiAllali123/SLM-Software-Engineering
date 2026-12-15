@@ -271,9 +271,7 @@ def get_llm_client(backend_type=None, **backend_kwargs):
                 # L'auto sélectionne toujours Run1.
                 lora_kwargs.pop("active", None)
 
-                # Récupérer max_new_tokens :
-                # ce paramètre est utilisé par generate()
-                # et non par le constructeur NF4.
+                # Récupérer max_new_tokens.
                 max_new_tokens = lora_kwargs.pop(
                     "max_new_tokens",
                     None
@@ -307,15 +305,34 @@ def get_llm_client(backend_type=None, **backend_kwargs):
                         # Paramètres compatibles avec Run1.
                         run1_kwargs = dict(backend_kwargs)
 
-                        run1_kwargs.pop("adapters", None)
+                        # Convertir base_model en model_name.
+                        if "base_model" in run1_kwargs:
+                            run1_kwargs.setdefault(
+                                "model_name",
+                                run1_kwargs.pop("base_model")
+                            )
+
+                        # Convertir adapters["run1"] en adapter_dir.
+                        adapters_input = run1_kwargs.pop(
+                            "adapters",
+                            None
+                        )
+
+                        if (
+                            adapters_input is not None
+                            and "run1" in adapters_input
+                        ):
+                            run1_kwargs.setdefault(
+                                "adapter_dir",
+                                adapters_input["run1"]
+                            )
+
                         run1_kwargs.pop("active", None)
                         run1_kwargs.pop("precision", None)
                         run1_kwargs.pop("config_path", None)
-                        run1_kwargs.pop("base_model", None)
-
-                        # En mode auto, forcer le GPU.
                         run1_kwargs.pop("device", None)
 
+                        # En mode auto, forcer le GPU.
                         backend = QwenRun1Backend(
                             device="cuda",
                             **run1_kwargs
