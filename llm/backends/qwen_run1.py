@@ -22,6 +22,7 @@ class QwenRun1Backend(BaseBackend):
         adapter_dir=None,
         max_new_tokens=512,
         device=None,
+        local_files_only=False,
     ):
         # Imports lourds différés
         import torch
@@ -31,6 +32,7 @@ class QwenRun1Backend(BaseBackend):
         self.torch = torch
         self.model_name = model_name
         self.max_new_tokens = max_new_tokens
+        self.local_files_only = local_files_only
 
         # Racine du projet
         project_root = Path(__file__).resolve().parents[2]
@@ -97,7 +99,8 @@ class QwenRun1Backend(BaseBackend):
         # =========================================================
 
         self.tokenizer = AutoTokenizer.from_pretrained(
-            self.model_name
+            self.model_name,
+            local_files_only=self.local_files_only
         )
 
         # =========================================================
@@ -109,12 +112,14 @@ class QwenRun1Backend(BaseBackend):
                 self.model_name,
                 device_map="auto",
                 torch_dtype=dtype,
+                local_files_only=self.local_files_only,
             )
 
         else:
             self.model = AutoModelForCausalLM.from_pretrained(
                 self.model_name,
                 torch_dtype=dtype,
+                local_files_only=self.local_files_only,
             )
 
             self.model = self.model.to(self.device)
@@ -126,6 +131,7 @@ class QwenRun1Backend(BaseBackend):
         self.model = PeftModel.from_pretrained(
             self.model,
             str(adapter_dir),
+            local_files_only=True,
         )
 
         # Fusion des poids LoRA dans le modèle

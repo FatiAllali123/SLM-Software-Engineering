@@ -33,6 +33,7 @@ class QwenLoRABackend(BaseBackend):
         config_path=None,
         precision="fp16",
         base_model=None,
+        local_files_only=False,
     ):
 
         # =========================================================
@@ -45,6 +46,13 @@ class QwenLoRABackend(BaseBackend):
             )
 
         self.precision = precision
+
+        if not isinstance(local_files_only, bool):
+            raise TypeError(
+                "local_files_only doit être un booléen."
+            )
+
+        self.local_files_only = local_files_only
 
         self.adapters = self._validate_adapters(adapters)
 
@@ -81,7 +89,9 @@ class QwenLoRABackend(BaseBackend):
 
         if config_path is None:
             project_root = Path(__file__).resolve().parents[2]
-            config_path = project_root / "benchmarking" / "config.json"
+            config_path = (
+                project_root / "benchmarking" / "config.json"
+            )
 
         with open(config_path, "r", encoding="utf-8") as f:
             config = json.load(f)
@@ -130,7 +140,8 @@ class QwenLoRABackend(BaseBackend):
         print("Chargement du tokenizer...")
 
         self.tokenizer = AutoTokenizer.from_pretrained(
-            self.base_model_name
+            self.base_model_name,
+            local_files_only=self.local_files_only,
         )
 
         # =========================================================
@@ -154,6 +165,7 @@ class QwenLoRABackend(BaseBackend):
             quantization_config=bnb_config,
             dtype=torch_dtype,
             device_map={"": 0},
+            local_files_only=self.local_files_only,
         )
 
         # =========================================================
