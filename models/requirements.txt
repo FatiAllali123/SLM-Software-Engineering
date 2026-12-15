@@ -1,10 +1,11 @@
+# Core dependencies for real LLM backends
+transformers==5.20.2
+peft>=0.21.2,<0.22
+accelerate==1.15.0
+safetensors>=0.8.0
 
-# Dependencies for real LLM backends
-torch
-transformers
-peft
-accelerate
-safetensors
+# PyTorch must be installed separately:
+# Choose CPU or CUDA version depending on the environment.
 
 # Optional: required only for NF4 / 4-bit quantization
 # bitsandbytes
