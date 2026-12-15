@@ -11,6 +11,9 @@ class QwenRun1Backend(BaseBackend):
 
     - GPU CUDA : BF16
     - CPU      : FP32
+
+    Le paramètre device permet de forcer le chargement
+    sur CPU ou GPU.
     """
 
     def __init__(
@@ -18,6 +21,7 @@ class QwenRun1Backend(BaseBackend):
         model_name="Qwen/Qwen2.5-Coder-1.5B-Instruct",
         adapter_dir=None,
         max_new_tokens=512,
+        device=None,
     ):
         # Imports lourds différés
         import torch
@@ -55,8 +59,28 @@ class QwenRun1Backend(BaseBackend):
         # Même graine que dans Kaggle
         self.torch.manual_seed(42)
 
+        # =========================================================
         # Détection du matériel et choix de la précision
-        if torch.cuda.is_available():
+        # =========================================================
+
+        if device is None:
+            # Comportement automatique habituel
+            if torch.cuda.is_available():
+                device = "cuda"
+            else:
+                device = "cpu"
+
+        if device not in ("cuda", "cpu"):
+            raise ValueError(
+                "device doit être 'cuda' ou 'cpu'."
+            )
+
+        if device == "cuda" and not torch.cuda.is_available():
+            raise RuntimeError(
+                "CUDA demandé mais indisponible."
+            )
+
+        if device == "cuda":
             self.device = torch.device("cuda")
             dtype = torch.bfloat16
 
@@ -66,20 +90,27 @@ class QwenRun1Backend(BaseBackend):
             self.device = torch.device("cpu")
             dtype = torch.float32
 
-            print("Aucun GPU CUDA : chargement sur CPU en FP32.")
+            print("Chargement forcé sur CPU en FP32.")
 
+        # =========================================================
         # Chargement du tokenizer
+        # =========================================================
+
         self.tokenizer = AutoTokenizer.from_pretrained(
             self.model_name
         )
 
+        # =========================================================
         # Chargement du modèle de base
+        # =========================================================
+
         if self.device.type == "cuda":
             self.model = AutoModelForCausalLM.from_pretrained(
                 self.model_name,
                 device_map="auto",
                 torch_dtype=dtype,
             )
+
         else:
             self.model = AutoModelForCausalLM.from_pretrained(
                 self.model_name,
@@ -88,7 +119,10 @@ class QwenRun1Backend(BaseBackend):
 
             self.model = self.model.to(self.device)
 
+        # =========================================================
         # Chargement de l'adaptateur LoRA Run1
+        # =========================================================
+
         self.model = PeftModel.from_pretrained(
             self.model,
             str(adapter_dir),
@@ -97,7 +131,10 @@ class QwenRun1Backend(BaseBackend):
         # Fusion des poids LoRA dans le modèle
         self.model = self.model.merge_and_unload()
 
-        # Enregistrement de la précision réelle
+        # =========================================================
+        # Vérification de la précision réelle
+        # =========================================================
+
         self.precision = str(
             next(self.model.parameters()).dtype
         ).replace("torch.", "")
@@ -116,6 +153,10 @@ class QwenRun1Backend(BaseBackend):
         print("Précision :", self.precision)
         print("Device :", self.device)
         print("Adaptateur fusionné : Oui")
+
+    # =============================================================
+    # Génération de texte
+    # =============================================================
 
     def generate(
         self,
