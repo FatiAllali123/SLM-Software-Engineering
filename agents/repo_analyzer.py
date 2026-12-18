@@ -16,22 +16,23 @@ logger = logging.getLogger("repo_analyzer")
 
 
 REQUIREMENTS_NAME = re.compile(r"^requirements[\w.\-]*\.txt$", re.IGNORECASE)
+DOCKERFILE_NAME = re.compile(r"^dockerfile$", re.IGNORECASE)  # nom exact, comme dans safe_fs.ALLOWED_NAMES
 WORKFLOWS_DIR = ".github/workflows"
 SEVERITY_ORDER = {"ok": 0, "warnings": 1, "blocking": 2}
 
 
 def _devops_candidates(directory: str) -> tuple[list[str], list[dict]]:
-    """Fichiers DevOps lisibles par le serveur MCP dans `directory` : requirements*.txt et, à la racine, les workflows.
+    """Fichiers DevOps lisibles par le serveur MCP dans `directory` : Dockerfile, requirements*.txt et, à la racine, les workflows.
 
-    Le serveur MCP n'autorise que certaines extensions (safe_fs.py) : un fichier nommé « Dockerfile », sans
-    extension, lui est refusé. Il n'est donc pas lu ici (voir la section Limites du STATUS)."""
+    Le serveur MCP n'autorise que certaines extensions et le nom exact « Dockerfile » (safe_fs.py) : un fichier
+    « Dockerfile.dev » est refusé et n'est donc pas lu."""
     paths, errors = [], []
     try:
         names = list_files(directory)
     except MCPError as e:
         return [], [{"file": directory, "error": f"Impossible de lister les fichiers : {e}"}]
     prefix = "" if directory == "." else f"{directory}/"
-    paths += [f"{prefix}{n}" for n in names if REQUIREMENTS_NAME.match(n)]
+    paths += [f"{prefix}{n}" for n in names if REQUIREMENTS_NAME.match(n) or DOCKERFILE_NAME.match(n)]
     if directory == ".":
         try:
             workflows = list_files(WORKFLOWS_DIR)
@@ -42,7 +43,7 @@ def _devops_candidates(directory: str) -> tuple[list[str], list[dict]]:
 
 
 def analyze_devops_files(llm: LLMClient, directories: tuple[str, ...] = (".",), max_files: int = 10) -> dict:
-    """Analyse DevOps du dépôt : requirements*.txt des dossiers demandés et workflows GitHub Actions.
+    """Analyse DevOps du dépôt : Dockerfile et requirements*.txt des dossiers demandés, workflows GitHub Actions.
 
     Lecture seule par MCP, puis chaque fichier passe par le pipeline (filtre d'injection, masquage des secrets,
     liste blanche d'outils). Un fichier refusé est listé dans `errors`, il n'arrête pas l'analyse."""

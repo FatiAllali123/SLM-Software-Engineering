@@ -303,3 +303,9 @@ Cette section **précise** les mentions « contrôle 7/7 » des sections précé
 - **Ce que A a validé (15 décembre) :** 10/10 réponses identiques à la référence sur les 10 prompts du protocole, et 15/15 sur P1 à P15, avec le même modèle (bf16, adaptateur fusionné, décodage glouton, 512 tokens), **sans message système**. A confirme que le Run 1 (SHA-256 `02ec1511…`) est l'adaptateur final et qu'aucun autre n'est prévu avant le gel du 28 décembre.
 - **Message système :** les agents n'en ajoutent pas (aucun rôle « system » dans `agents/`). Les mesures sont donc faites dans la même configuration que le contrôle. Ce contrôle ne prouve pas que les réponses des agents soient les mêmes d'une machine à l'autre : il valide le chargement et le décodage.
 
+---
+
+## Précision sur le filtre de secrets (18 décembre 2026, avant toute mesure sur « test »)
+
+`security.py` (fichier surveillé par `provenance.py`) a été modifié : il masque maintenant aussi les secrets de fichiers de configuration (`ENV`/`ARG` d'un Dockerfile, `NOM=valeur` d'un `.env`, `NOM: valeur` en YAML) et ne re-masque plus une valeur déjà masquée. **Effet sur les mesures : aucun.** Avant le changement, le nouveau filtre a été comparé à l'ancien sur 173 textes (les 30 fonctions du jeu v2 et leurs mutants, le jeu v1, le code de `agents/`) : 0 différence, et un test (`test_the_measured_inputs_are_never_changed_by_the_filter`) le vérifie à chaque exécution. Les mesures « dev » déjà faites ne sont donc pas à refaire, et la mesure « test » partira du code modifié.
+

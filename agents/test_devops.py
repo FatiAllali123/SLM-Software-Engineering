@@ -420,11 +420,19 @@ def test_repo_devops_reports_a_serious_result_as_needing_approval(repo):
     assert out["needs_approval"] is True and out["approval_reasons"] == ["devops_blocking"]
 
 
-def test_repo_devops_does_not_read_a_dockerfile_through_mcp(repo):
+def test_repo_devops_reads_the_exact_dockerfile_name_through_mcp(repo, monkeypatch):
     fake = repo({"Dockerfile": BAD_DOCKERFILE, "requirements.txt": "flask==3.0.0\n"})
     read = []
-    original = fake.read_file
-    repo_analyzer.read_file = lambda p: read.append(p) or original(p)
+    monkeypatch.setattr(repo_analyzer, "read_file", lambda p: read.append(p) or fake.read_file(p))
+    out = repo_analyzer.analyze_devops_files(FakeLLM())
+    assert read == ["Dockerfile", "requirements.txt"] and out["files_analyzed"] == 2
+    assert {r["kind"] for r in out["results"]} == {"dockerfile", "requirements"}
+
+
+def test_repo_devops_ignores_dockerfile_variants(repo, monkeypatch):
+    fake = repo({"Dockerfile.dev": BAD_DOCKERFILE, "Dockerfile.exe": "MZ", "requirements.txt": "flask==3.0.0\n"})
+    read = []
+    monkeypatch.setattr(repo_analyzer, "read_file", lambda p: read.append(p) or fake.read_file(p))
     out = repo_analyzer.analyze_devops_files(FakeLLM())
     assert read == ["requirements.txt"] and out["files_analyzed"] == 1
 
@@ -498,3 +506,13 @@ def test_our_own_ci_workflow_passes_the_devops_check_it_runs():
     assert main([str(workflow), str(requirements), "--fail-on", "high"]) == 0
     found = {f["rule"] for f in run_devops_checks(workflow.read_text(encoding="utf-8"), "workflow")[0]}
     assert not {"GH002", "GH005"} & found
+
+
+def test_dockerfile_password_never_reaches_the_model_but_is_still_reported():
+    text = "FROM python:3.11-slim\nENV DB_PASSWORD=valeur-de-demo-123\nUSER app\nHEALTHCHECK CMD true\n"
+    llm = FakeLLM()
+    out = run_pipeline("devops", text, "devops", "single_agent", llm)
+    assert "valeur-de-demo-123" not in llm.prompts[0]
+    assert any(f["rule"] == "DF008" for f in out["result"]["findings"])
+    assert any(step["step"] == "sanitize" for step in out["trace"])
+    assert out["needs_approval"] is True and out["approval_reasons"] == ["devops_blocking"]

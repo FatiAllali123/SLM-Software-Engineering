@@ -1,7 +1,7 @@
 """Lecture de fichiers sécurisée (lecture seule) pour le serveur MCP.
 
 Règles : tout reste DANS le dossier racine du projet (chemins résolus, liens symboliques compris),
-aucun chemin absolu ni lecteur Windows, fichiers sensibles exclus, seulement quelques extensions,
+aucun chemin absolu ni lecteur Windows, fichiers sensibles exclus, seulement quelques extensions (et le nom exact « Dockerfile »),
 taille limitée, secrets masqués dans le texte renvoyé, erreurs sans détail technique.
 """
 import os
@@ -12,6 +12,7 @@ from .security import SecretFilter
 MAX_BYTES = 100 * 1024          # 100 Ko par fichier
 MAX_ENTRIES = 200               # nombre de noms renvoyés par list_files
 ALLOWED_SUFFIXES = {".py", ".md", ".txt", ".rst", ".json", ".yaml", ".yml", ".toml"}
+ALLOWED_NAMES = {"dockerfile"}   # noms exacts sans extension (pas de Dockerfile.dev, pas de .exe)
 BLOCKED_DIRS = {".git", ".venv", "venv", "__pycache__", "node_modules", ".ssh", ".aws", "data"}
 BLOCKED_NAMES = {".env", ".env.local", ".netrc", "id_rsa", "id_ed25519", "credentials"}
 
@@ -59,7 +60,7 @@ def resolve_inside_root(relative: str, root: Path | None = None) -> Path:
 def safe_read_file(path: str, root: Path | None = None) -> str:
     root = (root or project_root()).resolve()
     candidate = resolve_inside_root(path, root)
-    if candidate.suffix.lower() not in ALLOWED_SUFFIXES:
+    if candidate.suffix.lower() not in ALLOWED_SUFFIXES and candidate.name.lower() not in ALLOWED_NAMES:
         raise AccessDenied()
     if not candidate.is_file():
         raise FileNotFoundError()

@@ -8,10 +8,10 @@ class SecretFilter:
     # Liste de motifs (Regex) pour détecter les secrets courants
     PATTERNS: ClassVar[list] = [
         # Mots de passe (ex: password = "mon_super_mot_de_passe")
-        (re.compile(r'(?i)(password|passwd|pwd)\s*=\s*["\']([^"\']+)["\']'), r'\1 = "[SECRET_MASQUÉ]"'),
+        (re.compile(r'(?i)(password|passwd|pwd)\s*=\s*["\'](?!\[SECRET)([^"\']+)["\']'), r'\1 = "[SECRET_MASQUÉ]"'),
         
         # Clés API (ex: api_key = "sk-1234567890abcdef")
-        (re.compile(r'(?i)(api_key|apikey|secret_key|access_token)\s*=\s*["\']([^"\']+)["\']'), r'\1 = "[SECRET_MASQUÉ]"'),
+        (re.compile(r'(?i)(api_key|apikey|secret_key|access_token)\s*=\s*["\'](?!\[SECRET)([^"\']+)["\']'), r'\1 = "[SECRET_MASQUÉ]"'),
         
         # Clés AWS (très spécifiques)
         (re.compile(r'(?i)(AKIA[0-9A-Z]{16})'), r'[SECRET_AWS_MASQUÉ]'),
@@ -32,6 +32,26 @@ class SecretFilter:
                     r'(?!(?:None|True|False)\b)([^\s"\'()\[\]{},;=]+)(?=[ \t]*(?:$|#))'),
          r'\1="[SECRET_MASQUÉ]"'),
         
+        # Secrets de fichiers de configuration, en clair et sans guillemets. Trois formes, toutes limitées au début de ligne
+        # pour ne pas toucher au code Python normal (token=compute(x), api_key=api_key, max_tokens=...).
+        # 1) Dockerfile : « ENV DB_PASSWORD=valeur » ou « ARG API_KEY=valeur ». La valeur ne doit pas être une
+        #    référence ($VAR, ${VAR}) ni déjà masquée.
+        (re.compile(r'(?im)^([ \t]*(?:ENV|ARG)[ \t]+\w*(?:password|passwd|pwd|secret|token|api_?key|access_?key|secret_?key|private_?key))='
+                    r'(?!["\']?(?:\$|\[SECRET|None\b|True\b|False\b))(?:"[^"\n]+"|\'[^\'\n]+\'|[^\s"\']+)'),
+         r'\1="[SECRET_MASQUÉ]"'),
+
+        # 2) Fichier .env ou export : « API_KEY=abcdef1234567890 » seul sur la ligne. Les noms secret/token/clé exigent une
+        #    valeur d'au moins 12 caractères contenant un chiffre (un nom de variable comme api_key=api_key n'est pas masqué).
+        (re.compile(r'(?im)^([ \t]*(?:export[ \t]+)?\w*(?:secret|token|api_?key|access_?key|secret_?key|private_?key))='
+                    r'(?=[^\s]*\d)([^\s"\'()\[\]{},;=$]{12,})(?=[ \t]*(?:$|#))'),
+         r'\1="[SECRET_MASQUÉ]"'),
+
+        # 3) YAML : « API_TOKEN: abcdef1234567890abcdef » (workflow, docker-compose). Même garde-fou : 16 caractères au moins,
+        #    avec un chiffre ; « ${{ secrets.X }} » et les références ne sont pas touchées.
+        (re.compile(r'(?im)^([ \t]*(?:-[ \t]+)?\w*(?:password|passwd|pwd|secret|token|api_?key|access_?key|secret_?key|private_?key)):[ \t]+'
+                    r'(?=[^\s#]*\d)([A-Za-z0-9_\-+/=.]{16,})(?=[ \t]*(?:#.*)?$)'),
+         r'\1: "[SECRET_MASQUÉ]"'),
+
         # Tokens Bearer / JWT
         (re.compile(r'(Bearer\s+[A-Za-z0-9\-._~+/]+=*)'), r'[SECRET_BEARER_MASQUÉ]'),
         

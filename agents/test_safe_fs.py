@@ -99,3 +99,30 @@ def test_list_files_is_capped(root):
     for i in range(safe_fs.MAX_ENTRIES + 50):
         (many / f"f{i:04d}.md").write_text("x", encoding="utf-8")
     assert len(safe_list_files("beaucoup", root).split("\n")) == safe_fs.MAX_ENTRIES
+
+
+def test_dockerfile_is_readable_and_its_secrets_are_masked(root):
+    (root / "Dockerfile").write_text("FROM python:3.11-slim\nENV API_KEY=abcdef1234567890abcdef\n", encoding="utf-8")
+    text = safe_read_file("Dockerfile", root)
+    assert "FROM python:3.11-slim" in text
+    assert "abcdef1234567890abcdef" not in text
+
+
+def test_files_that_only_look_like_a_dockerfile_are_refused(root):
+    (root / "Dockerfile.exe").write_bytes(b"MZ")
+    with pytest.raises(AccessDenied):
+        safe_read_file("Dockerfile.exe", root)
+
+
+@pytest.mark.parametrize("name", ["Dockerfile.dev", "Dockerfile.prod", "MonDockerfile", "Dockerfile2"])
+def test_only_the_exact_dockerfile_name_is_allowed(root, name):
+    (root / name).write_text("FROM python:3.11-slim\n", encoding="utf-8")
+    with pytest.raises(AccessDenied):
+        safe_read_file(name, root)
+
+
+def test_dockerfile_is_listed_and_the_exact_name_is_case_insensitive(root):
+    (root / "Dockerfile").write_text("FROM python:3.11-slim\n", encoding="utf-8")
+    assert "Dockerfile" in safe_list_files(".", root).split("\n")
+    (root / "src" / "dockerfile").write_text("FROM python:3.11-slim\n", encoding="utf-8")
+    assert safe_read_file("src/dockerfile", root).startswith("FROM")
