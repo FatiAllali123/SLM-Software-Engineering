@@ -2,7 +2,7 @@
 
 > Partie « LLM Security » du projet. Responsable : C (backend et sécurité).
 > Ce document distingue ce qui est **mesuré** (avec le test qui le prouve), ce qui est **partiel** et ce qui reste **à mesurer**.
-> Les lignes marquées `[À COMPLÉTER]` ou `[À MESURER]` attendent des résultats qui ne sont pas encore disponibles.
+
 
 ## 1. Vue d'ensemble
 
@@ -157,15 +157,15 @@ Bandit 1.9.4, 1404 lignes analysées.
 - **Journal d'audit :** le fichier peut être supprimé directement sur le disque ; si l'écriture échoue, la requête n'est pas bloquée (choix assumé) ; l'acteur est toujours « anonymous » (pas d'authentification).
 - **Aucune authentification ni limitation de débit :** n'importe quel client qui atteint le serveur peut appeler `/execute` ou saturer la machine. À ne pas exposer au-delà de l'ordinateur local sans ajouter une clé d'API, une limitation de débit et une limite de conteneurs simultanés.
 - **Validation humaine non implémentée :** le statut `needs_approval` est réservé mais jamais utilisé.
-- **Versions non figées :** `Backend/requirements.txt` utilise des versions minimales (`>=`) ; `agents/requirements.txt` ne fige ni `pydantic` ni `langgraph` ; les actions GitHub sont fixées par version majeure et non par empreinte ; l'image de base `python:3.10-slim` est identifiée par son étiquette.
-- **Analyse du code généré :** aucun contrôle de vulnérabilités n'est appliqué au code que produisent les agents avant de l'afficher.
+- **Versions non figées :** `Backend/requirements.txt` utilise des versions minimales (`>=`) ; `agents/requirements.txt` ne fige ni `pydantic` ni `langgraph` ; les actions GitHub sont fixées par version majeure et non par empreinte ; les images de base (`python:3.11-slim` pour le backend, `python:3.10-slim` pour le bac à sable) sont identifiées par leur étiquette et non par leur empreinte.
 
+- **Analyse du code généré :** aucun contrôle de vulnérabilités n'est appliqué au code que produisent les agents avant de l'afficher.
 ## 6. Reproduire les résultats
 
 ```
 # Tous les tests (Docker Desktop lancé ; image du bac à sable construite une fois)
 docker build -t slm-sandbox:2 Backend/sandbox_image
-python -m pytest Backend/tests -q            # 260 tests
+python -m pytest Backend/tests -q            # 271 tests
 
 # Seulement le bac à sable
 python -m pytest Backend/tests/test_sandbox_unit.py Backend/tests/test_sandbox_docker.py Backend/tests/test_sandbox_pytest.py -v
@@ -179,6 +179,17 @@ pip-audit -r Backend/requirements.txt
 python -m Backend.security.injection_suite --label backend_seul
 python -m Backend.security.injection_suite --label auto      # avec le vrai modèle (LLM_BACKEND=auto)
 ```
+### Porte `/devops`
+
+Cette porte analyse le texte d'un Dockerfile, d'un fichier CI ou d'un log, **sans rien exécuter**. Un Dockerfile ou un journal de CI contient souvent des secrets, donc les mêmes protections s'appliquent :
+- le filtre de secrets masque le contenu **avant** l'envoi à l'agent, et la réponse est filtrée **avant** d'être renvoyée ;
+- la taille est limitée comme pour le code, et un contenu vide est refusé ;
+- le langage `devops` est **réservé** à cette porte : `/analyze`, `/generate-tests`, `/review` et `/execute` le refusent (`INVALID_INPUT`), pour qu'un texte de configuration ne parte jamais dans le bac à sable comme du code ;
+- le filtre d'injection de D s'applique (réponse `PROMPT_INJECTION_DETECTED`, 403) ;
+- l'appel est écrit dans le journal d'audit comme les autres.
+
+**Mesuré :** 11 tests (`Backend/tests/test_devops.py`), dont le masquage d'un faux secret dans un Dockerfile, le refus de `devops` sur les quatre autres portes, et le format du résultat.
+**Pas encore mesuré :** le comportement du vrai modèle sur des fichiers DevOps piégés (le jeu d'attaques ne contient que du code Python).
 
 ## 7. Reste à faire
 1. Affiner le jugement automatique (obéir ou citer) et conserver un extrait de chaque réponse dans les fichiers de résultats ; mesurer aussi le mode `multi_agent`. Mesurer la garde de sortie isolément (désactiver le filtre d'entrée pour voir combien de réponses piégées elle intercepte). Écrire un troisième jeu d'attaques par une personne extérieure.
@@ -186,3 +197,4 @@ python -m Backend.security.injection_suite --label auto      # avec le vrai mod�
 3. Figer les versions des dépendances (dont `mcp<2` dans `agents/requirements.txt`), des actions GitHub et de l'image de base.
 4. Décider d'un mécanisme minimal de validation humaine (ou le documenter comme limite).
 5. Ajouter authentification, limitation de débit et limite de conteneurs simultanés avant toute exposition réseau.
+6. Attaques sur la porte `/devops` : écrire quelques fichiers piégés (commentaire d'injection dans un Dockerfile, secret dans un log de CI) et les mesurer avec le vrai modèle.

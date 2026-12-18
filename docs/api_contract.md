@@ -1,7 +1,7 @@
 # Contrat d'API du backend (v1.0)
 
-> **Statut : proposé, en attente du « OK » de B et D.**
-> **Responsable du document : Fati (rôle C, backend et sécurité).**
+> **Statut : v1.1, implémenté dans le backend.** La route `/devops` a été ajoutée à la demande de D.
+> **Responsable du document : Fatima-Ezzahra (rôle C, backend et sécurité).**
 > Toute modification passe par une pull request qui modifie ce fichier, avec une ligne ajoutée au [journal des changements](#12-journal-des-changements).
 
 ## 1. Pourquoi ce document
@@ -11,7 +11,7 @@ Ce contrat fixe **ce que chacun doit offrir et recevoir**, pour que A, B, C et D
 
 | Rôle | Dossier | Ce qu'il doit respecter dans ce contrat |
 |---|---|---|
-| **C** (backend et sécurité) | `backend/` | Sections 3 à 8 : portes, formats JSON, erreurs, sécurité |
+| **C** (backend et sécurité) | `Backend/` | Sections 3 à 8 : portes, formats JSON, erreurs, sécurité |
 | **B** (service du modèle et évaluation) | `models/` | Section 9 : `LLMClient` |
 | **D** (agents) | `agents/` | Section 10 : `run_pipeline` et section 11 : `mode` |
 | **A** (fine-tuning) | `finetuning/` | Fournit le modèle fine-tuné que B branche derrière `LLMClient` |
@@ -22,7 +22,7 @@ Ce contrat fixe **ce que chacun doit offrir et recevoir**, pour que A, B, C et D
 Client (futur écran React, ou page /docs de FastAPI)
         │  requête JSON
         ▼
-backend/  (C)  ── filtre de secrets ── validation ── journal d'audit
+Backend/  (C)  ── filtre de secrets ── validation ── journal d'audit
         │
         ├── /analyze, /generate-tests, /review
         │        └── agents.run_pipeline(...)            (D)
@@ -40,7 +40,7 @@ backend/  (C)  ── filtre de secrets ── validation ── journal d'audit
 | `POST` | `/generate-tests` | Générer des tests unitaires | Oui |
 | `POST` | `/review` | Faire une revue de code | Oui |
 | `POST` | `/execute` | Exécuter du code dans le bac à sable | Non |
-
+| `POST` | `/devops` | Analyser un Dockerfile, un fichier CI ou un log (sans exécuter quoi que ce soit) | Oui |
 ## 4. Format de la requête
 
 Pour `/analyze`, `/generate-tests`, `/review` :
@@ -76,6 +76,18 @@ Pour `/execute` :
 | `timeout_s` | nombre | non | De 1 jusqu'au maximum de la section 8 | 10 |
 
 Le champ `mode` est ignoré par `/execute` et `/health`.
+
+Pour `/devops` :
+
+```json
+{
+  "code": "FROM python:3.11-slim\nRUN pip install flask\n",
+  "language": "devops",
+  "mode": "single_agent"
+}
+```
+
+Le champ `code` contient le texte du fichier (Dockerfile, workflow CI, log). `language` ne peut valoir que `devops` (c'est aussi sa valeur par défaut). À l'inverse, `devops` est **refusé** sur toutes les autres portes (`INVALID_INPUT`). La taille maximale et le filtre de secrets sont les mêmes que pour le code.
 
 ## 5. Format de la réponse (enveloppe commune)
 
@@ -113,7 +125,7 @@ Le champ `mode` est ignoré par `/execute` et `/health`.
 | `result` | Contenu selon la porte (section 5.1). `null` si `status` n'est pas `ok`. |
 | `metrics` | Mesures utilisées par l'évaluation et le LLMOps. `null` pour `/execute`. |
 | `error` | `null` si tout va bien, sinon `{"code": "...", "message": "..."}` (section 6). |
-
+| `task` | `analyze`, `generate_tests`, `review`, `execute` ou `devops`. |
 ### 5.1 Contenu de `result` selon la porte
 
 **`/analyze`**
@@ -152,6 +164,24 @@ Le champ `mode` est ignoré par `/execute` et `/health`.
 ```
 - `verdict` : `approve`, `approve_with_comments` ou `request_changes`.
 
+
+**`/devops`**
+```json
+{
+  "kind": "dockerfile",
+  "findings": [
+    {"severity": "medium", "message": "L'image tourne en root"}
+  ],
+  "verdict": "warning",
+  "summary": "1 point à corriger avant déploiement"
+}
+```
+- `kind` : type de fichier reconnu par l'agent.
+- `findings` : liste de remarques. Le format exact d'une remarque est défini par l'agent DevOps de D.
+- `verdict` : texte choisi par l'agent (valeurs exactes à confirmer avec D).
+- `stats` (optionnel) : chiffres ajoutés par l'agent. D'autres champs peuvent aussi être conservés tels quels.
+
+
 **`/execute`**
 ```json
 {
@@ -170,7 +200,7 @@ Le champ `mode` est ignoré par `/execute` et `/health`.
 ```json
 {"status": "ok", "version": "1.0", "llm_backend": "stub"}
 ```
-`llm_backend` vaut `stub` ou `real`.
+`llm_backend` vaut la valeur de la variable `LLM_BACKEND` (par exemple `stub` ou `auto`).
 
 ## 6. Erreurs
 
@@ -189,13 +219,14 @@ Une erreur renvoie la même enveloppe avec `status: "error"` (ou `"blocked"`), `
 
 | Code d'erreur | Statut HTTP | Sens |
 |---|---|---|
-| `INVALID_INPUT` | 400 | Requête mal formée (champ manquant, mauvais type, `mode` inconnu) |
+| `INVALID_INPUT` | 400 | Requête mal formée (champ manquant, mauvais type, `mode` inconnu) ou language: "devops" sur une porte autre que /devops|
 | `UNSUPPORTED_LANGUAGE` | 400 | Langage autre que `python` |
 | `CODE_TOO_LARGE` | 413 | Code plus grand que la limite |
 | `TOOL_NOT_ALLOWED` | 403 | Un agent a demandé un outil absent de la liste blanche (`status: "blocked"`) |
 | `SANDBOX_ERROR` | 500 | Le bac à sable n'a pas pu démarrer ou a échoué |
 | `MODEL_ERROR` | 502 | `LLMClient` a échoué ou n'a pas répondu |
 | `INTERNAL_ERROR` | 500 | Erreur inattendue |
+| `PROMPT_INJECTION_DETECTED` | 403 | Le filtre d'injection de D a bloqué le contenu (`status: "blocked"`, message fixe) |
 
 Règles :
 - Le backend ne renvoie **jamais** une trace d'erreur Python brute à l'utilisateur.
@@ -212,7 +243,7 @@ Règles :
 
 ## 8. Limites et configuration par défaut
 
-> **À confirmer avec D.** Ces valeurs sont dans `backend/app/config.py`, donc faciles à changer.
+> **À confirmer avec D.** Ces valeurs sont dans `Backend/app/config.py`, donc faciles à changer.
 
 | Paramètre | Valeur par défaut |
 |---|---|
@@ -220,14 +251,14 @@ Règles :
 | Temps maximal d'exécution | 10 secondes |
 | Mémoire maximale du bac à sable | 256 Mo |
 | Réseau dans le bac à sable | Aucun |
-| Outils autorisés pour les agents | `analyze_code`, `generate_tests`, `review_code`, `execute_code` |
-| Choix du modèle | Variable d'environnement `LLM_BACKEND` : `stub` (défaut) ou `real` |
+| Outils autorisés pour les agents | `analyze_code`, `generate_tests`, `review_code`, `execute_code`, `devops_check` |
+| Choix du modèle | Variable d'environnement `LLM_BACKEND` : `stub` (défaut) ou `auto` (voir `models/factory.py`) |
 
 ## 9. `LLMClient` (à implémenter par B)
 
 Le backend et les agents n'appellent **jamais** le modèle directement : ils passent par `LLMClient`. Ainsi, on peut remplacer le faux modèle par le vrai (de base, fine-tuné, fp16 ou nf4) sans toucher au reste.
 
-**Emplacement proposé :** `models/llm_client.py`
+**Emplacement réel :** `models/factory.py` (fonction `get_llm_client`) et `llm/backends/`.
 
 ```python
 from dataclasses import dataclass
@@ -270,7 +301,7 @@ Le backend appelle les agents par une **simple fonction Python importée** (pas 
 
 ```python
 def run_pipeline(
-    task: str,       # "analyze", "generate_tests" ou "review"
+    task: str,       # "analyze", "generate_tests", "review" ou "devops". Et language : # "python", ou "devops" pour la tâche devops.
     code: str,       # code déjà filtré par le backend
     language: str,   # "python"
     mode: str,       # "single_agent" ou "multi_agent"
@@ -318,6 +349,7 @@ Ce champ permet de comparer les deux configurations sur **le même jeu de tâche
 | Version | Date | Changement | Auteur |
 |---|---|---|---|
 | 1.0 | 18/11/2026 | Première version proposée | C |
+| 1.1 | 18/12/2026 | Ajout de `/devops`, erreur `PROMPT_INJECTION_DETECTED`, outil `devops_check` | C |
 
 ## 13. Validation
 
