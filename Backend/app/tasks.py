@@ -5,4 +5,5 @@ TASK_BY_PATH = {
     "/generate-tests": "generate_tests",
     "/review": "review",
     "/execute": "execute",
+    "/devops": "devops",
 }

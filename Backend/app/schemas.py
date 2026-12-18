@@ -5,11 +5,11 @@ Si le contrat change, on modifie ce fichier.
 import uuid
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 Mode = Literal["single_agent", "multi_agent"]
 Status = Literal["ok", "error", "blocked", "needs_approval"]
-Task = Literal["analyze", "generate_tests", "review", "execute"]
+Task = Literal["analyze", "generate_tests", "review", "execute", "devops"]
 Severity = Literal["low", "medium", "high"]
 
 
@@ -24,15 +24,40 @@ class TaskRequest(BaseModel):
     code: str
     language: str = "python"
     mode: Mode = "single_agent"
-
+    @field_validator("language")
+    @classmethod
+    def _devops_reserve(cls, v: str) -> str:
+        if v.strip().lower() == "devops":
+            raise ValueError("langage reserve")
+        return v
 
 class ExecuteRequest(BaseModel):
     """Pour /execute."""
     code: str
     language: str = "python"
     timeout_s: Optional[int] = Field(default=None, ge=1)
+    @field_validator("language")
+    @classmethod
+    def _devops_reserve(cls, v: str) -> str:
+        if v.strip().lower() == "devops":
+            raise ValueError("langage reserve")
+        return v
 
+class DevopsRequest(BaseModel):
+    """Pour /devops : le contenu d'un Dockerfile, d'un fichier CI ou d'un log."""
+    code: str
+    language: Literal["devops"] = "devops"
+    mode: Mode = "single_agent"
 
+class DevopsResult(BaseModel):
+    """Résultat de l'agent DevOps. Les champs en plus sont conservés."""
+    model_config = {"extra": "allow"}
+    kind: str = ""
+    verdict: str
+    findings: list[Any] = Field(default_factory=list)
+    summary: str
+    stats: Optional[dict[str, Any]] = None
+    
 # ---------- Contenu de "result" (section 5.1 du contrat) ----------
 class Issue(BaseModel):
     line: Optional[int] = None

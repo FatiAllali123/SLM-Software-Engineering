@@ -9,7 +9,7 @@ from .errors import AppError
 
 def validate_code(code: str, language: str, settings: Settings) -> None:
     """Lève une AppError si le langage, la taille ou le contenu du code est refusé."""
-    if language not in settings.supported_languages:
+    if language != "devops" and language not in settings.supported_languages:
         raise AppError("UNSUPPORTED_LANGUAGE", "Seul le langage python est accepté.")
     if not code.strip():
         raise AppError("INVALID_INPUT", "Le code ne doit pas être vide.")

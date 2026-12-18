@@ -14,7 +14,7 @@ from pydantic import ValidationError
 
 from ..config import get_settings
 from ..errors import AppError
-from ..schemas import AnalyzeResult, GenerateTestsResult, Metrics, ReviewResult
+from ..schemas import AnalyzeResult, DevopsResult, GenerateTestsResult, Metrics, ReviewResult
 from .loader import load_optional
 
 logger = logging.getLogger("backend.adapters.pipeline")
@@ -23,6 +23,7 @@ RESULT_MODELS = {
     "analyze": AnalyzeResult,
     "generate_tests": GenerateTestsResult,
     "review": ReviewResult,
+    "devops": DevopsResult,
 }
 
 
@@ -80,6 +81,13 @@ def _fake_pipeline(task: str, code: str, language: str, mode: str, llm) -> dict:
                           "message": "Réponse fictive : le vrai pipeline n'est pas branché."}],
             "verdict": "approve_with_comments",
             "summary": "Revue fictive",
+        },
+        "devops": {
+            "kind": "dockerfile",
+            "findings": [{"severity": "low",
+                          "message": "Réponse fictive : le vrai pipeline n'est pas branché."}],
+            "verdict": "warning",
+            "summary": "Analyse DevOps fictive",
         },
     }
     step = {"agent": "fake", "step": task, "input_tokens": response.input_tokens,
