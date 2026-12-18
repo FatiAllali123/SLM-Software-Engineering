@@ -48,3 +48,5 @@ test_salma_stub.py
 # ============================================================
 .DS_Store
 Thumbs.db
+# Environnement local de Salma
+mon_env/
