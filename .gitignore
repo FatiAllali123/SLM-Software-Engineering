@@ -1,4 +1,3 @@
-
 # ============================================================
 # Python
 # ============================================================
@@ -7,59 +6,53 @@ __pycache__/
 *.so
 
 # ============================================================
-# Virtual environments
+# Environnements virtuels
 # ============================================================
 venv/
 .venv/
 env/
 ENV/
-mon_env/
 
 # ============================================================
-# Caches
+# Caches (tests, linting, notebooks)
 # ============================================================
 .pytest_cache/
 .ruff_cache/
-.mypy_cache/
 .ipynb_checkpoints/
+.mypy_cache/
 
 # ============================================================
-# Generated results and logs
+# Résultats et logs (générés à l'exécution)
 # ============================================================
 /results/
 logs/
 logs_test/
 
 # ============================================================
-# Environment variables and secrets
+# Fichiers de test temporaires (ne doivent pas être versionnés)
+# ============================================================
+test_contrat_fati.py
+test_salma_interface.py
+test_salma_stub.py
+
+# ============================================================
+# Variables d'environnement et secrets
 # ============================================================
 .env
-.env.*
+.env.local
 *.key
 *.pem
 
 # ============================================================
-# Databases
-# ============================================================
-*.db
-*.sqlite
-*.sqlite3
-
-# ============================================================
-# Model weights and checkpoints
-# ============================================================
-*.safetensors
-*.pt
-*.pth
-*.ckpt
-
-# ============================================================
-# Hugging Face cache
-# ============================================================
-.cache/huggingface/
-
-# ============================================================
-# Operating system
+# Système d'exploitation
 # ============================================================
 .DS_Store
 Thumbs.db
+# Environnement local de Salma
+mon_env/
+
+# Poids de modeles (volumineux) : jamais versionnes par erreur
+*.safetensors
+safetensors/
+# Exception : adaptateur Run 1 du projet (deja suivi)
+!finetuning/adapters/adapter_model.safetensors
