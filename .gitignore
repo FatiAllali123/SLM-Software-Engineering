@@ -50,3 +50,9 @@ test_salma_stub.py
 Thumbs.db
 # Environnement local de Salma
 mon_env/
+
+# Poids de modeles (volumineux) : jamais versionnes par erreur
+*.safetensors
+safetensors/
+# Exception : adaptateur Run 1 du projet (deja suivi)
+!finetuning/adapters/adapter_model.safetensors
