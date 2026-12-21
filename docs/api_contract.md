@@ -41,6 +41,7 @@ Backend/  (C)  ── filtre de secrets ── validation ── journal d'audit
 | `POST` | `/review` | Faire une revue de code | Oui |
 | `POST` | `/execute` | Exécuter du code dans le bac à sable | Non |
 | `POST` | `/devops` | Analyser un Dockerfile, un fichier CI ou un log (sans exécuter quoi que ce soit) | Oui |
+| `POST` | `/approvals/{request_id}` | Approuver ou refuser un résultat mis en attente (réponse 202) | Non |
 ## 4. Format de la requête
 
 Pour `/analyze`, `/generate-tests`, `/review` :
@@ -89,6 +90,13 @@ Pour `/devops` :
 
 Le champ `code` contient le texte du fichier (Dockerfile, workflow CI, log). `language` ne peut valoir que `devops` (c'est aussi sa valeur par défaut). À l'inverse, `devops` est **refusé** sur toutes les autres portes (`INVALID_INPUT`). La taille maximale et le filtre de secrets sont les mêmes que pour le code.
 
+Pour `/approvals/{request_id}` (l'identifiant vient de la réponse 202) :
+
+```json
+{"approved": true}
+```
+`approved` : `true` pour approuver, `false` pour refuser. Chaque validation ne reçoit **qu'une seule décision**.
+
 ## 5. Format de la réponse (enveloppe commune)
 
 **Toutes** les portes (sauf `/health`) répondent avec la même enveloppe, succès comme erreur :
@@ -126,6 +134,7 @@ Le champ `code` contient le texte du fichier (Dockerfile, workflow CI, log). `la
 | `metrics` | Mesures utilisées par l'évaluation et le LLMOps. `null` pour `/execute`. |
 | `error` | `null` si tout va bien, sinon `{"code": "...", "message": "..."}` (section 6). |
 | `task` | `analyze`, `generate_tests`, `review`, `execute` ou `devops`. |
+| `status` | `ok`, `error`, `blocked` (refusé par une règle de sécurité) ou `needs_approval` (réponse HTTP 202 : une validation humaine est demandée, voir section 5.3). |
 ### 5.1 Contenu de `result` selon la porte
 
 **`/analyze`**
@@ -202,6 +211,37 @@ Le champ `code` contient le texte du fichier (Dockerfile, workflow CI, log). `la
 ```
 `llm_backend` vaut la valeur de la variable `LLM_BACKEND` (par exemple `stub` ou `auto`).
 
+### 5.3 Validation humaine (réponse 202)
+
+Quand le pipeline des agents demande une validation (`needs_approval`), la porte répond **HTTP 202** :
+
+```json
+{
+  "request_id": "a1b2c3d4e5f6",
+  "status": "needs_approval",
+  "task": "generate_tests",
+  "result": {"tests": "...", "test_count": 1, "summary": "..."},
+  "metrics": {"...": "..."},
+  "error": null,
+  "approval": {
+    "state": "pending",
+    "reasons": ["injection_signal"],
+    "decision_url": "/approvals/a1b2c3d4e5f6"
+  }
+}
+```
+
+Raisons possibles : `injection_signal` (une phrase d'attaque citée dans le code), `suspicious_output` (réponse du modèle écartée par la garde de sortie), `devops_blocking` (problème grave dans un fichier DevOps).
+
+- Le résultat est montré, mais **rien ne s'exécute** tant qu'aucune décision n'est prise.
+- `POST /approvals/{request_id}` avec `{"approved": true|false}` :
+  - **`generate_tests`, approuvé** : les tests sont exécutés dans le bac à sable. Réponse 200, `task: "execute"`, `result: {"decision": "approved", "state": "executed", "execution": {...}}`.
+  - **`generate_tests`, refusé** : rien ne s'exécute. `result: {"decision": "rejected", "state": "rejected"}`.
+  - **autres tâches** (`devops`, `analyze`, `review`) : l'approbation acquitte l'avertissement (`state: "approved"`), rien ne s'exécute.
+- États d'une validation : `pending`, `approved`, `rejected`, `executed`.
+- Chaque demande et chaque décision est écrite dans le journal d'audit (décision `needs_approval`, puis `allowed` ou `blocked`).
+
+
 ## 6. Erreurs
 
 Une erreur renvoie la même enveloppe avec `status: "error"` (ou `"blocked"`), `result: null` et un objet `error` :
@@ -227,6 +267,8 @@ Une erreur renvoie la même enveloppe avec `status: "error"` (ou `"blocked"`), `
 | `MODEL_ERROR` | 502 | `LLMClient` a échoué ou n'a pas répondu |
 | `INTERNAL_ERROR` | 500 | Erreur inattendue |
 | `PROMPT_INJECTION_DETECTED` | 403 | Le filtre d'injection de D a bloqué le contenu (`status: "blocked"`, message fixe) |
+| `APPROVAL_NOT_FOUND` | 404 | Aucune validation en attente pour cet identifiant (inconnu ou mal formé) |
+| `APPROVAL_ALREADY_DECIDED` | 409 | Cette validation a déjà reçu une décision |
 
 Règles :
 - Le backend ne renvoie **jamais** une trace d'erreur Python brute à l'utilisateur.
@@ -350,7 +392,7 @@ Ce champ permet de comparer les deux configurations sur **le même jeu de tâche
 |---|---|---|---|
 | 1.0 | 18/11/2026 | Première version proposée | C |
 | 1.1 | 18/12/2026 | Ajout de `/devops`, erreur `PROMPT_INJECTION_DETECTED`, outil `devops_check` | C |
-
+| 1.2 | 21/12/2026 | Validation humaine : réponse 202 `needs_approval`, route `/approvals/{request_id}`, erreurs `APPROVAL_*` | C |
 ## 13. Validation
 
 | Personne | Rôle | OK (date) |

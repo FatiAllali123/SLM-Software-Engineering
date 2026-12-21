@@ -7,6 +7,8 @@
 - Panne du modèle pendant le pipeline  -> MODEL_ERROR.
 """
 import logging
+import inspect
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -32,6 +34,8 @@ class TaskOutcome:
     result: dict
     metrics: Metrics
     trace: list = field(default_factory=list)   # servira au journal d'audit (étape 2)
+    needs_approval: bool = False
+    approval_reasons: list = field(default_factory=list)
 
 
 class _GuardedLLM:
@@ -129,12 +133,32 @@ def _is_invalid_input_error(exc: Exception) -> bool:
     return any(cls.__name__ == "AgentInvalidInputError" for cls in type(exc).__mro__)
 
 
+_REASON = re.compile(r"^[a-z_]{1,40}$")
+
+
+def _clean_reasons(value) -> list:
+    """Garde seulement des mots simples (injection_signal, devops_blocking...) : jamais de texte libre."""
+    if not isinstance(value, list):
+        return []
+    return [r for r in value if isinstance(r, str) and _REASON.match(r)][:5]
+
+
+def _accepts(runner, name: str) -> bool:
+    try:
+        return name in inspect.signature(runner).parameters
+    except (TypeError, ValueError):
+        return False
+    
 def run_task(task: str, code: str, language: str, mode: str, llm) -> TaskOutcome:
     guarded = _GuardedLLM(llm)
     runner = _load_runner()
 
+    kwargs = dict(task=task, code=code, language=language, mode=mode, llm=guarded)
+    if _accepts(runner, "repair_rounds"):
+        kwargs["repair_rounds"] = 0   # D : aucune exécution pendant l'appel, elle attend l'approbation
+
     try:
-        raw = runner(task=task, code=code, language=language, mode=mode, llm=guarded)
+        raw = runner(**kwargs)
     except AppError:
         raise
     except Exception as exc:
@@ -172,4 +196,7 @@ def run_task(task: str, code: str, language: str, mode: str, llm) -> TaskOutcome
         mode=mode,
     )
     trace = raw.get("trace") if isinstance(raw.get("trace"), list) else []
-    return TaskOutcome(result=result, metrics=metrics, trace=trace)
+    needs_approval = raw.get("needs_approval") is True
+    reasons = _clean_reasons(raw.get("approval_reasons")) if needs_approval else []
+    return TaskOutcome(result=result, metrics=metrics, trace=trace,
+                       needs_approval=needs_approval, approval_reasons=reasons)

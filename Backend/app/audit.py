@@ -126,7 +126,11 @@ def set_error(request: Request, code: str) -> None:
     decision = "blocked" if code in BLOCKED_CODES else "error"
     request.state.audit_outcome = (decision, code)
 
-
+def set_needs_approval(request: Request, reasons) -> None:
+    """Appelée quand le pipeline demande une validation humaine : la décision du journal devient needs_approval."""
+    reason = "needs_approval:" + ",".join(reasons) if reasons else "needs_approval"
+    request.state.audit_outcome = ("needs_approval", reason)
+    
 # ---------- Le middleware : écrit la ligne après chaque appel d'une porte ----------
 async def _write(request: Request, start: float, decision: str, reason: str) -> None:
     try:

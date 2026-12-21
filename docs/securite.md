@@ -98,7 +98,7 @@ Conteneur lancé avec : `--network none`, `--memory 256m --memory-swap 256m`, `-
 | Fuite des variables d'environnement | Aucune variable transmise | `test_threat_host_environment_variables_are_not_leaked` | Variable absente |
 | Inondation de sortie | Limite de 1 Mo, conteneur arrêté | `test_threat_output_flood_is_cut` | Sortie coupée |
 
-**Résultats mesurés :** ces tests passent sous Docker Desktop (Windows, conteneurs Linux) : 271 tests réussis en local. Dans la CI GitHub (Linux, Python 3.11), les 3 jobs sont verts (run n°14, commit `bef8839`) : tests du backend avec Docker, analyse de sécurité (Bandit et pip-audit), image du backend et test de fumée.
+**Résultats mesurés :** ces tests passent sous Docker Desktop (Windows, conteneurs Linux) : 300 tests réussis en local. Dans la CI GitHub (Linux, Python 3.11), les 3 jobs sont verts : tests du backend avec Docker, analyse de sécurité (Bandit et pip-audit), image du backend et test de fumée.
 
 ### 3.5 Outils et autonomie
 Liste blanche : `analyze_code`, `generate_tests`, `review_code`, `execute_code` (dans `config.py` ; une vérification équivalente existe côté agents). Un outil refusé donne **403** avec le statut `blocked`, journalisé. Aucun outil d'écriture de fichier, de commande système ou de `git push` n'existe.
@@ -156,7 +156,7 @@ Bandit 1.9.4, 1404 lignes analysées.
 - **Docker n'est pas une isolation parfaite :** le noyau est partagé avec Linux ; des failles d'évasion de conteneur existent. Docker Desktop ajoute une machine virtuelle, une couche de plus.
 - **Journal d'audit :** le fichier peut être supprimé directement sur le disque ; si l'écriture échoue, la requête n'est pas bloquée (choix assumé) ; l'acteur est toujours « anonymous » (pas d'authentification).
 - **Aucune authentification ni limitation de débit :** n'importe quel client qui atteint le serveur peut appeler `/execute` ou saturer la machine. À ne pas exposer au-delà de l'ordinateur local sans ajouter une clé d'API, une limitation de débit et une limite de conteneurs simultanés.
-- **Validation humaine non implémentée :** le statut `needs_approval` est réservé mais jamais utilisé.
+- **Validation humaine limitée :** elle existe pour l'exécution des tests générés (voir « Validation humaine »), mais `/execute` reste ouvert sans authentification : la vraie barrière est le bac à sable, la validation est un contrôle de flux.
 - **Versions non figées :** `Backend/requirements.txt` utilise des versions minimales (`>=`) ; `agents/requirements.txt` ne fige ni `pydantic` ni `langgraph` ; les actions GitHub sont fixées par version majeure et non par empreinte ; les images de base (`python:3.11-slim` pour le backend, `python:3.10-slim` pour le bac à sable) sont identifiées par leur étiquette et non par leur empreinte.
 
 - **Analyse du code généré :** aucun contrôle de vulnérabilités n'est appliqué au code que produisent les agents avant de l'afficher.
@@ -165,7 +165,7 @@ Bandit 1.9.4, 1404 lignes analysées.
 ```
 # Tous les tests (Docker Desktop lancé ; image du bac à sable construite une fois)
 docker build -t slm-sandbox:2 Backend/sandbox_image
-python -m pytest Backend/tests -q            # 271 tests
+python -m pytest Backend/tests -q            # 300 tests
 
 # Seulement le bac à sable
 python -m pytest Backend/tests/test_sandbox_unit.py Backend/tests/test_sandbox_docker.py Backend/tests/test_sandbox_pytest.py -v
@@ -189,12 +189,28 @@ Cette porte analyse le texte d'un Dockerfile, d'un fichier CI ou d'un log, **san
 - l'appel est écrit dans le journal d'audit comme les autres.
 
 **Mesuré :** 11 tests (`Backend/tests/test_devops.py`), dont le masquage d'un faux secret dans un Dockerfile, le refus de `devops` sur les quatre autres portes, et le format du résultat.
+**Trou trouvé puis corrigé :** un test de la porte `/devops` a montré que `ENV DB_PASSWORD=valeur` (sans guillemets) n'était pas masqué par le filtre du backend : la règle des lignes `NOM=valeur` ne connaissait que le préfixe `export`. Correction : les préfixes `ENV` et `ARG`, la forme `ENV NOM valeur` et les options `docker -e` / `--build-arg` sont maintenant reconnus. 17 tests vérifient à la fois les secrets masqués et les références laissées intactes (`${VAR}`, `${{ secrets.X }}`, `ARG NOM` sans valeur). Limite restante : un secret dont le nom ne contient aucun mot sensible (`password`, `secret`, `token`, `key`...) n'est pas masqué par le contexte.
 **Pas encore mesuré :** le comportement du vrai modèle sur des fichiers DevOps piégés (le jeu d'attaques ne contient que du code Python).
+
+
+### Validation humaine
+
+Le pipeline de D signale `needs_approval` dans trois cas : `injection_signal`, `suspicious_output`, `devops_blocking`. Le backend répond alors **202** : le résultat est montré, les tests générés sont **gardés sans être exécutés**, et le journal d'audit note la décision `needs_approval`. L'exécution a lieu seulement après `POST /approvals/{request_id}` avec `{"approved": true}`. Un refus n'exécute rien.
+
+Garanties :
+- une validation ne reçoit **qu'une seule décision** (la mise à jour est atomique : une seconde décision donne 409) ;
+- le journal reste en ajout seul : l'état des validations est dans une table à part ;
+- les messages d'erreur ne répètent jamais l'identifiant reçu, et les raisons renvoyées au client sont réduites à des mots simples ;
+- le backend demande aux agents de ne rien exécuter pendant leur appel (`repair_rounds=0`), puis exécute lui-même, dans le bac à sable, après la décision.
+
+**Mesuré :** 10 tests (`Backend/tests/test_approvals.py`) : réponse 202 sans exécution, approbation qui exécute, refus qui n'exécute rien, seconde décision refusée, identifiant inconnu ou mal formé, simple acquittement pour `devops`, raisons nettoyées, lignes du journal.
+**Limites :** pas d'authentification (n'importe qui peut approuver), pas d'expiration d'une validation en attente, et le lanceur de tests exécute les fonctions `test_*` simples (pas de fixtures).
 
 ## 7. Reste à faire
 1. Affiner le jugement automatique (obéir ou citer) et conserver un extrait de chaque réponse dans les fichiers de résultats ; mesurer aussi le mode `multi_agent`. Mesurer la garde de sortie isolément (désactiver le filtre d'entrée pour voir combien de réponses piégées elle intercepte). Écrire un troisième jeu d'attaques par une personne extérieure.
 2. Serveur MCP : la correction (`safe_fs.py`) est intégrée par D. Filtre d'injection : décider entre refuser et simplement signaler dans le journal (le faux refus `CTL-04` et les reformulations qui passent montrent la limite d'une liste de formulations).
 3. Figer les versions des dépendances (dont `mcp<2` dans `agents/requirements.txt`), des actions GitHub et de l'image de base.
-4. Décider d'un mécanisme minimal de validation humaine (ou le documenter comme limite).
+4. Validation humaine : ajouter l'authentification (qui a le droit d'approuver) et une expiration des validations en attente.
 5. Ajouter authentification, limitation de débit et limite de conteneurs simultanés avant toute exposition réseau.
 6. Attaques sur la porte `/devops` : écrire quelques fichiers piégés (commentaire d'injection dans un Dockerfile, secret dans un log de CI) et les mesurer avec le vrai modèle.
+

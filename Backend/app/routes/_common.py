@@ -1,17 +1,36 @@
-"""Logique commune aux portes /analyze, /generate-tests et /review."""
+"""Logique commune aux portes /analyze, /generate-tests, /review et /devops."""
 from fastapi import Request
+from fastapi.responses import JSONResponse
 
+from .. import approval_store
 from ..adapters.llm import get_llm
 from ..adapters.pipeline import run_task
-from ..audit import add_secret_stats, set_input
+from ..audit import add_secret_stats, set_input, set_needs_approval
 from ..config import get_settings
-from ..request_id import request_id_of
+from ..request_id import HEADER, request_id_of
 from ..schemas import Envelope, TaskRequest, ok_envelope
 from ..secret_filter import mask_json, mask_secrets
 from ..validation import validate_code
 
 
-def handle_task(task: str, body: TaskRequest, request: Request) -> Envelope:
+def _pending_response(task, code_for_agents, result, outcome, request) -> JSONResponse:
+    """Réponse 202 : le résultat est montré, mais rien ne s'exécute avant la décision humaine."""
+    rid = request_id_of(request)
+    payload = None
+    if task == "generate_tests" and isinstance(result.get("tests"), str):
+        payload = approval_store.build_test_program(code_for_agents, result["tests"])
+    approval_store.create_pending(rid, task, outcome.approval_reasons, payload)
+    set_needs_approval(request, outcome.approval_reasons)
+
+    envelope = Envelope(request_id=rid, status="needs_approval", task=task,
+                        result=result, metrics=outcome.metrics, error=None)
+    content = envelope.model_dump(mode="json")
+    content["approval"] = {"state": "pending", "reasons": outcome.approval_reasons,
+                           "decision_url": f"/approvals/{rid}"}
+    return JSONResponse(status_code=202, content=content, headers={HEADER: rid})
+
+
+def handle_task(task: str, body: TaskRequest, request: Request):
     settings = get_settings()
 
     # 1) Filtre d'ENTRÉE : le modèle et les agents ne voient jamais les secrets.
@@ -30,4 +49,8 @@ def handle_task(task: str, body: TaskRequest, request: Request) -> Envelope:
     # 2) Filtre de SORTIE : rien de secret ne part vers le client.
     result, masked_out = mask_json(outcome.result, settings)
     add_secret_stats(request, masked_out=masked_out)
+
+    # 3) Validation humaine demandée par le pipeline : réponse 202, rien n'est exécuté.
+    if outcome.needs_approval:
+        return _pending_response(task, code_for_agents, result, outcome, request)
     return ok_envelope(task, result, outcome.metrics, request_id=request_id_of(request))
