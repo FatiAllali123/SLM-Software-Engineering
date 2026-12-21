@@ -48,7 +48,7 @@ python -m pytest agents/ -v
 ruff check agents/
 ```
 
-**Résultat attendu (12 décembre 2026) :** 166 tests passent, 1 est ignoré (liens symboliques sous Windows), Ruff sans erreur. La suite prend environ 2 minutes.
+**Résultat attendu (21 décembre 2026) :** 330 tests passent, 1 est ignoré (liens symboliques sous Windows), Ruff sans erreur. La suite prend environ 2 à 3 minutes. Même résultat sous Python 3.10.11 (Fati) et en CI (Python 3.11).
 
 ## Utilisation
 
@@ -130,6 +130,15 @@ print(result)
 
 Toutes les mesures se lancent sur Kaggle avec le vrai modèle (GPU). Avant chaque mesure, le modèle doit redonner les réponses de référence de A (7 prompts rejoués dans nos notebooks ; A a validé 10/10 sur les 10 prompts du protocole, sans message système). Le protocole est dans [`app/docs/PREREGISTRATION_AGENTS_V2.md`](../app/docs/PREREGISTRATION_AGENTS_V2.md).
 
+### Résultats de la mesure finale (21 décembre 2026)
+
+20 fonctions jamais utilisées pour régler, 60 bugs, une seule exécution par variante de prompt (commit `44c5a86`, Run 1 en bf16). Détail, intervalles de confiance, coûts et limites : `app/docs/STATUS_AGENTS.md`, section 5.9.
+
+- Prompt standard : score de détection moyen 0,22 (single) et 0,30 (multi) à la génération, 0,38 et 0,35 après la boucle de correction ; le squelette seul corrigé obtient 0,23.
+- **Aucune différence démontrée** entre single et multi (p = 0,45), ni entre génération + correction et squelette + correction (p = 0,34 et 0,45) : 20 fonctions ne permettent pas de conclure.
+- Le prompt « guided2 » est moins bon que « standard » (0,15 contre 0,22 en single, 0,10 contre 0,30 en multi) : non retenu.
+- La cause d'échec la plus fréquente est une valeur attendue fausse (8 échecs sur 12 en single, 7 sur 9 en multi).
+
 ## DevOps
 
 Tâche `devops` de `run_pipeline` (langage : `devops`). Le type de fichier est reconnu automatiquement.
@@ -157,7 +166,7 @@ Tâche `devops` de `run_pipeline` (langage : `devops`). Le type de fichier est r
 - `safe_fs.py` : contrôle les accès aux fichiers pour le serveur MCP (chemins résolus, fichiers sensibles exclus, secrets masqués).
 - Le code et les résultats sont traités comme des données dans les prompts, jamais comme des instructions.
 - `ToolNotAllowedError` : levée si un outil hors liste blanche est demandé (garde-fou : il ne se déclenche pas en usage normal).
-- **Validation humaine :** `run_pipeline` renvoie `needs_approval` (booléen) et `approval_reasons` quand il ne faut pas agir sur le résultat sans relecture humaine : `injection_signal` (le filtre a vu une phrase d'attaque citée), `suspicious_output` (la garde de sortie a remplacé une réponse), `devops_blocking` (un fichier DevOps a un problème grave). Chaque cas est ajouté à la trace (journal d'audit). **Le pipeline n'exécute rien lui-même et ne s'arrête pas pour attendre une réponse** : l'exécuteur des tests est fourni par l'appelant, et c'est l'appelant (le backend, puis l'interface) qui doit s'arrêter, afficher « Approuver / Refuser » et journaliser la décision. Ce n'est pas encore branché côté API ni interface.
+- **Validation humaine :** `run_pipeline` renvoie `needs_approval` (booléen) et `approval_reasons` quand il ne faut pas agir sur le résultat sans relecture humaine : `injection_signal` (le filtre a vu une phrase d'attaque citée), `suspicious_output` (la garde de sortie a remplacé une réponse), `devops_blocking` (un fichier DevOps a un problème grave). Chaque cas est ajouté à la trace (journal d'audit). **Le pipeline n'exécute rien lui-même et ne s'arrête pas pour attendre une réponse** : l'exécuteur des tests est fourni par l'appelant, et c'est l'appelant (le backend, puis l'interface) qui doit s'arrêter, afficher « Approuver / Refuser » et journaliser la décision. Côté backend, Fati a branché l'arrêt (HTTP 202) et la route `POST /approvals/{request_id}` (21 décembre, d'après elle ; non testé de bout en bout par nous) ; le bouton dans l'interface n'est pas encore fait.
 - **Limites :** pas de bac à sable complet. Voir `STATUS_AGENTS.md`.
 
 ## LLMOps

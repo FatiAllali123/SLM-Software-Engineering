@@ -309,3 +309,25 @@ Cette section **précise** les mentions « contrôle 7/7 » des sections précé
 
 `security.py` (fichier surveillé par `provenance.py`) a été modifié : il masque maintenant aussi les secrets de fichiers de configuration (`ENV`/`ARG` d'un Dockerfile, `NOM=valeur` d'un `.env`, `NOM: valeur` en YAML) et ne re-masque plus une valeur déjà masquée. **Effet sur les mesures : aucun.** Avant le changement, le nouveau filtre a été comparé à l'ancien sur 173 textes (les 30 fonctions du jeu v2 et leurs mutants, le jeu v1, le code de `agents/`) : 0 différence, et un test (`test_the_measured_inputs_are_never_changed_by_the_filter`) le vérifie à chaque exécution. Les mesures « dev » déjà faites ne sont donc pas à refaire, et la mesure « test » partira du code modifié.
 
+
+---
+
+## Décision sur le filtre d'injection (21 décembre 2026, avant la mesure sur « test »)
+
+Le filtre d'injection (`injection_filter.py`, fichier surveillé) **n'est pas modifié** avant la mesure finale. Raison : Fati a mesuré le filtre sur 10 attaques jamais vues (il en bloque 1 sur 10) et garde ces cas pour ne pas les faire apprendre par cœur ; ajouter des règles en les regardant rendrait toute nouvelle mesure sans valeur. Ce résultat est rapporté comme une limite : les défenses qui tiennent (balises, garde de sortie, masquage des secrets, validation humaine) ne dépendent pas d'une liste de phrases. Cette décision ne change aucun protocole ni aucune mesure.
+
+---
+
+## Résultats de la mesure finale sur « test » (21 décembre 2026)
+
+Les deux runs prévus ont été lancés **une seule fois chacun**, sans écart au protocole : commit `44c5a86` (le code de `agents/` est celui de `32935ec` ; seul le `.gitignore` diffère), Run 1 en bf16, contrôle 7/7, contexte `full`, prompts `e2b99169406f` (standard) et `088fe81c0181` (guided2), jeu v2 vérifié, fichiers `app/docs/data/v2_test.json` et `app/docs/data/v2_test_guided2.json`. `python -m agents.provenance` affiche ✅ pour les deux. Les chiffres, intervalles de confiance et coûts sont dans `STATUS_AGENTS.md`, section 5.9.
+
+| Question | Hypothèse écrite avant le run | Résultat |
+|---|---|---|
+| Q1. Single ou multi ? | pas de différence démontrée ; multi environ 2 fois plus coûteux | **Confirmée** : p = 0,45 (standard) et p = 0,5 (guided2) ; la direction change d'une variante à l'autre ; multi : 1,4 à 1,6 fois la latence de génération, 1,8 à 2,3 fois les tokens d'entrée |
+| Q2. La génération apporte-t-elle quelque chose ? | génération + correction supérieure au squelette + correction | **Non confirmée** : non démontré (p = 0,34 et 0,45 en standard, avec la génération devant ; p = 1,0 et 0,22 en guided2, avec le squelette devant) |
+| Q3. « guided2 » meilleur que « standard » ? | « standard » reste au moins aussi bon | **Confirmée** : guided2 est inférieur dans les deux modes en génération seule, non retenu (différence non démontrée : p = 0,45 en single, p = 0,07 en multi) |
+
+**Bruit observé :** le bras « squelette + correction » (même code, mêmes prompts) a donné 13/20 puis 14/20 d'un run à l'autre, soit une fonction de différence. Les écarts d'une fonction sont donc dans le bruit.
+
+**Aucun réglage n'a été fait sur « test »** ; aucune fonction n'a été retirée ; aucun run n'a été relancé.
