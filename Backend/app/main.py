@@ -4,7 +4,9 @@ Lancer : python -m uvicorn Backend.app.main:app --port 8000   (depuis la racine 
 Documentation automatique : http://localhost:8000/docs
 """
 import logging
+import os
 
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -23,6 +25,10 @@ app = FastAPI(title="SLM Software Engineering - Backend", version=API_VERSION)
 # Le dernier middleware ajouté est le plus extérieur : request_id tourne AVANT l'audit
 app.middleware("http")(audit_middleware)
 app.middleware("http")(request_id_middleware)
+# Origines autorisées à appeler l'API depuis un navigateur (jamais "*").
+_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_methods=["GET", "POST"],
+                   allow_headers=["Content-Type"], expose_headers=[HEADER])
 for _module in (health, analyze, generate_tests, review, execute, devops, approvals):
     app.include_router(_module.router)
 
