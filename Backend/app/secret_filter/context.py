@@ -79,7 +79,7 @@ _ASSIGN_QUOTED = re.compile(
 )
 # Ligne de type .env / ini / yaml : NOM=valeur  ou  nom: valeur (sans guillemets)
 _ASSIGN_BARE = re.compile(
-    r"""^[ \t]*(?P<export>export[ \t]+)?(?P<name>[A-Za-z_][\w.\-]*)[ \t]*[:=][ \t]*(?P<val>[^\s#;'"`=][^\s#;]*)""",
+    r"""^[ \t]*(?P<export>(?i:export|env|arg)[ \t]+)?(?P<name>[A-Za-z_][\w.\-]*)[ \t]*[:=][ \t]*(?P<val>[^\s#;'"`=][^\s#;]*)""",
     re.M,
 )
 # Chaîne de connexion : Password=xxx;  pwd=xxx  password=xxx (libpq)
@@ -87,6 +87,14 @@ _CONN_PAIR = re.compile(r"""(?i)(?<![\w.\-])(?P<name>password|passwd|pwd)=(?P<va
 # Option de ligne de commande : --password xxx   --token=xxx
 _CLI_FLAG = re.compile(
     r"""(?i)(?<![\w])--(?:password|passwd|token|api-key|apikey|secret|access-token)(?:=|[ \t]+)(?P<val>[^\s'"`;&|]+)"""
+)
+# Dockerfile, ancienne forme : ENV NOM valeur (sans le signe =)
+_ENV_SPACE = re.compile(
+    r"""^[ \t]*ENV[ \t]+(?P<name>[A-Za-z_]\w*)[ \t]+(?P<val>[^\s#;'"`=][^\s#;]*)""", re.M | re.I
+)
+# Options docker : -e NOM=valeur   --env NOM=valeur   --build-arg NOM=valeur
+_DOCKER_FLAG = re.compile(
+    r"""(?<![\w\-])(?:-e|--env|--build-arg)(?:[ \t]+|=)(?P<name>[A-Za-z_]\w*)=(?P<val>[^\s#;'"`]+)"""
 )
 _EXPRESSION_CHARS = re.compile(r"[()\[\]{}$<>]")
 
@@ -122,6 +130,14 @@ def find(text: str) -> list:
         if m.group("export") or config_mode or (len(val) >= 6 and _has_digit_or_symbol(val)):
             findings.append(Finding(m.start("val"), m.start("val") + len(val), "context", "bare_value"))
 
+    # 2b) Dockerfile (ENV NOM valeur) et options docker (-e, --build-arg)
+    for regex in (_ENV_SPACE, _DOCKER_FLAG):
+        for m in regex.finditer(text):
+            if not is_sensitive_name(m.group("name")):
+                continue
+            val = m.group("val").rstrip(",")
+            if _bare_value_ok(val):
+                findings.append(Finding(m.start("val"), m.start("val") + len(val), "context", "bare_value"))
     # 3) Chaînes de connexion : Password=...
     for m in _CONN_PAIR.finditer(text):
         val = m.group("val")

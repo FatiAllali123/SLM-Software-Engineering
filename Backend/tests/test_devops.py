@@ -99,3 +99,23 @@ def test_devops_invalid_pipeline_result_gives_500(monkeypatch):
     response = client.post("/devops", json={"code": DOCKERFILE})
     assert response.status_code == 500
     assert response.json()["error"]["code"] == "INTERNAL_ERROR"
+
+
+def test_unquoted_password_in_env_is_masked_before_the_agent(monkeypatch):
+    seen = {}
+    _use_fake_runner(monkeypatch, seen)
+    value = "valeur-de-" + "demonstration"   # faux secret construit à l'exécution
+    response = client.post("/devops", json={"code": DOCKERFILE + f"ENV DB_PASSWORD={value}\n"})
+    assert response.status_code == 200
+    assert value not in str(seen.get("code", ""))
+    assert value not in response.text
+
+
+def test_yaml_token_is_masked_before_the_agent(monkeypatch):
+    seen = {}
+    _use_fake_runner(monkeypatch, seen)
+    value = "valeur-de-" + "demonstration"
+    response = client.post("/devops", json={"code": f"env:\n  TOKEN: {value}\n"})
+    assert response.status_code == 200
+    assert value not in str(seen.get("code", ""))
+    assert value not in response.text
