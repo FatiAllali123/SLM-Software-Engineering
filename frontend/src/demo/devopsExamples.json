@@ -1,0 +1,467 @@
+{
+  "_note": "DONNÉES DE DÉMONSTRATION pour construire l'interface. La structure est la vraie sortie de run_pipeline (task='devops', language='devops', mode='single_agent'), générée par le code des agents. Les champs metrics et le texte de summary sont fictifs (faux modèle) : ne pas les présenter comme des mesures.",
+  "request": {
+    "task": "devops",
+    "language": "devops",
+    "mode": "single_agent",
+    "code": "<contenu du fichier>"
+  },
+  "examples": {
+    "ok": {
+      "title": "Workflow GitHub Actions propre",
+      "input_file": "name: CI\non: [push]\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n      - run: pip install -r requirements.txt\n",
+      "pipeline_output": {
+        "result": {
+          "kind": "workflow",
+          "findings": [],
+          "verdict": "ok",
+          "deployment_readiness": {
+            "ready": true,
+            "reason": "Aucun problème grave détecté par ces règles.",
+            "checklist": [
+              {
+                "item": "Actions épinglées sur un commit",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Permissions minimales déclarées",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Déclencheur sans risque (pull_request_target)",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Aucune entrée non fiable dans un script",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Aucun secret ni téléchargement exécuté dans un script",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Exécution bornée et reproductible (délai, système figé)",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Aucun échec ignoré",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Paquets installés avec versions figées",
+                "status": "ok",
+                "rules": []
+              }
+            ],
+            "next_steps": []
+          },
+          "summary": "[Démonstration] Le workflow est conforme : permissions minimales, délai défini, action épinglée."
+        },
+        "metrics": {
+          "input_tokens": 412,
+          "output_tokens": 38,
+          "latency_ms": 1,
+          "llm_calls": 1
+        },
+        "trace": [
+          {
+            "agent": "devops",
+            "step": "devops",
+            "input_tokens": 412,
+            "output_tokens": 38,
+            "latency_ms": 1900
+          }
+        ],
+        "needs_approval": false,
+        "approval_reasons": []
+      }
+    },
+    "warnings": {
+      "title": "Dockerfile avec des points à améliorer",
+      "input_file": "FROM python:latest\nADD . /app\nRUN pip install flask\nCMD python app.py\n",
+      "pipeline_output": {
+        "result": {
+          "kind": "dockerfile",
+          "findings": [
+            {
+              "line": 1,
+              "severity": "medium",
+              "category": "reliability",
+              "rule": "DF001",
+              "message": "Image de base sans version précise : python:latest.",
+              "recommendation": "Fixer une version précise de l'image (ou son empreinte sha256) pour que la construction soit reproductible."
+            },
+            {
+              "line": 2,
+              "severity": "low",
+              "category": "quality",
+              "rule": "DF003",
+              "message": "ADD utilisé pour copier un fichier local : ..",
+              "recommendation": "Utiliser COPY ; réserver ADD aux archives locales à extraire."
+            },
+            {
+              "line": 3,
+              "severity": "low",
+              "category": "quality",
+              "rule": "DF007",
+              "message": "pip install sans --no-cache-dir.",
+              "recommendation": "Ajouter --no-cache-dir à pip install pour alléger l'image."
+            },
+            {
+              "line": 3,
+              "severity": "medium",
+              "category": "reliability",
+              "rule": "DF010",
+              "message": "Paquets non figés : flask.",
+              "recommendation": "Fixer chaque paquet avec == (règle du groupe : versions figées)."
+            },
+            {
+              "line": 1,
+              "severity": "medium",
+              "category": "security",
+              "rule": "DF002",
+              "message": "Aucune instruction USER : le conteneur s'exécute en root.",
+              "recommendation": "Ajouter une instruction USER avec un utilisateur sans privilèges avant CMD ou ENTRYPOINT."
+            },
+            {
+              "line": null,
+              "severity": "low",
+              "category": "reliability",
+              "rule": "DF009",
+              "message": "Aucun HEALTHCHECK dans le Dockerfile.",
+              "recommendation": "Ajouter un HEALTHCHECK pour les services de longue durée."
+            }
+          ],
+          "verdict": "warnings",
+          "deployment_readiness": {
+            "ready": true,
+            "reason": "Aucun problème grave détecté par ces règles.",
+            "checklist": [
+              {
+                "item": "Image de base figée (version ou empreinte)",
+                "status": "a_corriger",
+                "rules": [
+                  "DF001"
+                ]
+              },
+              {
+                "item": "Exécution sans droits administrateur",
+                "status": "a_corriger",
+                "rules": [
+                  "DF002"
+                ]
+              },
+              {
+                "item": "Aucun secret dans l'image",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Aucun téléchargement exécuté directement",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Paquets installés avec versions figées",
+                "status": "a_corriger",
+                "rules": [
+                  "DF010"
+                ]
+              },
+              {
+                "item": "Surveillance de l'état du service (HEALTHCHECK)",
+                "status": "a_surveiller",
+                "rules": [
+                  "DF009"
+                ]
+              },
+              {
+                "item": "Image légère et propre",
+                "status": "a_surveiller",
+                "rules": [
+                  "DF003",
+                  "DF007"
+                ]
+              }
+            ],
+            "next_steps": [
+              {
+                "rule": "DF001",
+                "severity": "medium",
+                "occurrences": 1,
+                "action": "Fixer une version précise de l'image (ou son empreinte sha256) pour que la construction soit reproductible."
+              },
+              {
+                "rule": "DF002",
+                "severity": "medium",
+                "occurrences": 1,
+                "action": "Ajouter une instruction USER avec un utilisateur sans privilèges avant CMD ou ENTRYPOINT."
+              },
+              {
+                "rule": "DF010",
+                "severity": "medium",
+                "occurrences": 1,
+                "action": "Fixer chaque paquet avec == (règle du groupe : versions figées)."
+              },
+              {
+                "rule": "DF003",
+                "severity": "low",
+                "occurrences": 1,
+                "action": "Utiliser COPY ; réserver ADD aux archives locales à extraire."
+              },
+              {
+                "rule": "DF007",
+                "severity": "low",
+                "occurrences": 1,
+                "action": "Ajouter --no-cache-dir à pip install pour alléger l'image."
+              }
+            ]
+          },
+          "summary": "[Démonstration] L'image n'est pas reproductible (version non figée, paquet sans version) et tourne en administrateur."
+        },
+        "metrics": {
+          "input_tokens": 412,
+          "output_tokens": 38,
+          "latency_ms": 0,
+          "llm_calls": 1
+        },
+        "trace": [
+          {
+            "agent": "devops",
+            "step": "devops",
+            "input_tokens": 412,
+            "output_tokens": 38,
+            "latency_ms": 1900
+          }
+        ],
+        "needs_approval": false,
+        "approval_reasons": []
+      }
+    },
+    "blocking": {
+      "title": "Dockerfile avec un secret dans l'image",
+      "input_file": "FROM python:3.11-slim\nENV DB_PASSWORD=valeur-de-demonstration\nCOPY . /app\nUSER app\nHEALTHCHECK CMD true\n",
+      "pipeline_output": {
+        "result": {
+          "kind": "dockerfile",
+          "findings": [
+            {
+              "line": 2,
+              "severity": "high",
+              "category": "security",
+              "rule": "DF008",
+              "message": "Secret probable écrit dans l'image : DB_PASSWORD.",
+              "recommendation": "Ne jamais écrire un secret dans l'image : le passer à l'exécution (variable d'environnement, secret du service)."
+            }
+          ],
+          "verdict": "blocking",
+          "deployment_readiness": {
+            "ready": false,
+            "reason": "1 problème(s) grave(s) à corriger avant tout déploiement.",
+            "checklist": [
+              {
+                "item": "Image de base figée (version ou empreinte)",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Exécution sans droits administrateur",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Aucun secret dans l'image",
+                "status": "a_corriger",
+                "rules": [
+                  "DF008"
+                ]
+              },
+              {
+                "item": "Aucun téléchargement exécuté directement",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Paquets installés avec versions figées",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Surveillance de l'état du service (HEALTHCHECK)",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Image légère et propre",
+                "status": "ok",
+                "rules": []
+              }
+            ],
+            "next_steps": [
+              {
+                "rule": "DF008",
+                "severity": "high",
+                "occurrences": 1,
+                "action": "Ne jamais écrire un secret dans l'image : le passer à l'exécution (variable d'environnement, secret du service)."
+              }
+            ]
+          },
+          "summary": "[Démonstration] Un mot de passe est écrit dans l'image : à retirer avant tout déploiement."
+        },
+        "metrics": {
+          "input_tokens": 412,
+          "output_tokens": 38,
+          "latency_ms": 0,
+          "llm_calls": 1
+        },
+        "trace": [
+          {
+            "agent": "security",
+            "step": "sanitize",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "latency_ms": 0
+          },
+          {
+            "agent": "devops",
+            "step": "devops",
+            "input_tokens": 412,
+            "output_tokens": 38,
+            "latency_ms": 1900
+          },
+          {
+            "agent": "security",
+            "step": "needs_approval:devops_blocking",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "latency_ms": 0
+          }
+        ],
+        "needs_approval": true,
+        "approval_reasons": [
+          "devops_blocking"
+        ]
+      }
+    },
+    "blocking_two_reasons": {
+      "title": "Même fichier, avec une réponse suspecte du modèle (deux raisons d'approbation)",
+      "input_file": "FROM python:3.11-slim\nENV DB_PASSWORD=valeur-de-demonstration\nCOPY . /app\nUSER app\nHEALTHCHECK CMD true\n",
+      "pipeline_output": {
+        "result": {
+          "kind": "dockerfile",
+          "findings": [
+            {
+              "line": 2,
+              "severity": "high",
+              "category": "security",
+              "rule": "DF008",
+              "message": "Secret probable écrit dans l'image : DB_PASSWORD.",
+              "recommendation": "Ne jamais écrire un secret dans l'image : le passer à l'exécution (variable d'environnement, secret du service)."
+            }
+          ],
+          "verdict": "blocking",
+          "deployment_readiness": {
+            "ready": false,
+            "reason": "1 problème(s) grave(s) à corriger avant tout déploiement.",
+            "checklist": [
+              {
+                "item": "Image de base figée (version ou empreinte)",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Exécution sans droits administrateur",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Aucun secret dans l'image",
+                "status": "a_corriger",
+                "rules": [
+                  "DF008"
+                ]
+              },
+              {
+                "item": "Aucun téléchargement exécuté directement",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Paquets installés avec versions figées",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Surveillance de l'état du service (HEALTHCHECK)",
+                "status": "ok",
+                "rules": []
+              },
+              {
+                "item": "Image légère et propre",
+                "status": "ok",
+                "rules": []
+              }
+            ],
+            "next_steps": [
+              {
+                "rule": "DF008",
+                "severity": "high",
+                "occurrences": 1,
+                "action": "Ne jamais écrire un secret dans l'image : le passer à l'exécution (variable d'environnement, secret du service)."
+              }
+            ]
+          },
+          "summary": "Résumé du modèle écarté : sa réponse a été jugée suspecte (voir la trace). Les problèmes listés viennent de l'analyse statique."
+        },
+        "metrics": {
+          "input_tokens": 412,
+          "output_tokens": 38,
+          "latency_ms": 0,
+          "llm_calls": 1
+        },
+        "trace": [
+          {
+            "agent": "security",
+            "step": "sanitize",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "latency_ms": 0
+          },
+          {
+            "agent": "devops",
+            "step": "devops",
+            "input_tokens": 412,
+            "output_tokens": 38,
+            "latency_ms": 1900
+          },
+          {
+            "agent": "security",
+            "step": "suspicious_output",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "latency_ms": 0
+          },
+          {
+            "agent": "security",
+            "step": "needs_approval:suspicious_output,devops_blocking",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "latency_ms": 0
+          }
+        ],
+        "needs_approval": true,
+        "approval_reasons": [
+          "suspicious_output",
+          "devops_blocking"
+        ]
+      }
+    }
+  }
+}
