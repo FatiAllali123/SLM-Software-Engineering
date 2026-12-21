@@ -295,6 +295,7 @@ Règles :
 | Réseau dans le bac à sable | Aucun |
 | Outils autorisés pour les agents | `analyze_code`, `generate_tests`, `review_code`, `execute_code`, `devops_check` |
 | Choix du modèle | Variable d'environnement `LLM_BACKEND` : `stub` (défaut) ou `auto` (voir `models/factory.py`) |
+| Origines autorisées (CORS) | Variable `CORS_ORIGINS` (défaut `http://localhost:5173`), jamais `*` |
 
 ## 9. `LLMClient` (à implémenter par B)
 

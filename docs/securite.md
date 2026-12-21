@@ -98,7 +98,7 @@ Conteneur lancé avec : `--network none`, `--memory 256m --memory-swap 256m`, `-
 | Fuite des variables d'environnement | Aucune variable transmise | `test_threat_host_environment_variables_are_not_leaked` | Variable absente |
 | Inondation de sortie | Limite de 1 Mo, conteneur arrêté | `test_threat_output_flood_is_cut` | Sortie coupée |
 
-**Résultats mesurés :** ces tests passent sous Docker Desktop (Windows, conteneurs Linux) : 300 tests réussis en local. Dans la CI GitHub (Linux, Python 3.11), les 3 jobs sont verts : tests du backend avec Docker, analyse de sécurité (Bandit et pip-audit), image du backend et test de fumée.
+**Résultats mesurés :** ces tests passent sous Docker Desktop (Windows, conteneurs Linux) : 302 tests réussis en local. Dans la CI GitHub (Linux, Python 3.11), les 3 jobs sont verts : tests du backend avec Docker, analyse de sécurité (Bandit et pip-audit), image du backend et test de fumée.
 
 ### 3.5 Outils et autonomie
 Liste blanche : `analyze_code`, `generate_tests`, `review_code`, `execute_code` (dans `config.py` ; une vérification équivalente existe côté agents). Un outil refusé donne **403** avec le statut `blocked`, journalisé. Aucun outil d'écriture de fichier, de commande système ou de `git push` n'existe.
@@ -165,7 +165,7 @@ Bandit 1.9.4, 1404 lignes analysées.
 ```
 # Tous les tests (Docker Desktop lancé ; image du bac à sable construite une fois)
 docker build -t slm-sandbox:2 Backend/sandbox_image
-python -m pytest Backend/tests -q            # 300 tests
+python -m pytest Backend/tests -q            # 302 tests
 
 # Seulement le bac à sable
 python -m pytest Backend/tests/test_sandbox_unit.py Backend/tests/test_sandbox_docker.py Backend/tests/test_sandbox_pytest.py -v
