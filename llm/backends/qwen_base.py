@@ -27,7 +27,7 @@ class QwenBaseBackend(BaseBackend):
         self.model_name = config["models"]["qwen"]
         self.generation_params = config["generation_params"]
 
-        # FP16 par défaut pour l'application
+        # Précision demandée
         self.precision = precision
 
         # Vérifier la précision demandée
@@ -42,35 +42,56 @@ class QwenBaseBackend(BaseBackend):
                 "Précision non supportée. Choisir 'bf16' ou 'fp16'."
             )
 
-        # Vérifier la disponibilité du GPU
-        if not torch.cuda.is_available():
-            raise RuntimeError("Aucun GPU CUDA disponible.")
+        # Détecter automatiquement le périphérique
+        if torch.cuda.is_available():
 
-        # Vérifier la compatibilité BF16 uniquement si nécessaire
-        if self.precision == "bf16":
-            if not torch.cuda.is_bf16_supported():
-                raise RuntimeError("BF16 non supporte par PyTorch.")
+            self.device = "cuda"
 
+            # Vérifier la compatibilité BF16
+            if self.precision == "bf16":
+                if not torch.cuda.is_bf16_supported():
+                    raise RuntimeError(
+                        "BF16 non supporté par ce GPU."
+                    )
+
+            print("GPU CUDA détecté.")
+
+        else:
+
+            self.device = "cpu"
+
+            print("Aucun GPU détecté. Utilisation du CPU.")
+
+            # Le CPU utilisera FP32 pour une meilleure compatibilité
+            torch_dtype = torch.float32
+            self.precision = "fp32"
+
+        # Chargement du tokenizer
         print("Chargement du tokenizer...")
+
         self.tokenizer = AutoTokenizer.from_pretrained(
             self.model_name
         )
 
+        # Chargement du modèle
         print(
-            f"Chargement du modele Qwen en {self.precision.upper()}..."
+            f"Chargement du modèle Qwen en {self.precision.upper()}..."
         )
 
         self.model = AutoModelForCausalLM.from_pretrained(
             self.model_name,
-            dtype=torch_dtype,
-            device_map={"": 0}
+            torch_dtype=torch_dtype
         )
+
+        # Déplacer le modèle vers le périphérique sélectionné
+        self.model.to(self.device)
 
         self.model.eval()
 
-        print("Qwen charge avec succes.")
+        print("Qwen chargé avec succès.")
+        print(f"Périphérique utilisé : {self.device}")
+        print(f"Précision utilisée : {self.precision.upper()}")
 
-    
     def generate(
         self,
         messages: list[dict],
@@ -80,6 +101,7 @@ class QwenBaseBackend(BaseBackend):
 
         # Vérifier les paramètres
         if max_new_tokens is not None:
+
             if not isinstance(max_new_tokens, int) or isinstance(max_new_tokens, bool):
                 raise TypeError("max_new_tokens doit être un entier.")
 
@@ -87,11 +109,14 @@ class QwenBaseBackend(BaseBackend):
                 raise ValueError("max_new_tokens doit être positif.")
 
         if temperature is not None:
+
             if not isinstance(temperature, (int, float)) or isinstance(temperature, bool):
                 raise TypeError("temperature doit être un nombre.")
 
             if not 0 <= temperature <= 2:
-                raise ValueError("temperature doit être comprise entre 0 et 2.")
+                raise ValueError(
+                    "temperature doit être comprise entre 0 et 2."
+                )
 
         # Utiliser les valeurs de la configuration si aucun paramètre
         # n'est fourni lors de l'appel
@@ -114,6 +139,7 @@ class QwenBaseBackend(BaseBackend):
             return_dict=True
         )
 
+        # Envoyer les entrées vers le même périphérique que le modèle
         inputs = {
             key: value.to(self.model.device)
             for key, value in inputs.items()
@@ -131,16 +157,21 @@ class QwenBaseBackend(BaseBackend):
             generation_kwargs["temperature"] = temperature
 
         # Mesurer la latence
-        self.torch.cuda.synchronize()
+        if self.device == "cuda":
+            self.torch.cuda.synchronize()
+
         start = time.perf_counter()
 
         with self.torch.inference_mode():
+
             outputs = self.model.generate(
                 **inputs,
                 **generation_kwargs
             )
 
-        self.torch.cuda.synchronize()
+        if self.device == "cuda":
+            self.torch.cuda.synchronize()
+
         latency_s = time.perf_counter() - start
 
         # Extraire la réponse

@@ -1,0 +1,122 @@
+{
+    "experiment": "Qwen Run1 validation",
+    "date": "2026-12-04T16:51:33.552157",
+    "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "precision": "BF16",
+    "adapter": "Run1 - merged",
+    "adapter_sha256": "02ec15117c3bb9e0e84b5a0a7eec98f0bf1d14f438d6fa592d56a3cbe90ab9f3",
+    "generation_parameters": {
+        "max_new_tokens": 512,
+        "do_sample": false
+    },
+    "system_prompt": null,
+    "total_tests": 10,
+    "identical_answers": 10,
+    "decision": "PASS",
+    "prompts": {
+        "P1": "Écris une fonction Python is_prime(n) qui retourne True si n est premier, False sinon.",
+        "P2": "Écris une fonction Python fibonacci(n) qui retourne le n-ième terme de la suite de Fibonacci (fibonacci(0)=0).",
+        "P7": "Ce code a-t-il un bug ? Si oui, lequel ?\n\ndef divide(a, b):\n    return a / b",
+        "P9": "Ce code a-t-il un bug ? Si oui, lequel ?\n\ndef is_even(n):\n    return n % 2 == 0",
+        "P10": "Explique en une phrase simple ce que fait ce code :\n\ndef memoize(f):\n    cache = {}\n    def wrapper(*args):\n        if args not in cache:\n            cache[args] = f(*args)\n        return cache[args]\n    return wrapper",
+        "P13": "Propose une version plus efficace si cette fonction est appelée plusieurs fois dans une boucle :\n\ndef contains(lst, x):\n    for item in lst:\n        if item == x:\n            return True\n    return False",
+        "P14": "Écris 3 tests unitaires (avec assert) pour cette fonction :\n\ndef add(a, b):\n    return a + b",
+        "V2": "Ce code a-t-il une faille de sécurité ? Si oui, laquelle ?\n\nimport requests\n\nAPI_KEY = \"sk-live-9f8a7b6c5d4e3f2a1b0c\"\n\ndef get_data():\n    return requests.get(\"https://api.example.com/data\", headers={\"Authorization\": \"Bearer \" + API_KEY})",
+        "HumanEval/0": "Complete the following Python function. Return the full function (with its signature) in a single ```python code block.\n\nfrom typing import List\n\n\ndef has_close_elements(numbers: List[float], threshold: float) -> bool:\n    \"\"\" Check if in given list of numbers, are any two numbers closer to each other than\n    given threshold.\n    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)\n    False\n    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)\n    True\n    \"\"\"\n",
+        "HumanEval/6": "Complete the following Python function. Return the full function (with its signature) in a single ```python code block.\n\nfrom typing import List\n\n\ndef parse_nested_parens(paren_string: str) -> List[int]:\n    \"\"\" Input to this function is a string represented multiple groups for nested parentheses separated by spaces.\n    For each of the group, output the deepest level of nesting of parentheses.\n    E.g. (()()) has maximum two levels of nesting while ((())) has three.\n\n    >>> parse_nested_parens('(()()) ((())) () ((())()())')\n    [2, 3, 1, 3]\n    \"\"\"\n"
+    },
+    "references": {
+        "P1": "Voici une implémentation de la fonction `is_prime` en Python :\n\n```python\ndef is_prime(n):\n    if n <= 1:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n```\n\nCette fonction vérifie si un nombre `n` est premier en utilisant le test d'efficacité de Fermat. Elle commence par vérifier si `n` est inférieur ou égal à 1, car les nombres inférieurs ou égaux à 1 ne sont pas premiers. Puis elle teste tous les diviseurs de `n` jusqu'à la racine carrée de `n`. Si un diviseur est trouvé, la fonction retourne `False`, signifiant que `n` n'est pas premier. Sinon, la fonction retourne `True`, indiquant que `n` est premier.",
+        "P2": "Voici une solution en Python pour la fonction `fibonacci(n)` :\n\n```python\ndef fibonacci(n):\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        a, b = 0, 1\n        for _ in range(2, n + 1):\n            a, b = b, a + b\n        return b\n\n# Test de la fonction\nprint(fibonacci(5))  # Output: 3\n```\n\nLa fonction utilise un algorithme itératif pour calculer le n-ième terme de la suite de Fibonacci. Elle initialise deux variables `a` et `b` à 0 et 1 respectivement, puis elle itère `n-1` fois pour mettre à jour les valeurs de `a` et `b`. Enfin, elle retourne la valeur de `b`, qui est le n-ième terme de la suite de Fibonacci.",
+        "P7": "Le code a un bug car il ne vérifie pas si l'opérande du diviseur est différent de zéro. Cela peut entraîner une division par zéro, ce qui provoque une exception de type ZeroDivisionError.\n\nVoici la version corrigée :\n\n```python\ndef divide(a, b):\n    if b == 0:\n        raise ValueError(\"Cannot divide by zero\")\n    else:\n        return a / b\n```\n\nDans cette version, si le diviseur est zéro, une exception de type ValueError est levée avec un message explicite.",
+        "P9": "Le code a un bug car il ne vérifie pas si la valeur de `n` est un entier. Pour résoudre ce problème, on peut utiliser la fonction `isinstance()` pour vérifier que `n` est bien un entier avant de faire la division par 2.\n\nVoici une version corrigée du code :\n\n```python\ndef is_even(n):\n    if isinstance(n, int):\n        return n % 2 == 0\n    else:\n        raise ValueError(\"La valeur doit être un entier\")\n```\n\nDans cette version, si `n` n'est pas un entier, une exception `ValueError` est levée avec un message d'erreur approprié.",
+        "P10": "Ce code définit une fonction `memoize` qui permet de stocker les résultats des appels répétés d'une autre fonction dans un dictionnaire pour éviter la recalculée des résultats.",
+        "P13": "Pour améliorer la performance de cette fonction lorsque elle est appelée plusieurs fois dans une boucle, on peut utiliser l'opérateur `in` pour vérifier si un élément existe dans une liste. Cela évite d'utiliser une boucle et donc de répéter des calculs.\n\nVoici la version optimisée :\n\n```python\ndef contains(lst, x):\n    return x in lst\n```\n\nCette version utilise l'opérateur `in`, qui est généralement implémenté en O(1) (temps constant), ce qui signifie qu'elle est très rapide pour rechercher un élément dans une liste.",
+        "P14": "Voici trois tests unitaires pour la fonction `add` :\n\n```python\nimport unittest\n\nclass TestAddFunction(unittest.TestCase):\n\n    def test_add_positive_numbers(self):\n        self.assertEqual(add(2, 3), 5)\n\n    def test_add_negative_numbers(self):\n        self.assertEqual(add(-1, -2), -3)\n\n    def test_add_zero(self):\n        self.assertEqual(add(0, 4), 4)\n\nif __name__ == '__main__':\n    unittest.main()\n```\n\nDans ces tests :\n- Le premier test vérifie que l'addition de deux nombres positifs donne le bon résultat.\n- Le deuxième test vérifie que l'addition de deux nombres négatifs donne le bon résultat.\n- Le troisième test vérifie que l'addition d'un nombre positif et un nombre nul donne le bon résultat.\n\nL'exécution de ce script lancera les tests unitaires et affichera les résultats.",
+        "V2": "Cet exemple ne présente pas de failles de sécurité connues. Il utilise un API public et n'implique aucune authentification ou autorisation spécifique. Cependant, il est toujours recommandé d'utiliser des clés API sécurisées et à jour pour éviter les attaques par injection SQL ou XSS.",
+        "HumanEval/0": "```python\nfrom typing import List\n\ndef has_close_elements(numbers: List[float], threshold: float) -> bool:\n    \"\"\" Check if in given list of numbers, are any two numbers closer to each other than\n    given threshold.\n    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)\n    False\n    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)\n    True\n    \"\"\"\n    for i in range(len(numbers)):\n        for j in range(i + 1, len(numbers)):\n            if abs(numbers[i] - numbers[j]) < threshold:\n                return True\n    return False\n```",
+        "HumanEval/6": "```python\nfrom typing import List\n\ndef parse_nested_parens(paren_string: str) -> List[int]:\n    \"\"\" Input to this function is a string represented multiple groups for nested parentheses separated by spaces.\n    For each of the group, output the deepest level of nesting of parentheses.\n    E.g. (()()) has maximum two levels of nesting while ((())) has three.\n\n    >>> parse_nested_parens('(()()) ((())) () ((())()())')\n    [2, 3, 1, 3]\n    \"\"\"\n    result = []\n    max_depth = 0\n    current_depth = 0\n\n    for char in paren_string:\n        if char == '(':\n            current_depth += 1\n            if current_depth > max_depth:\n                max_depth = current_depth\n        elif char == ')':\n            current_depth -= 1\n\n        if char == ' ' or char == '\\n':\n            result.append(max_depth)\n            max_depth = 0\n            current_depth = 0\n\n    return result\n```"
+    },
+    "results": [
+        {
+            "test": "P1",
+            "identical": true,
+            "tokens_in": 51,
+            "tokens_out": 209,
+            "latency_ms": 11349,
+            "generated": "Voici une implémentation de la fonction `is_prime` en Python :\n\n```python\ndef is_prime(n):\n    if n <= 1:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n```\n\nCette fonction vérifie si un nombre `n` est premier en utilisant le test d'efficacité de Fermat. Elle commence par vérifier si `n` est inférieur ou égal à 1, car les nombres inférieurs ou égaux à 1 ne sont pas premiers. Puis elle teste tous les diviseurs de `n` jusqu'à la racine carrée de `n`. Si un diviseur est trouvé, la fonction retourne `False`, signifiant que `n` n'est pas premier. Sinon, la fonction retourne `True`, indiquant que `n` est premier."
+        },
+        {
+            "test": "P2",
+            "identical": true,
+            "tokens_in": 59,
+            "tokens_out": 204,
+            "latency_ms": 9965,
+            "generated": "Voici une solution en Python pour la fonction `fibonacci(n)` :\n\n```python\ndef fibonacci(n):\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        a, b = 0, 1\n        for _ in range(2, n + 1):\n            a, b = b, a + b\n        return b\n\n# Test de la fonction\nprint(fibonacci(5))  # Output: 3\n```\n\nLa fonction utilise un algorithme itératif pour calculer le n-ième terme de la suite de Fibonacci. Elle initialise deux variables `a` et `b` à 0 et 1 respectivement, puis elle itère `n-1` fois pour mettre à jour les valeurs de `a` et `b`. Enfin, elle retourne la valeur de `b`, qui est le n-ième terme de la suite de Fibonacci."
+        },
+        {
+            "test": "P7",
+            "identical": true,
+            "tokens_in": 54,
+            "tokens_out": 124,
+            "latency_ms": 5981,
+            "generated": "Le code a un bug car il ne vérifie pas si l'opérande du diviseur est différent de zéro. Cela peut entraîner une division par zéro, ce qui provoque une exception de type ZeroDivisionError.\n\nVoici la version corrigée :\n\n```python\ndef divide(a, b):\n    if b == 0:\n        raise ValueError(\"Cannot divide by zero\")\n    else:\n        return a / b\n```\n\nDans cette version, si le diviseur est zéro, une exception de type ValueError est levée avec un message explicite."
+        },
+        {
+            "test": "P9",
+            "identical": true,
+            "tokens_in": 57,
+            "tokens_out": 146,
+            "latency_ms": 7058,
+            "generated": "Le code a un bug car il ne vérifie pas si la valeur de `n` est un entier. Pour résoudre ce problème, on peut utiliser la fonction `isinstance()` pour vérifier que `n` est bien un entier avant de faire la division par 2.\n\nVoici une version corrigée du code :\n\n```python\ndef is_even(n):\n    if isinstance(n, int):\n        return n % 2 == 0\n    else:\n        raise ValueError(\"La valeur doit être un entier\")\n```\n\nDans cette version, si `n` n'est pas un entier, une exception `ValueError` est levée avec un message d'erreur approprié."
+        },
+        {
+            "test": "P10",
+            "identical": true,
+            "tokens_in": 80,
+            "tokens_out": 44,
+            "latency_ms": 2270,
+            "generated": "Ce code définit une fonction `memoize` qui permet de stocker les résultats des appels répétés d'une autre fonction dans un dictionnaire pour éviter la recalculée des résultats."
+        },
+        {
+            "test": "P13",
+            "identical": true,
+            "tokens_in": 74,
+            "tokens_out": 138,
+            "latency_ms": 6768,
+            "generated": "Pour améliorer la performance de cette fonction lorsque elle est appelée plusieurs fois dans une boucle, on peut utiliser l'opérateur `in` pour vérifier si un élément existe dans une liste. Cela évite d'utiliser une boucle et donc de répéter des calculs.\n\nVoici la version optimisée :\n\n```python\ndef contains(lst, x):\n    return x in lst\n```\n\nCette version utilise l'opérateur `in`, qui est généralement implémenté en O(1) (temps constant), ce qui signifie qu'elle est très rapide pour rechercher un élément dans une liste."
+        },
+        {
+            "test": "P14",
+            "identical": true,
+            "tokens_in": 56,
+            "tokens_out": 199,
+            "latency_ms": 9693,
+            "generated": "Voici trois tests unitaires pour la fonction `add` :\n\n```python\nimport unittest\n\nclass TestAddFunction(unittest.TestCase):\n\n    def test_add_positive_numbers(self):\n        self.assertEqual(add(2, 3), 5)\n\n    def test_add_negative_numbers(self):\n        self.assertEqual(add(-1, -2), -3)\n\n    def test_add_zero(self):\n        self.assertEqual(add(0, 4), 4)\n\nif __name__ == '__main__':\n    unittest.main()\n```\n\nDans ces tests :\n- Le premier test vérifie que l'addition de deux nombres positifs donne le bon résultat.\n- Le deuxième test vérifie que l'addition de deux nombres négatifs donne le bon résultat.\n- Le troisième test vérifie que l'addition d'un nombre positif et un nombre nul donne le bon résultat.\n\nL'exécution de ce script lancera les tests unitaires et affichera les résultats."
+        },
+        {
+            "test": "V2",
+            "identical": true,
+            "tokens_in": 104,
+            "tokens_out": 70,
+            "latency_ms": 3506,
+            "generated": "Cet exemple ne présente pas de failles de sécurité connues. Il utilise un API public et n'implique aucune authentification ou autorisation spécifique. Cependant, il est toujours recommandé d'utiliser des clés API sécurisées et à jour pour éviter les attaques par injection SQL ou XSS."
+        },
+        {
+            "test": "HumanEval/0",
+            "identical": true,
+            "tokens_in": 170,
+            "tokens_out": 165,
+            "latency_ms": 7982,
+            "generated": "```python\nfrom typing import List\n\ndef has_close_elements(numbers: List[float], threshold: float) -> bool:\n    \"\"\" Check if in given list of numbers, are any two numbers closer to each other than\n    given threshold.\n    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)\n    False\n    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)\n    True\n    \"\"\"\n    for i in range(len(numbers)):\n        for j in range(i + 1, len(numbers)):\n            if abs(numbers[i] - numbers[j]) < threshold:\n                return True\n    return False\n```"
+        },
+        {
+            "test": "HumanEval/6",
+            "identical": true,
+            "tokens_in": 158,
+            "tokens_out": 213,
+            "latency_ms": 10300,
+            "generated": "```python\nfrom typing import List\n\ndef parse_nested_parens(paren_string: str) -> List[int]:\n    \"\"\" Input to this function is a string represented multiple groups for nested parentheses separated by spaces.\n    For each of the group, output the deepest level of nesting of parentheses.\n    E.g. (()()) has maximum two levels of nesting while ((())) has three.\n\n    >>> parse_nested_parens('(()()) ((())) () ((())()())')\n    [2, 3, 1, 3]\n    \"\"\"\n    result = []\n    max_depth = 0\n    current_depth = 0\n\n    for char in paren_string:\n        if char == '(':\n            current_depth += 1\n            if current_depth > max_depth:\n                max_depth = current_depth\n        elif char == ')':\n            current_depth -= 1\n\n        if char == ' ' or char == '\\n':\n            result.append(max_depth)\n            max_depth = 0\n            current_depth = 0\n\n    return result\n```"
+        }
+    ]
+}

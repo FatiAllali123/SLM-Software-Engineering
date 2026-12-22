@@ -15,4 +15,8 @@ def __getattr__(name):
         from .qwen_lora import QwenLoRABackend
         return QwenLoRABackend
 
+    if name == "QwenRun1Backend":
+        from .qwen_run1 import QwenRun1Backend
+        return QwenRun1Backend
+
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

@@ -1,0 +1,14 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "precision": "BF16",
+  "adapter_sha256": "02ec15117c3bb9e0e84b5a0a7eec98f0bf1d14f438d6fa592d56a3cbe90ab9f3",
+  "adapter_merged": true,
+  "generation": {
+    "max_new_tokens": 512,
+    "do_sample": false
+  },
+  "tests": 10,
+  "identical_answers": 10,
+  "decision": "PASS",
+  "average_latency_ms": 7487.2
+}
