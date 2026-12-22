@@ -23,10 +23,11 @@ COPY . /app
 # Dépendances des agents de D, seulement si son dossier est présent
 RUN if [ -f agents/requirements.txt ]; then pip install --no-cache-dir -r agents/requirements.txt; fi
 
-# Utilisateur sans droits ; seul dossier inscriptible : Backend/data (journal d'audit)
+# Utilisateur sans droits ; seuls dossiers inscriptibles : Backend/data (journal d'audit)
+# et logs (journal des agents de D, créé au chargement du pipeline)
 RUN useradd --uid 10002 --no-create-home --shell /usr/sbin/nologin appuser \
-    && mkdir -p /app/Backend/data \
-    && chown -R appuser /app/Backend/data
+    && mkdir -p /app/Backend/data /app/logs \
+    && chown -R appuser /app/Backend/data /app/logs
 USER appuser
 
 EXPOSE 8000
