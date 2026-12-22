@@ -1,0 +1,58 @@
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+*.so
+
+# ============================================================
+# Environnements virtuels
+# ============================================================
+venv/
+.venv/
+env/
+ENV/
+
+# ============================================================
+# Caches (tests, linting, notebooks)
+# ============================================================
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.mypy_cache/
+
+# ============================================================
+# Résultats et logs (générés à l'exécution)
+# ============================================================
+/results/
+logs/
+logs_test/
+
+# ============================================================
+# Fichiers de test temporaires (ne doivent pas être versionnés)
+# ============================================================
+test_contrat_fati.py
+test_salma_interface.py
+test_salma_stub.py
+
+# ============================================================
+# Variables d'environnement et secrets
+# ============================================================
+.env
+.env.local
+*.key
+*.pem
+
+# ============================================================
+# Système d'exploitation
+# ============================================================
+.DS_Store
+Thumbs.db
+# Environnement local de Salma
+mon_env/
+
+# Poids de modeles (volumineux) : jamais versionnes par erreur
+*.safetensors
+safetensors/
+# Exception : adaptateur Run 1 du projet (deja suivi)
+!finetuning/adapters/adapter_model.safetensors

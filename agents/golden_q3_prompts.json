@@ -1,0 +1,72 @@
+{
+ "addition/single_agent": [
+  "9f4a445d9955b0b8a8427e573cb2053b9e104fcf7eb40559f00ab1d3fff281ff"
+ ],
+ "addition/multi_agent": [
+  "0f6f8522889284820c1c92779396bc9e005a6c02a8d3171377419ec98b0dd3d3",
+  "7c496d772ae034c4f546bc0c9366c967673d992cdf066a1ddda89cd0e9c6bf85"
+ ],
+ "factorielle/single_agent": [
+  "e121908688836dc93edce55a434f9a58b93fe840ab6072182958914aa1cc20e6"
+ ],
+ "factorielle/multi_agent": [
+  "18adf497aedb57448b0307575fef6cbdb5dc3d60f66d21984bac7bb528030a18",
+  "cac6f539eef5c03634a246da535742ddde035ef619ead26c0f1a0c35506c2177"
+ ],
+ "est_pair/single_agent": [
+  "a6d8a53d9e047c646a83828a676d5ac822adc615ddddea51d3c7e54f3694c46a"
+ ],
+ "est_pair/multi_agent": [
+  "744d9ec12065756606b25a8d1bf7d92449e57fd4aa63427f0b03baa99dd8348f",
+  "7b631aafc2e37f41d2ce593f9365566f1b29a1337c84262ac7a87fa108a06ece"
+ ],
+ "maximum/single_agent": [
+  "8a2ae2e128e235d2b6dc07f2222283793fcf49015ab8b2b64252ada648db24b6"
+ ],
+ "maximum/multi_agent": [
+  "27c53215ee965412ce85deee636f1a23908bef4671007a9c206961f0afd3c6b0",
+  "4ef82b66e783a9d5e03ea338e1473bb472d1a77deb07fbe78988cde954e1bd89"
+ ],
+ "compte_voyelles/single_agent": [
+  "a14d6262c3c764a61253e65ce46ee90f9394357576b06acb6844d5688a98fa9d"
+ ],
+ "compte_voyelles/multi_agent": [
+  "ce97b724c6b66dcd5d7e8727514c1315e5aa0ae4f4b379746378e3a76fad3ae1",
+  "af3eccb096f416ec3caed42d582bc2619baa314c38f2bd565937af6c0659d373"
+ ],
+ "inverse_chaine/single_agent": [
+  "c5d979d9379b28c6644ccadf5200a31a76f0bd129689f8372766c993f52ce1de"
+ ],
+ "inverse_chaine/multi_agent": [
+  "713dc8272f385c3f10a00b44ceb3ab453b4dc1811d8a449b56dae7a9f5079b5e",
+  "91bcd709e26a0de23789d3f06619dff24c01fdcc6e61c4b3715ca18f7bf7437d"
+ ],
+ "somme_liste/single_agent": [
+  "5b37eb480e924691eac34cb2c74cc71e4c8e5c7c12d6a69ecccf98a0061ffc21"
+ ],
+ "somme_liste/multi_agent": [
+  "ecc2ce4025161944eac5543225ce2cb0229e3bef3b5d97729165f25eafd39215",
+  "6752ab2f35a630dce557201159cc8ff8528de97fe1eaa299989c1f831f721842"
+ ],
+ "est_palindrome/single_agent": [
+  "3d1d7818ac21d946de47fadd652dbbd3dddea782b18c617ca630d5cd7a53fad5"
+ ],
+ "est_palindrome/multi_agent": [
+  "bef66906c9c60ec623f15dd70a8d44d97162f43b9c03068056b6b31ac218ec93",
+  "5c06a2f61f2b8077acf2a3d3cd4e70a83756683b1e4f9b33e44646ba1439e5ba"
+ ],
+ "compte_mots/single_agent": [
+  "bc6587ebe087ad900e68ba6df64a37bf453e827fc4b15e740c10d6c93a518fbe"
+ ],
+ "compte_mots/multi_agent": [
+  "a497632e4e9962d9a08fc9fc551f7e39d2a9c531d255694d574fe085afe6ebf1",
+  "b57a7ffa836218027ee4901be9728f45240e6126aa325dc8ca3e58fff0d7c8ed"
+ ],
+ "moyenne/single_agent": [
+  "4ec1e2d8bca875263e75edff556a3261842cb49370ef51a55acafcd15b383668"
+ ],
+ "moyenne/multi_agent": [
+  "76b2397039b35916d676c090b82fdd9ce88da3e1251b0a43e7583fe5dbf2fbe4",
+  "6f1d28c7942cfc8a59a3aadbad368e67a3bbc56e0fc53ad0d34b8c77452098d8"
+ ]
+}

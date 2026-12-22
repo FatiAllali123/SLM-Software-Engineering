@@ -1,0 +1,59 @@
+name: "Agents CI/CD Pipeline"
+
+# On déclenche le pipeline à chaque push ou pull request sur les branches qui touchent au dossier agents
+on:
+  push:
+    branches: [ "main", "feature/agents-langgraph" ]
+    paths:
+      - 'agents/**'
+      - '.github/workflows/agents-ci.yml'
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - 'agents/**'
+
+# Droits minimaux : ce workflow ne fait que lire le dépôt (recommandation GH002 de l'agent DevOps)
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20  # recommandation GH005 de l'agent DevOps
+    
+    steps:
+    # 1. Récupération du code
+    - name: 📥 Checkout repository
+      uses: actions/checkout@v4
+
+    # 2. Installation de Python
+    - name: 🐍 Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    # 3. Installation des dépendances
+    - name: 📦 Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        # Versions figées dans agents/requirements.txt ; ruff est figé ici (même version qu'en local)
+        pip install -r agents/requirements.txt
+        pip install ruff==0.17.6
+
+    # 4. Vérification du style de code (Linting)
+    - name: 🧹 Lint with Ruff
+      run: |
+        # On vérifie qu'il n'y a pas d'erreurs critiques dans le dossier agents
+        ruff check agents/ --output-format=github
+
+    # 5. Lancement des tests unitaires
+    - name: 🧪 Run tests
+      run: |
+        python -m pytest agents/ -v
+
+    # 6. Contrôles DevOps (sans modèle) sur les fichiers de configuration de ce dépôt.
+    #    Les problèmes graves font échouer l'étape ; les autres s'affichent en annotations sur les lignes.
+    - name: 🛠️ DevOps checks
+      run: |
+        python -m agents.devops .github/workflows/agents-ci.yml agents/requirements.txt --github --fail-on high

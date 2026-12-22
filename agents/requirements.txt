@@ -1,0 +1,6 @@
+# Versions figées : celles de la machine de développement (testées : pytest + ruff verts, 12 déc. 2026).
+# La CI tourne en Python 3.11. Installer avec : pip install -r agents/requirements.txt
+langgraph==0.2.76
+mcp==1.30.0
+pydantic==2.14.4
+pytest==9.2.0

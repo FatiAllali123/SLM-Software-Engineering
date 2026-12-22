@@ -1,0 +1,688 @@
+{
+  "prompt_version": "v1.4",
+  "max_rounds": 2,
+  "summary": {
+    "single_agent": {
+      "valid_before": 6,
+      "valid_after": 8,
+      "passing_before": 6,
+      "passing_after": 8,
+      "repaired": 2,
+      "avg_coverage_before": 100.0,
+      "avg_coverage_after": 100.0,
+      "extra_llm_calls": 6,
+      "extra_input_tokens": 3025,
+      "extra_output_tokens": 533,
+      "extra_latency_ms": 29242
+    },
+    "multi_agent": {
+      "valid_before": 6,
+      "valid_after": 8,
+      "passing_before": 6,
+      "passing_after": 8,
+      "repaired": 2,
+      "avg_coverage_before": 100.0,
+      "avg_coverage_after": 100.0,
+      "extra_llm_calls": 6,
+      "extra_input_tokens": 3870,
+      "extra_output_tokens": 988,
+      "extra_latency_ms": 52196
+    }
+  },
+  "details": [
+    {
+      "name": "addition",
+      "single_agent": {
+        "before": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "status": "already_passing",
+        "rounds": 0,
+        "tests": "import pytest\n\ndef test_addition():\n    result = addition(5, 3)\n    assert result == 8",
+        "history": [
+          {
+            "round": 0,
+            "passed": true,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": ".                                                                        [100%]\n1 passed in 0.00s\n"
+          }
+        ],
+        "extra_input_tokens": 0,
+        "extra_output_tokens": 0,
+        "extra_latency_ms": 0
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "status": "already_passing",
+        "rounds": 0,
+        "tests": "import pytest\n\ndef addition(a, b):\n    \"\"\"\n    Retourne la somme de a et b.\n    \n    Args:\n    a (int/float): Premier terme de l'addition.\n    b (int/float): Deuxième terme de l'addition.\n    \n    Returns:\n    int/float: La somme de a et b.\n    \"\"\"\n    return a + b\n\n\ndef test_addition():\n    assert addition(2, 3) == 5\n    assert addition(-1, -1) == -2\n    assert addition(0, 0) == 0\n    assert addition(10.5, 4.7) == 15.2\n    assert addition(-5, 5) == 0",
+        "history": [
+          {
+            "round": 0,
+            "passed": true,
+            "timed_out": false,
+            "assertions": 5,
+            "output_tail": ".                                                                        [100%]\n1 passed in 0.01s\n"
+          }
+        ],
+        "extra_input_tokens": 0,
+        "extra_output_tokens": 0,
+        "extra_latency_ms": 0
+      }
+    },
+    {
+      "name": "factorielle",
+      "single_agent": {
+        "before": {
+          "passes_correct": false,
+          "valid": false,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "status": "fixed",
+        "rounds": 1,
+        "tests": "import pytest\n\ndef test_factorielle():\n    # Test avec n=0\n    result = factorielle(0)\n    assert result == 1\n\n    # Test avec n=5\n    result = factorielle(5)\n    assert result == 120\n\n    # Test avec n=10\n    result = factorielle(10)\n    assert result == 3628800",
+        "history": [
+          {
+            "round": 0,
+            "passed": false,
+            "timed_out": false,
+            "assertions": 3,
+            "output_tail": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________________ test_factorielle _______________________________\n\n    def test_factorielle():\n        # Test avec n=0\n        result = factorielle(0)\n        assert result == 1\n    \n        # Test avec n=5\n        result = factorielle(5)\n        assert result == 120\n    \n        # Test avec n=-1 (cas où la fonction devrait lever une exception)\n>       with pytest.raises(ValueError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'ValueError'>\n\ntest_genere.py:13: Failed\n=========================== short test summary info ============================\nFAILED test_genere.py::test_factorielle - Failed: DID NOT RAISE <class 'Value...\n1 failed in 0.04s\n"
+          },
+          {
+            "round": 1,
+            "passed": true,
+            "timed_out": false,
+            "assertions": 3,
+            "output_tail": ".                                                                        [100%]\n1 passed in 0.00s\n"
+          }
+        ],
+        "extra_input_tokens": 491,
+        "extra_output_tokens": 96,
+        "extra_latency_ms": 5210
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "status": "already_passing",
+        "rounds": 0,
+        "tests": "import pytest\n\ndef factorielle(n):\n    \"\"\"\n    Calcule la factorielle d'un nombre entier positif n.\n    \n    Args:\n    n (int): Le nombre entier positif pour lequel on calcule la factorielle.\n    \n    Returns:\n    int: La factorielle du nombre n.\n    \"\"\"\n    if n <= 1:\n        return 1\n    return n * factorielle(n - 1)\n\ndef test_factorielle():\n    # Test avec n=0\n    result = factorielle(0)\n    assert result == 1, f\"La factorielle de 0 doit être 1, mais obtenu {result}\"\n\n    # Test avec n=5\n    result = factorielle(5)\n    assert result == 120, f\"La factorielle de 5 doit être 120, mais obtenu {result}\"",
+        "history": [
+          {
+            "round": 0,
+            "passed": true,
+            "timed_out": false,
+            "assertions": 2,
+            "output_tail": ".                                                                        [100%]\n1 passed in 0.00s\n"
+          }
+        ],
+        "extra_input_tokens": 0,
+        "extra_output_tokens": 0,
+        "extra_latency_ms": 0
+      }
+    },
+    {
+      "name": "est_pair",
+      "single_agent": {
+        "before": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "status": "already_passing",
+        "rounds": 0,
+        "tests": "import pytest\n\ndef est_pair(n):\n    return n % 2 == 0\n\n\n@pytest.mark.parametrize(\"n, expected\", [\n    (0, True),\n    (1, False),\n    (2, True),\n    (3, False),\n    (4, True),\n    (5, False),\n    (6, True),\n    (7, False),\n    (8, True),\n    (9, False),\n])\ndef test_est_pair(n, expected):\n    result = est_pair(n)\n    assert result == expected",
+        "history": [
+          {
+            "round": 0,
+            "passed": true,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": "..........                                                               [100%]\n10 passed in 0.01s\n"
+          }
+        ],
+        "extra_input_tokens": 0,
+        "extra_output_tokens": 0,
+        "extra_latency_ms": 0
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "status": "already_passing",
+        "rounds": 0,
+        "tests": "import pytest\n\ndef est_pair(n):\n    \"\"\"\n    Détermine si un nombre est pair ou non.\n\n    Args:\n    n (int): Le nombre à vérifier.\n\n    Returns:\n    bool: True si n est un nombre pair, False sinon.\n    \"\"\"\n    return n % 2 == 0\n\n\n@pytest.mark.parametrize(\"input_value, expected_output\", [\n    (0, True),  # Test avec un nombre pair\n    (1, False), # Test avec un nombre impair\n    (-2, True), # Test avec un nombre pair négatif\n    (3, False)  # Test avec un nombre impair positif\n])\ndef test_est_pair(input_value, expected_output):\n    result = est_pair(input_value)\n    assert result == expected_output",
+        "history": [
+          {
+            "round": 0,
+            "passed": true,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": "....                                                                     [100%]\n4 passed in 0.01s\n"
+          }
+        ],
+        "extra_input_tokens": 0,
+        "extra_output_tokens": 0,
+        "extra_latency_ms": 0
+      }
+    },
+    {
+      "name": "maximum",
+      "single_agent": {
+        "before": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "status": "already_passing",
+        "rounds": 0,
+        "tests": "import pytest\n\ndef maximum(lst):\n    return max(lst) if lst else None\n\n\n@pytest.mark.parametrize(\"lst, expected\", [\n    ([1, 2, 3], 3),\n    ([-1, -2, -3], -1),\n    ([], None),\n    ([42], 42),\n    ([10, 20, 30, 40, 50], 50)\n])\ndef test_maximum(lst, expected):\n    result = maximum(lst)\n    assert result == expected",
+        "history": [
+          {
+            "round": 0,
+            "passed": true,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": ".....                                                                    [100%]\n5 passed in 0.01s\n"
+          }
+        ],
+        "extra_input_tokens": 0,
+        "extra_output_tokens": 0,
+        "extra_latency_ms": 0
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "status": "already_passing",
+        "rounds": 0,
+        "tests": "import pytest\n\ndef maximum(lst):\n    \"\"\"\n    Retourne le maximum de la liste lst si elle n'est pas vide, sinon retourne None.\n    \n    Args:\n    lst (list): Une liste d'entiers ou de floats.\n    \n    Returns:\n    int/float or None: Le maximum de la liste lst si elle n'est pas vide, sinon None.\n    \"\"\"\n    return max(lst) if lst else None\n\n\n@pytest.mark.parametrize(\"input_list, expected_output\", [\n    ([3, 5, 2, 8], 8),\n    ([], None),\n    ([10, -2, 4, 6, 9], 10),\n    ([-1, -3, -5, -7], -1),\n])\ndef test_maximum(input_list, expected_output):\n    result = maximum(input_list)\n    assert result == expected_output",
+        "history": [
+          {
+            "round": 0,
+            "passed": true,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": "....                                                                     [100%]\n4 passed in 0.01s\n"
+          }
+        ],
+        "extra_input_tokens": 0,
+        "extra_output_tokens": 0,
+        "extra_latency_ms": 0
+      }
+    },
+    {
+      "name": "compte_voyelles",
+      "single_agent": {
+        "before": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "status": "already_passing",
+        "rounds": 0,
+        "tests": "import pytest\n\ndef compte_voyelles(s):\n    return sum(1 for c in s.lower() if c in 'aeiouy')\n\n@pytest.mark.parametrize(\"input_str, expected\", [\n    (\"hello\", 2),\n    (\"world\", 1),\n    (\"AEIOUY\", 6),\n    (\"\", 0),\n    (\"12345\", 0),\n    (\"aAeEiIoOuU\", 10)\n])\ndef test_compte_voyelles(input_str, expected):\n    result = compte_voyelles(input_str)\n    assert result == expected",
+        "history": [
+          {
+            "round": 0,
+            "passed": true,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": "......                                                                   [100%]\n6 passed in 0.01s\n"
+          }
+        ],
+        "extra_input_tokens": 0,
+        "extra_output_tokens": 0,
+        "extra_latency_ms": 0
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": false,
+          "valid": false,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "status": "fixed",
+        "rounds": 1,
+        "tests": "import pytest\n\ndef compte_voyelles(s):\n    \"\"\"\n    Retourne le nombre de voyelles dans la chaîne de caractères s.\n    \n    Args:\n    s (str): Chaîne de caractères\n    \n    Returns:\n    int: Nombre de voyelles dans la chaîne s\n    \"\"\"\n    return sum(1 for c in s.lower() if c in 'aeiouy')\n\n# Test cases\n@pytest.mark.parametrize(\"input_str, expected\", [\n    (\"hello world\", 3),  # \"e\" appears twice and \"o\" appears once\n    (\"AEIOUY\", 6),       # All vowels appear\n    (\"\", 0),             # Empty string\n])\ndef test_compte_voyelles(input_str, expected):\n    result = compte_voyelles(input_str)\n    assert result == expected",
+        "history": [
+          {
+            "round": 0,
+            "passed": false,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": "...F                                                                     [100%]\n=================================== FAILURES ===================================\n________________ test_compte_voyelles[bcdfghjklmnpqrstvwxyz-0] _________________\n\ninput_str = 'bcdfghjklmnpqrstvwxyz', expected = 0\n\n    @pytest.mark.parametrize(\"input_str, expected\", [\n        (\"hello world\", 3),  # \"e\" appears twice and \"o\" appears once\n        (\"AEIOUY\", 6),       # All vowels appear\n        (\"\", 0),             # Empty string\n        (\"bcdfghjklmnpqrstvwxyz\", 0)   # No vowels\n    ])\n    def test_compte_voyelles(input_str, expected):\n        result = compte_voyelles(input_str)\n>       assert result == expected\nE       assert 1 == 0\n\ntest_genere.py:24: AssertionError\n=========================== short test summary info ============================\nFAILED test_genere.py::test_compte_voyelles[bcdfghjklmnpqrstvwxyz-0] - assert...\n1 failed, 3 passed in 0.04s\n"
+          },
+          {
+            "round": 1,
+            "passed": true,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": "...                                                                      [100%]\n3 passed in 0.01s\n"
+          }
+        ],
+        "extra_input_tokens": 625,
+        "extra_output_tokens": 181,
+        "extra_latency_ms": 9417
+      }
+    },
+    {
+      "name": "inverse_chaine",
+      "single_agent": {
+        "before": {
+          "passes_correct": false,
+          "valid": false,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "status": "fixed",
+        "rounds": 1,
+        "tests": "import pytest\n\ndef test_inverse_chaine():\n    # Test avec une chaîne vide\n    result = inverse_chaine(\"\")\n    assert result == \"\"\n\n    # Test avec une chaîne simple\n    result = inverse_chaine(\"hello\")\n    assert result == \"olleh\"\n\n    # Test avec une chaîne contenant des espaces\n    result = inverse_chaine(\"hello world\")\n    assert result == \"dlrow olleh\"",
+        "history": [
+          {
+            "round": 0,
+            "passed": false,
+            "timed_out": false,
+            "assertions": 4,
+            "output_tail": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________________ test_inverse_chaine ______________________________\n\n    def test_inverse_chaine():\n        # Test avec une chaîne vide\n        result = inverse_chaine(\"\")\n        assert result == \"\"\n    \n        # Test avec une chaîne simple\n        result = inverse_chaine(\"hello\")\n        assert result == \"olleh\"\n    \n        # Test avec une chaîne contenant des espaces\n        result = inverse_chaine(\"hello world\")\n        assert result == \"dlrow olleh\"\n    \n        # Test avec une chaîne contenant des caractères spéciaux\n        result = inverse_chaine(\"!@#$%^&*()_+{}|:\\\"<>?`~-=[]\\\\;',./\")\n>       assert result == \"!@#$%^&*()_+{}|:\\\"<>?`~-=[]\\\\;',./\"\nE       assert \"/.,';\\\\][=-~...{+_)(*&^%$#@!\" == \"!@#$%^&*()_+...`~-=[]\\\\;',./\"\nE         \nE         - !@#$%^&*()_+{}|:\"<>?`~-=[]\\;',./\nE         + /.,';\\][=-~`?><\":|}{+_)(*&^%$#@!\n\ntest_genere.py:18: AssertionError\n=========================== short test summary info ============================\nFAILED test_genere.py::test_inverse_chaine - assert \"/.,';\\\\][=-~...{+_)(*&^%...\n1 failed in 0.04s\n"
+          },
+          {
+            "round": 1,
+            "passed": true,
+            "timed_out": false,
+            "assertions": 3,
+            "output_tail": ".                                                                        [100%]\n1 passed in 0.00s\n"
+          }
+        ],
+        "extra_input_tokens": 660,
+        "extra_output_tokens": 97,
+        "extra_latency_ms": 5429
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": false,
+          "valid": false,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "status": "fixed",
+        "rounds": 1,
+        "tests": "import pytest\n\ndef test_inverse_chaine():\n    # Test avec une chaîne vide\n    result = inverse_chaine(\"\")\n    assert result == \"\"\n\n    # Test avec une chaîne simple\n    result = inverse_chaine(\"hello\")\n    assert result == \"olleh\"\n\n    # Test avec une chaîne contenant des espaces\n    result = inverse_chaine(\"hello world\")\n    assert result == \"dlrow olleh\"",
+        "history": [
+          {
+            "round": 0,
+            "passed": false,
+            "timed_out": false,
+            "assertions": 4,
+            "output_tail": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________________ test_inverse_chaine ______________________________\n\n    def test_inverse_chaine():\n        # Test avec une chaîne vide\n        result = inverse_chaine(\"\")\n        assert result == \"\"\n    \n        # Test avec une chaîne simple\n        result = inverse_chaine(\"hello\")\n        assert result == \"olleh\"\n    \n        # Test avec une chaîne contenant des espaces\n        result = inverse_chaine(\"hello world\")\n        assert result == \"dlrow olleh\"\n    \n        # Test avec une chaîne contenant des caractères spéciaux\n        result = inverse_chaine(\"!@#$%^&*()_+{}|:\\\"<>?[]\\\\;',./\")\n>       assert result == \"!@#$%^&*()_+{}|:\\\"<>?[]\\\\;',./\"\nE       assert '/.,\\';\\\\][?>...{+_)(*&^%$#@!' == '!@#$%^&*()_+...<>?[]\\\\;\\',./'\nE         \nE         - !@#$%^&*()_+{}|:\"<>?[]\\;',./\nE         + /.,';\\][?><\":|}{+_)(*&^%$#@!\n\ntest_genere.py:18: AssertionError\n=========================== short test summary info ============================\nFAILED test_genere.py::test_inverse_chaine - assert '/.,\\';\\\\][?>...{+_)(*&^%...\n1 failed in 0.04s\n"
+          },
+          {
+            "round": 1,
+            "passed": true,
+            "timed_out": false,
+            "assertions": 3,
+            "output_tail": ".                                                                        [100%]\n1 passed in 0.01s\n"
+          }
+        ],
+        "extra_input_tokens": 648,
+        "extra_output_tokens": 97,
+        "extra_latency_ms": 5502
+      }
+    },
+    {
+      "name": "somme_liste",
+      "single_agent": {
+        "before": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "status": "already_passing",
+        "rounds": 0,
+        "tests": "import pytest\n\ndef test_somme_liste():\n    lst = [1, 2, 3]\n    result = somme_liste(lst)\n    assert result == 6\n\n\ndef somme_liste(lst):\n    return sum(lst)",
+        "history": [
+          {
+            "round": 0,
+            "passed": true,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": ".                                                                        [100%]\n1 passed in 0.00s\n"
+          }
+        ],
+        "extra_input_tokens": 0,
+        "extra_output_tokens": 0,
+        "extra_latency_ms": 0
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "status": "already_passing",
+        "rounds": 0,
+        "tests": "import pytest\n\ndef somme_liste(lst):\n    \"\"\"\n    Calcule la somme des éléments d'une liste.\n\n    Args:\n    lst (list): Une liste de nombres.\n\n    Returns:\n    int or float: La somme des éléments de la liste.\n    \"\"\"\n    return sum(lst)\n\n# Test cases for the function 'somme_liste'\n@pytest.mark.parametrize(\"input_list, expected_output\", [\n    ([], 0),  # Empty list should return 0\n    ([1, 2, 3], 6),  # List with positive numbers should return their sum\n    ([-1, -2, -3], -6),  # List with negative numbers should return their sum\n    ([1, 2, 3, 4, 5], 15),  # List with more than two elements should return their sum\n    ([0, 0, 0, 0], 0)  # List with all zeros should return 0\n])\ndef test_somme_liste(input_list, expected_output):\n    result = somme_liste(input_list)\n    assert result == expected_output",
+        "history": [
+          {
+            "round": 0,
+            "passed": true,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": ".....                                                                    [100%]\n5 passed in 0.01s\n"
+          }
+        ],
+        "extra_input_tokens": 0,
+        "extra_output_tokens": 0,
+        "extra_latency_ms": 0
+      }
+    },
+    {
+      "name": "est_palindrome",
+      "single_agent": {
+        "before": {
+          "passes_correct": false,
+          "valid": false,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": false,
+          "valid": false,
+          "coverage": 100.0
+        },
+        "status": "still_failing",
+        "rounds": 2,
+        "tests": "import pytest\n\ndef est_palindrome(s):\n    return str(s) == str(s)[::-1]\n\n@pytest.mark.parametrize(\"input_val, expected\", [\n    (\"radar\", True),\n    (\"A man a plan a canal Panama\", True),\n    (\"\", True),  # Test with an empty string\n    (\"12321\", True),  # Test with a palindrome number\n])\ndef test_est_palindrome(input_val, expected):\n    result = est_palindrome(input_val)\n    assert result == expected",
+        "history": [
+          {
+            "round": 0,
+            "passed": false,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": "ametrize(\"input_val, expected\", [\n        (\"radar\", True),\n        (\"hello\", False),\n        (\"A man a plan a canal Panama\", True),\n        (\"\", True),  # Test with an empty string\n        (12321, True),  # Test with a palindrome number\n    ])\n    def test_est_palindrome(input_val, expected):\n        result = est_palindrome(input_val)\n>       assert result == expected\nE       assert False == True\n\ntest_genere.py:15: AssertionError\n_______________________ test_est_palindrome[12321-True] ________________________\n\ninput_val = 12321, expected = True\n\n    @pytest.mark.parametrize(\"input_val, expected\", [\n        (\"radar\", True),\n        (\"hello\", False),\n        (\"A man a plan a canal Panama\", True),\n        (\"\", True),  # Test with an empty string\n        (12321, True),  # Test with a palindrome number\n    ])\n    def test_est_palindrome(input_val, expected):\n>       result = est_palindrome(input_val)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest_genere.py:14: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ns = 12321\n\n    def est_palindrome(s):\n>       return s == s[::-1]\n                    ^^^^^^^\nE       TypeError: 'int' object is not subscriptable\n\ntest_genere.py:18: TypeError\n=========================== short test summary info ============================\nFAILED test_genere.py::test_est_palindrome[A man a plan a canal Panama-True]\nFAILED test_genere.py::test_est_palindrome[12321-True] - TypeError: 'int' obj...\n2 failed, 3 passed in 0.04s\n"
+          },
+          {
+            "round": 1,
+            "passed": false,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": "..F..                                                                    [100%]\n=================================== FAILURES ===================================\n____________ test_est_palindrome[A man a plan a canal Panama-True] _____________\n\ninput_val = 'A man a plan a canal Panama', expected = True\n\n    @pytest.mark.parametrize(\"input_val, expected\", [\n        (\"radar\", True),\n        (\"hello\", False),\n        (\"A man a plan a canal Panama\", True),\n        (\"\", True),  # Test with an empty string\n        (\"12321\", True),  # Test with a palindrome number\n    ])\n    def test_est_palindrome(input_val, expected):\n        result = est_palindrome(input_val)\n>       assert result == expected\nE       assert False == True\n\ntest_genere.py:15: AssertionError\n=========================== short test summary info ============================\nFAILED test_genere.py::test_est_palindrome[A man a plan a canal Panama-True]\n1 failed, 4 passed in 0.04s\n"
+          },
+          {
+            "round": 2,
+            "passed": false,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": ".F..                                                                     [100%]\n=================================== FAILURES ===================================\n____________ test_est_palindrome[A man a plan a canal Panama-True] _____________\n\ninput_val = 'A man a plan a canal Panama', expected = True\n\n    @pytest.mark.parametrize(\"input_val, expected\", [\n        (\"radar\", True),\n        (\"A man a plan a canal Panama\", True),\n        (\"\", True),  # Test with an empty string\n        (\"12321\", True),  # Test with a palindrome number\n    ])\n    def test_est_palindrome(input_val, expected):\n        result = est_palindrome(input_val)\n>       assert result == expected\nE       assert False == True\n\ntest_genere.py:14: AssertionError\n=========================== short test summary info ============================\nFAILED test_genere.py::test_est_palindrome[A man a plan a canal Panama-True]\n1 failed, 3 passed in 0.04s\n"
+          }
+        ],
+        "extra_input_tokens": 1192,
+        "extra_output_tokens": 230,
+        "extra_latency_ms": 12373
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": false,
+          "valid": false,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": false,
+          "valid": false,
+          "coverage": 100.0
+        },
+        "status": "still_failing",
+        "rounds": 2,
+        "tests": "import pytest\n\ndef est_palindrome(s):\n    \"\"\"\n    Vérifie si la chaîne de caractères `s` est un palindrome.\n\n    Args:\n    s (str): La chaîne de caractères à vérifier.\n\n    Returns:\n    bool: True si `s` est un palindrome, False sinon.\n    \"\"\"\n    return s == s[::-1]\n\n# Test cases for the function\n@pytest.mark.parametrize(\"input_str, expected\", [\n    (\"radar\", True),\n    (\"A man a plan a canal Panama\", True),\n    (\"\", True),  # An empty string is considered a palindrome\n    (\"Was it a car or a cat I saw?\", True)  # Palindrome with spaces and punctuation\n])\ndef test_est_palindrome(input_str, expected):\n    result = est_palindrome(input_str)\n    assert result == expected",
+        "history": [
+          {
+            "round": 0,
+            "passed": false,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": "a-True] _____________\n\ninput_str = 'A man a plan a canal Panama', expected = True\n\n    @pytest.mark.parametrize(\"input_str, expected\", [\n        (\"radar\", True),\n        (\"hello\", False),\n        (\"A man a plan a canal Panama\", True),\n        (\"\", True),  # An empty string is considered a palindrome\n        (\"Was it a car or a cat I saw?\", True)  # Palindrome with spaces and punctuation\n    ])\n    def test_est_palindrome(input_str, expected):\n        result = est_palindrome(input_str)\n>       assert result == expected\nE       assert False == True\n\ntest_genere.py:25: AssertionError\n____________ test_est_palindrome[Was it a car or a cat I saw?-True] ____________\n\ninput_str = 'Was it a car or a cat I saw?', expected = True\n\n    @pytest.mark.parametrize(\"input_str, expected\", [\n        (\"radar\", True),\n        (\"hello\", False),\n        (\"A man a plan a canal Panama\", True),\n        (\"\", True),  # An empty string is considered a palindrome\n        (\"Was it a car or a cat I saw?\", True)  # Palindrome with spaces and punctuation\n    ])\n    def test_est_palindrome(input_str, expected):\n        result = est_palindrome(input_str)\n>       assert result == expected\nE       assert False == True\n\ntest_genere.py:25: AssertionError\n=========================== short test summary info ============================\nFAILED test_genere.py::test_est_palindrome[A man a plan a canal Panama-True]\nFAILED test_genere.py::test_est_palindrome[Was it a car or a cat I saw?-True]\n2 failed, 3 passed in 0.04s\n"
+          },
+          {
+            "round": 1,
+            "passed": false,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": "_____ test_est_palindrome[A man a plan a canal Panama-True] _____________\n\ninput_str = 'A man a plan a canal Panama', expected = True\n\n    @pytest.mark.parametrize(\"input_str, expected\", [\n        (\"radar\", True),\n        (\"A man a plan a canal Panama\", True),\n        (\"\", True),  # An empty string is considered a palindrome\n        (\"Was it a car or a cat I saw?\", True)  # Palindrome with spaces and punctuation\n    ])\n    def test_est_palindrome(input_str, expected):\n        result = est_palindrome(input_str)\n>       assert result == expected\nE       assert False == True\n\ntest_genere.py:24: AssertionError\n____________ test_est_palindrome[Was it a car or a cat I saw?-True] ____________\n\ninput_str = 'Was it a car or a cat I saw?', expected = True\n\n    @pytest.mark.parametrize(\"input_str, expected\", [\n        (\"radar\", True),\n        (\"A man a plan a canal Panama\", True),\n        (\"\", True),  # An empty string is considered a palindrome\n        (\"Was it a car or a cat I saw?\", True)  # Palindrome with spaces and punctuation\n    ])\n    def test_est_palindrome(input_str, expected):\n        result = est_palindrome(input_str)\n>       assert result == expected\nE       assert False == True\n\ntest_genere.py:24: AssertionError\n=========================== short test summary info ============================\nFAILED test_genere.py::test_est_palindrome[A man a plan a canal Panama-True]\nFAILED test_genere.py::test_est_palindrome[Was it a car or a cat I saw?-True]\n2 failed, 2 passed in 0.04s\n"
+          },
+          {
+            "round": 2,
+            "passed": false,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": "_____ test_est_palindrome[A man a plan a canal Panama-True] _____________\n\ninput_str = 'A man a plan a canal Panama', expected = True\n\n    @pytest.mark.parametrize(\"input_str, expected\", [\n        (\"radar\", True),\n        (\"A man a plan a canal Panama\", True),\n        (\"\", True),  # An empty string is considered a palindrome\n        (\"Was it a car or a cat I saw?\", True)  # Palindrome with spaces and punctuation\n    ])\n    def test_est_palindrome(input_str, expected):\n        result = est_palindrome(input_str)\n>       assert result == expected\nE       assert False == True\n\ntest_genere.py:24: AssertionError\n____________ test_est_palindrome[Was it a car or a cat I saw?-True] ____________\n\ninput_str = 'Was it a car or a cat I saw?', expected = True\n\n    @pytest.mark.parametrize(\"input_str, expected\", [\n        (\"radar\", True),\n        (\"A man a plan a canal Panama\", True),\n        (\"\", True),  # An empty string is considered a palindrome\n        (\"Was it a car or a cat I saw?\", True)  # Palindrome with spaces and punctuation\n    ])\n    def test_est_palindrome(input_str, expected):\n        result = est_palindrome(input_str)\n>       assert result == expected\nE       assert False == True\n\ntest_genere.py:24: AssertionError\n=========================== short test summary info ============================\nFAILED test_genere.py::test_est_palindrome[A man a plan a canal Panama-True]\nFAILED test_genere.py::test_est_palindrome[Was it a car or a cat I saw?-True]\n2 failed, 2 passed in 0.04s\n"
+          }
+        ],
+        "extra_input_tokens": 1445,
+        "extra_output_tokens": 364,
+        "extra_latency_ms": 19116
+      }
+    },
+    {
+      "name": "compte_mots",
+      "single_agent": {
+        "before": {
+          "passes_correct": false,
+          "valid": false,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": false,
+          "valid": false,
+          "coverage": 100.0
+        },
+        "status": "still_failing",
+        "rounds": 2,
+        "tests": "import pytest\n\ndef test_compte_mots():\n    phrase = \"Bonjour tout le monde\"\n    result = compte_mots(phrase)\n    assert result == 13\n\ndef compte_mots(phrase):\n    return len(phrase.split())",
+        "history": [
+          {
+            "round": 0,
+            "passed": false,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________________ test_compte_mots _______________________________\n\n    def test_compte_mots():\n        phrase = \"Bonjour tout le monde\"\n        result = compte_mots(phrase)\n>       assert result == 13\nE       assert 4 == 13\n\ntest_genere.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED test_genere.py::test_compte_mots - assert 4 == 13\n1 failed in 0.04s\n"
+          },
+          {
+            "round": 1,
+            "passed": false,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________________ test_compte_mots _______________________________\n\n    def test_compte_mots():\n        phrase = \"Bonjour tout le monde\"\n        result = compte_mots(phrase)\n>       assert result == 13\nE       assert 4 == 13\n\ntest_genere.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED test_genere.py::test_compte_mots - assert 4 == 13\n1 failed in 0.04s\n"
+          },
+          {
+            "round": 2,
+            "passed": false,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________________ test_compte_mots _______________________________\n\n    def test_compte_mots():\n        phrase = \"Bonjour tout le monde\"\n        result = compte_mots(phrase)\n>       assert result == 13\nE       assert 4 == 13\n\ntest_genere.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED test_genere.py::test_compte_mots - assert 4 == 13\n1 failed in 0.04s\n"
+          }
+        ],
+        "extra_input_tokens": 682,
+        "extra_output_tokens": 110,
+        "extra_latency_ms": 6230
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "status": "already_passing",
+        "rounds": 0,
+        "tests": "import pytest\n\ndef compte_mots(phrase):\n    \"\"\"\n    Retourne le nombre de mots dans la phrase donnée.\n\n    Args:\n    - phrase (str): La phrase dont on veut compter les mots.\n\n    Returns:\n    - int: Le nombre de mots dans la phrase.\n    \"\"\"\n    return len(phrase.split())\n\n# Test cases for the function 'compte_mots'\n@pytest.mark.parametrize(\"input_phrase, expected_output\", [\n    (\"Hello world!\", 2),\n    (\"This is a test.\", 4),\n    (\"One two three four five six seven eight nine ten.\", 10),\n    (\"\", 0),  # Testing with an empty string\n    (\"SingleWord\", 1)  # Testing with a single word\n])\ndef test_compte_mots(input_phrase, expected_output):\n    result = compte_mots(input_phrase)\n    assert result == expected_output",
+        "history": [
+          {
+            "round": 0,
+            "passed": true,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": ".....                                                                    [100%]\n5 passed in 0.01s\n"
+          }
+        ],
+        "extra_input_tokens": 0,
+        "extra_output_tokens": 0,
+        "extra_latency_ms": 0
+      }
+    },
+    {
+      "name": "moyenne",
+      "single_agent": {
+        "before": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": true,
+          "valid": true,
+          "coverage": 100.0
+        },
+        "status": "already_passing",
+        "rounds": 0,
+        "tests": "import pytest\n\ndef test_moyenne():\n    # Test avec une liste vide\n    result = moyenne([])\n    assert result == 0\n\n    # Test avec une liste contenant des nombres\n    result = moyenne([1, 2, 3])\n    assert result == 2\n\n    # Test avec une liste contenant un seul nombre\n    result = moyenne([5])\n    assert result == 5\n\n    # Test avec une liste contenant des nombres négatifs\n    result = moyenne([-1, -2, -3])\n    assert result == -2\n\n    # Test avec une liste contenant des nombres décimaux\n    result = moyenne([1.5, 2.5, 3.5])\n    assert result == 2.5",
+        "history": [
+          {
+            "round": 0,
+            "passed": true,
+            "timed_out": false,
+            "assertions": 5,
+            "output_tail": ".                                                                        [100%]\n1 passed in 0.01s\n"
+          }
+        ],
+        "extra_input_tokens": 0,
+        "extra_output_tokens": 0,
+        "extra_latency_ms": 0
+      },
+      "multi_agent": {
+        "before": {
+          "passes_correct": false,
+          "valid": false,
+          "coverage": 100.0
+        },
+        "after": {
+          "passes_correct": false,
+          "valid": false,
+          "coverage": 100.0
+        },
+        "status": "still_failing",
+        "rounds": 2,
+        "tests": "import pytest\n\ndef moyenne(lst):\n    \"\"\"\n    Calcul la moyenne d'une liste de nombres.\n    \n    Args:\n    lst (list): Une liste de nombres.\n    \n    Returns:\n    float: La moyenne des nombres dans la liste, ou 0 si la liste est vide.\n    \"\"\"\n    return sum(lst) / len(lst) if lst else 0\n\n\n@pytest.mark.parametrize(\"lst, expected\", [\n    ([], 0),\n    ([1, 2, 3], 2),\n    ([4, 5, 6, 7], 5.5),\n    ([10, -2, 8, 0, 1], 3.0)\n])\ndef test_moyenne(lst, expected):\n    result = moyenne(lst)\n    assert result == expected",
+        "history": [
+          {
+            "round": 0,
+            "passed": false,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": "...F                                                                     [100%]\n=================================== FAILURES ===================================\n____________________________ test_moyenne[lst3-3.0] ____________________________\n\nlst = [10, -2, 8, 0, 1], expected = 3.0\n\n    @pytest.mark.parametrize(\"lst, expected\", [\n        ([], 0),\n        ([1, 2, 3], 2),\n        ([4, 5, 6, 7], 5.5),\n        ([10, -2, 8, 0, 1], 3.0)\n    ])\n    def test_moyenne(lst, expected):\n        result = moyenne(lst)\n>       assert result == expected\nE       assert 3.4 == 3.0\n\ntest_genere.py:24: AssertionError\n=========================== short test summary info ============================\nFAILED test_genere.py::test_moyenne[lst3-3.0] - assert 3.4 == 3.0\n1 failed, 3 passed in 0.04s\n"
+          },
+          {
+            "round": 1,
+            "passed": false,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": "...F                                                                     [100%]\n=================================== FAILURES ===================================\n____________________________ test_moyenne[lst3-3.0] ____________________________\n\nlst = [10, -2, 8, 0, 1], expected = 3.0\n\n    @pytest.mark.parametrize(\"lst, expected\", [\n        ([], 0),\n        ([1, 2, 3], 2),\n        ([4, 5, 6, 7], 5.5),\n        ([10, -2, 8, 0, 1], 3.0)\n    ])\n    def test_moyenne(lst, expected):\n        result = moyenne(lst)\n>       assert result == expected\nE       assert 3.4 == 3.0\n\ntest_genere.py:24: AssertionError\n=========================== short test summary info ============================\nFAILED test_genere.py::test_moyenne[lst3-3.0] - assert 3.4 == 3.0\n1 failed, 3 passed in 0.05s\n"
+          },
+          {
+            "round": 2,
+            "passed": false,
+            "timed_out": false,
+            "assertions": 1,
+            "output_tail": "...F                                                                     [100%]\n=================================== FAILURES ===================================\n____________________________ test_moyenne[lst3-3.0] ____________________________\n\nlst = [10, -2, 8, 0, 1], expected = 3.0\n\n    @pytest.mark.parametrize(\"lst, expected\", [\n        ([], 0),\n        ([1, 2, 3], 2),\n        ([4, 5, 6, 7], 5.5),\n        ([10, -2, 8, 0, 1], 3.0)\n    ])\n    def test_moyenne(lst, expected):\n        result = moyenne(lst)\n>       assert result == expected\nE       assert 3.4 == 3.0\n\ntest_genere.py:24: AssertionError\n=========================== short test summary info ============================\nFAILED test_genere.py::test_moyenne[lst3-3.0] - assert 3.4 == 3.0\n1 failed, 3 passed in 0.04s\n"
+          }
+        ],
+        "extra_input_tokens": 1152,
+        "extra_output_tokens": 346,
+        "extra_latency_ms": 18161
+      }
+    }
+  ]
+}
