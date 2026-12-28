@@ -1,6 +1,6 @@
-# Contrat d'API du backend (v1.0)
+# Contrat d'API du backend (v1.3)
 
-> **Statut : v1.1, implémenté dans le backend.** La route `/devops` a été ajoutée à la demande de D.
+> **Statut : v1.3, implémenté dans le backend.** La route `/devops` a été ajoutée à la demande de D.
 > **Responsable du document : Fatima-Ezzahra (rôle C, backend et sécurité).**
 > Toute modification passe par une pull request qui modifie ce fichier, avec une ligne ajoutée au [journal des changements](#12-journal-des-changements).
 
@@ -231,7 +231,7 @@ Quand le pipeline des agents demande une validation (`needs_approval`), la porte
 }
 ```
 
-Raisons possibles : `injection_signal` (une phrase d'attaque citée dans le code), `suspicious_output` (réponse du modèle écartée par la garde de sortie), `devops_blocking` (problème grave dans un fichier DevOps).
+Raisons possibles : `injection_signal` (une phrase d'attaque citée dans le code), `suspicious_output` (réponse du modèle écartée par la garde de sortie), `devops_blocking` (problème grave dans un fichier DevOps), `unsafe_generated_code` (le code écrit par le modèle contient une instruction dangereuse : exécution de commandes, réseau, `eval`, etc. ; ajouté par le backend lui-même, quelle que soit la tâche).
 
 - Le résultat est montré, mais **rien ne s'exécute** tant qu'aucune décision n'est prise.
 - `POST /approvals/{request_id}` avec `{"approved": true|false}` :
@@ -394,6 +394,7 @@ Ce champ permet de comparer les deux configurations sur **le même jeu de tâche
 | 1.0 | 18/11/2026 | Première version proposée | C |
 | 1.1 | 18/12/2026 | Ajout de `/devops`, erreur `PROMPT_INJECTION_DETECTED`, outil `devops_check` | C |
 | 1.2 | 21/12/2026 | Validation humaine : réponse 202 `needs_approval`, route `/approvals/{request_id}`, erreurs `APPROVAL_*` | C |
+| 1.3 | 28/12/2026 | Nouvelle raison de validation `unsafe_generated_code` (analyse du code généré avant envoi) | C |
 ## 13. Validation
 
 | Personne | Rôle | OK (date) |

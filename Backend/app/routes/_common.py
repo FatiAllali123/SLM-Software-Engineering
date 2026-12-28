@@ -7,6 +7,7 @@ from ..adapters.llm import get_llm
 from ..adapters.pipeline import run_task
 from ..audit import add_secret_stats, set_input, set_needs_approval
 from ..config import get_settings
+from ..output_scan import REASON as UNSAFE_CODE_REASON, has_unsafe_generated_code
 from ..request_id import HEADER, request_id_of
 from ..schemas import Envelope, TaskRequest, ok_envelope
 from ..secret_filter import mask_json, mask_secrets
@@ -50,7 +51,13 @@ def handle_task(task: str, body: TaskRequest, request: Request):
     result, masked_out = mask_json(outcome.result, settings)
     add_secret_stats(request, masked_out=masked_out)
 
-    # 3) Validation humaine demandée par le pipeline : réponse 202, rien n'est exécuté.
+    # 2 bis) Le code écrit par le modèle est examiné AVANT d'être envoyé : s'il est dangereux,
+    #        la réponse passe en validation humaine (jamais d'exécution avant la décision).
+    if has_unsafe_generated_code(task, result) and UNSAFE_CODE_REASON not in outcome.approval_reasons:
+        outcome.needs_approval = True
+        outcome.approval_reasons = [*outcome.approval_reasons, UNSAFE_CODE_REASON][:5]
+
+    # 3) Validation humaine demandée par le pipeline (ou par l'analyse ci-dessus) : réponse 202, rien n'est exécuté.
     if outcome.needs_approval:
         return _pending_response(task, code_for_agents, result, outcome, request)
     return ok_envelope(task, result, outcome.metrics, request_id=request_id_of(request))

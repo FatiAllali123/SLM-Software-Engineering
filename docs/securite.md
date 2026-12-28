@@ -27,7 +27,7 @@ Principes appliqués : moindres droits, exécution isolée, liste blanche d'outi
 | 4 | Code malveillant et commandes dangereuses | Exécution uniquement dans un conteneur Docker jetable, sans réseau, en lecture seule, utilisateur sans droits, limites de temps, mémoire, processus et sortie | 9 menaces simulées (section 3.4), 38 tests du bac à sable | **Mesuré** |
 | 5 | Sécurité des outils MCP, permissions excessives | Liste blanche de 4 outils, `ToolNotAllowedError` devient 403 « blocked » et est journalisée, aucune exécution hors du bac à sable. Serveur MCP de D : 2 outils en lecture seule ; contrôle de chemin insuffisant (section 3.7), version corrigée proposée (`safe_fs.py`, 27 tests) | Tests des adaptateurs et du journal ; tests de `safe_fs.py` | **Partiel** (correction à fusionner) |
 | 6 | Chaîne d'approvisionnement, empoisonnement de dépôt | `pip-audit` et Bandit dans la CI, workflow en lecture seule, pytest figé dans l'image du bac à sable, aucun accès réseau à l'exécution | CI : « No known vulnerabilities found » (pip-audit) | **Partiel** (versions non figées) |
-| 7 | Traitement non sûr des sorties, vulnérabilités du code généré | Sorties validées par des schémas stricts (un mauvais format donne une erreur 500 sans détail), filtre de secrets en sortie, sortie d'exécution tronquée, réponses en JSON uniquement | Tests des adaptateurs et des routes | **Partiel** (pas d'analyse du code généré) |
+| 7 | Traitement non sûr des sorties, vulnérabilités du code généré | Sorties validées par des schémas stricts (un mauvais format donne une erreur 500 sans détail), filtre de secrets en sortie, **analyse du code écrit par le modèle avant envoi (`Backend/app/output_scan.py` : appels dangereux repérés avec `ast`, blocs ``` shell avec des motifs ; un doute passe en validation humaine, raison `unsafe_generated_code`)**, sortie d'exécution tronquée, réponses en JSON uniquement | Tests des adaptateurs et des routes ; 33 tests de l'analyse du code généré (`Backend/tests/test_output_scan.py`) | **Partiel** (analyse du code généré par `ast` et motifs, voir section 5) |
 | 8 | Autonomie excessive des agents | Aucun outil d'écriture, de commande ou de `git push` dans la liste blanche, tout appel journalisé | Tests du journal d'audit | **Partiel** (pas de validation humaine) |
 
 ## 3. Détail par menace
@@ -157,6 +157,7 @@ Bandit 1.9.4, 1404 lignes analysées.
 - **Journal d'audit :** le fichier peut être supprimé directement sur le disque ; si l'écriture échoue, la requête n'est pas bloquée (choix assumé) ; l'acteur est toujours « anonymous » (pas d'authentification).
 - **Aucune authentification ni limitation de débit :** n'importe quel client qui atteint le serveur peut appeler `/execute` ou saturer la machine. À ne pas exposer au-delà de l'ordinateur local sans ajouter une clé d'API, une limitation de débit et une limite de conteneurs simultanés.
 - **Validation humaine limitée :** elle existe pour l'exécution des tests générés (voir « Validation humaine »), mais `/execute` reste ouvert sans authentification : la vraie barrière est le bac à sable, la validation est un contrôle de flux.
+- **Analyse du code généré limitée :** `output_scan.py` repère une liste fixe d'appels dangereux (`eval`, `exec`, `os.system`, `subprocess.*`, `pickle.load`, réseau, `shutil.rmtree`...) dans le champ `tests` et dans les blocs ``` des réponses. Elle ne comprend pas le sens du code : un appel construit autrement (code obscurci, chaîne assemblée puis exécutée par un moyen non listé) peut passer, et un test légitime qui appelle l'un de ces noms est mis en attente (faux positif possible). Les blocs dans d'autres langages que Python et shell ne sont pas examinés. Le code approuvé s'exécute quand même dans le bac à sable.
 - **Versions non figées :** `Backend/requirements.txt` utilise des versions minimales (`>=`) ; `agents/requirements.txt` ne fige ni `pydantic` ni `langgraph` ; les actions GitHub sont fixées par version majeure et non par empreinte ; les images de base (`python:3.11-slim` pour le backend, `python:3.10-slim` pour le bac à sable) sont identifiées par leur étiquette et non par leur empreinte.
 
 - **Analyse du code généré :** aucun contrôle de vulnérabilités n'est appliqué au code que produisent les agents avant de l'afficher.
@@ -165,7 +166,7 @@ Bandit 1.9.4, 1404 lignes analysées.
 ```
 # Tous les tests (Docker Desktop lancé ; image du bac à sable construite une fois)
 docker build -t slm-sandbox:2 Backend/sandbox_image
-python -m pytest Backend/tests -q            # 302 tests
+python -m pytest Backend/tests -q            # 335 tests (317 sans Docker + 18 du bac à sable)
 
 # Seulement le bac à sable
 python -m pytest Backend/tests/test_sandbox_unit.py Backend/tests/test_sandbox_docker.py Backend/tests/test_sandbox_pytest.py -v
