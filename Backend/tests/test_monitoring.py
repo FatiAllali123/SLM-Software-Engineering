@@ -118,3 +118,17 @@ def test_percentile_is_computed_from_recent_calls():
                                  input_tokens=10, output_tokens=5, latency_ms=9000, llm_calls=1, trace=[])
     task = summary()["performance"]["by_task"][0]
     assert task["calls"] == 21 and task["p95_latency_ms"] in (100, 9000) and task["avg_latency_ms"] > 100
+
+
+def test_real_model_names_with_slash_and_dot_are_kept():
+    metrics_store.record_metrics(request_id="r", task="analyze", mode="single_agent",
+                                 model="Qwen/Qwen2.5-Coder-1.5B-Instruct", precision="float32",
+                                 input_tokens=1, output_tokens=1, latency_ms=10, llm_calls=1, trace=[])
+    assert "Qwen/Qwen2.5-Coder-1.5B-Instruct" in summary()["versions"]["models_seen"]
+
+
+def test_a_model_name_with_markup_is_replaced():
+    metrics_store.record_metrics(request_id="r", task="analyze", mode="single_agent",
+                                 model="<img src=x onerror=1>", precision="float32",
+                                 input_tokens=1, output_tokens=1, latency_ms=10, llm_calls=1, trace=[])
+    assert summary()["versions"]["models_seen"] == ["?"]

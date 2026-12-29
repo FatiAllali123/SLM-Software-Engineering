@@ -37,7 +37,9 @@ export default defineConfig(({ mode }) => {
         '/devops': apiProxy(apiTarget, apiKey),
         '/execute': apiProxy(apiTarget, apiKey),
         '/approvals': apiProxy(apiTarget, apiKey),
-        '/monitoring': apiProxy(apiTarget, apiKey),
+        // GET /monitoring/summary : pas de page React portant ce chemin (la page est /supervision), donc aucun
+        // contournement : toutes les méthodes sont relayées vers le backend.
+        '/monitoring': { ...apiProxy(apiTarget, apiKey), bypass: undefined },
         '/health': { target: apiTarget, changeOrigin: true },
       },
     },

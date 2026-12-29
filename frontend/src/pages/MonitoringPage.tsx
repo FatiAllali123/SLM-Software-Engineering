@@ -9,6 +9,7 @@ import type { MonitoringSummary } from '../types/monitoring'
 
 const TASK_LABELS: Record<string, string> = {
   analyze: 'Analyse', generate_tests: 'Tests', review: 'Revue', devops: 'DevOps', execute: 'Exécution',
+  access: "Contrôle d'accès", approval: 'Validation humaine',
 }
 const DECISION_LABELS: Record<string, string> = {
   allowed: 'Acceptés', blocked: 'Bloqués', needs_approval: 'En validation', error: 'Erreurs',
@@ -102,7 +103,7 @@ function Content({ summary }: { summary: MonitoringSummary }) {
         <BarChart title="Décisions du journal d'audit" data={toBars(audit.by_decision, DECISION_LABELS)} />
       </div>
       <div className="section">
-        <h2 className="section-title">Appels des 7 derniers jours</h2>
+        <h2 className="section-title">Appels par jour (7 derniers jours d'activité)</h2>
         <BarChart title="Appels par jour" data={audit.by_day.map((d) => ({ label: d.day, value: d.calls }))} />
       </div>
       <div className="section">

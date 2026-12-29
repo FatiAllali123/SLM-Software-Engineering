@@ -11,7 +11,7 @@ export function BarChart({ data, title, unit = '' }: { data: BarDatum[]; title: 
   if (data.length === 0) return <p className="empty-state">Aucune donnée pour l'instant.</p>
   const max = Math.max(...data.map((d) => d.value), 1)
   const rowHeight = 30
-  const labelWidth = 150
+  const labelWidth = 210
   const barArea = 300
   const height = data.length * rowHeight + 8
   return (
@@ -29,7 +29,7 @@ export function BarChart({ data, title, unit = '' }: { data: BarDatum[]; title: 
         return (
           <g key={`${d.label}-${i}`}>
             <text x={0} y={y + 17} fontSize={12.5} fill="currentColor">
-              {d.label.length > 22 ? `${d.label.slice(0, 21)}…` : d.label}
+              {d.label.length > 32 ? `${d.label.slice(0, 31)}…` : d.label}
             </text>
             <rect x={labelWidth} y={y + 4} width={width} height={16} rx={3} fill="var(--accent, #c96442)" />
             <text x={labelWidth + width + 8} y={y + 17} fontSize={12.5} fill="currentColor">

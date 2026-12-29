@@ -39,6 +39,8 @@ BEGIN SELECT RAISE(ABORT, 'journal en ajout seulement'); END;
 """
 
 _WORD = re.compile(r"^[A-Za-z0-9_:\- ]{1,60}$")
+# Nom de modèle : accepte aussi « / » et « . » (ex. Qwen/Qwen2.5-Coder-1.5B-Instruct) ; jamais de HTML ni de retour à la ligne.
+_MODEL = re.compile(r"^[A-Za-z0-9_:\-./+ ]{1,80}$")
 MAX_STEPS = 30
 RECENT_LIMIT = 5000      # nombre de lignes lues pour les moyennes et les centiles
 
@@ -51,6 +53,10 @@ def _path(db_path=None) -> Path:
 
 def _small_int(value) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) and 0 <= value < 10**9 else 0
+
+
+def _model(value) -> str:
+    return value if isinstance(value, str) and _MODEL.match(value) else "?"
 
 
 def _word(value) -> str:
@@ -86,7 +92,7 @@ def record_metrics(*, request_id, task, mode, model, precision, input_tokens, ou
                 conn.execute(
                     "INSERT INTO llm_metrics (timestamp, request_id, task, mode, model, precision, input_tokens,"
                     " output_tokens, latency_ms, llm_calls, trajectory) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                    (timestamp, str(request_id)[:64], _word(task), _word(mode), _word(model), _word(precision),
+                    (timestamp, str(request_id)[:64], _word(task), _word(mode), _model(model), _word(precision),
                      _small_int(input_tokens), _small_int(output_tokens), _small_int(latency_ms),
                      _small_int(llm_calls), json.dumps(clean_trajectory(trace))),
                 )
