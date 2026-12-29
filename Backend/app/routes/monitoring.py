@@ -22,7 +22,7 @@ from ..metrics_store import read_summary
 router = APIRouter()
 
 ROOT = Path(__file__).resolve().parents[3]
-API_CONTRACT_VERSION = "1.6"
+API_CONTRACT_VERSION = "1.7"
 _PROMPT_VERSION = re.compile(r'^PROMPT_VERSION\s*=\s*"([^"]{1,20})"', re.MULTILINE)
 _REASON_WORD = re.compile(r"^[a-z_]{1,40}$")
 

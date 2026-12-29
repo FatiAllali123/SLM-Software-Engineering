@@ -24,6 +24,8 @@ export const APPROVAL_REASON_LABELS_FR: Record<string, string> = {
   injection_signal: 'Une phrase ressemblant à une attaque a été repérée dans le code envoyé.',
   suspicious_output: "La réponse du modèle a été jugée suspecte et a été écartée par une garde de sécurité.",
   devops_blocking: 'Un problème grave a été détecté dans le fichier DevOps analysé.',
+  vulnerable_generated_code:
+    "Le code produit par le modèle contient une faille de sécurité probable (chiffrement faible, vérification TLS désactivée, désérialisation dangereuse...). Relisez-le avant de l'utiliser.",
   unsafe_generated_code: 'Le code produit par le modèle contient une instruction dangereuse (exécution de commandes, réseau, eval...). Ne l\'exécutez pas sans l\'avoir relu.',
 }
 

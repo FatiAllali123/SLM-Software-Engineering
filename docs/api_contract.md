@@ -1,6 +1,6 @@
-# Contrat d'API du backend (v1.6)
+# Contrat d'API du backend (v1.7)
 
-> **Statut : v1.6, implémenté dans le backend.** La route `/devops` a été ajoutée à la demande de D.
+> **Statut : v1.7, implémenté dans le backend.** La route `/devops` a été ajoutée à la demande de D.
 > **Responsable du document : Fatima-Ezzahra (rôle C, backend et sécurité).**
 > Toute modification passe par une pull request qui modifie ce fichier, avec une ligne ajoutée au [journal des changements](#12-journal-des-changements).
 
@@ -232,7 +232,7 @@ Quand le pipeline des agents demande une validation (`needs_approval`), la porte
 }
 ```
 
-Raisons possibles : `injection_signal` (une phrase d'attaque citée dans le code), `suspicious_output` (réponse du modèle écartée par la garde de sortie), `devops_blocking` (problème grave dans un fichier DevOps), `unsafe_generated_code` (le code écrit par le modèle contient une instruction dangereuse : exécution de commandes, réseau, `eval`, etc. ; ajouté par le backend lui-même, quelle que soit la tâche).
+Raisons possibles : `injection_signal` (une phrase d'attaque citée dans le code), `suspicious_output` (réponse du modèle écartée par la garde de sortie), `devops_blocking` (problème grave dans un fichier DevOps), `unsafe_generated_code` (le code écrit par le modèle contient une instruction dangereuse : exécution de commandes, réseau, `eval`, etc. ; ajouté par le backend lui-même, quelle que soit la tâche), `vulnerable_generated_code` (le code généré contient une faille de programmation sérieuse repérée par Bandit : chiffrement faible, `verify=False`, `yaml.load`, `shell=True`... ; ajouté par le backend, seulement si `unsafe_generated_code` n'est pas déjà présent).
 
 - Le résultat est montré, mais **rien ne s'exécute** tant qu'aucune décision n'est prise.
 - `POST /approvals/{request_id}` avec `{"approved": true|false}` :
@@ -405,6 +405,7 @@ Ce champ permet de comparer les deux configurations sur **le même jeu de tâche
 | 1.3 | 28/12/2026 | Nouvelle raison de validation `unsafe_generated_code` (analyse du code généré avant envoi) | C |
 | 1.4 | 29/12/2026 | Clé d'API (`X-API-Key`, erreur `UNAUTHORIZED` 401), limite de débit (`RATE_LIMITED` 429), expiration des validations (`APPROVAL_EXPIRED` 410) | C |
 | 1.6 | 29/12/2026 | Route `GET /monitoring/summary` (supervision) ; table `llm_metrics` (mesures par appel, ajout seul) | C |
+| 1.7 | 29/12/2026 | Nouvelle raison de validation `vulnerable_generated_code` (analyse Bandit du code généré avant envoi) | C |
 | 1.5 | 29/12/2026 | Option `TEST_REPAIR_ROUNDS` (exécution des tests générés dans le bac à sable, désactivée par défaut) ; image `slm-sandbox:3` | C |
 ## 13. Validation
 

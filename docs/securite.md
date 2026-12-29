@@ -154,6 +154,13 @@ Essais réalisés avec les expressions régulières et la fonction de contrôle 
 
 **Correction proposée** (`agents/safe_fs.py`, `agents/mcp_server.py`, `agents/test_safe_fs.py`) : chemins résolus et obligatoirement **à l'intérieur de la racine du projet** (liens symboliques compris), refus des chemins absolus, des lecteurs Windows, des chemins UNC et de `~`, liste de fichiers et dossiers sensibles exclus, huit extensions autorisées, 100 Ko maximum, secrets masqués dans le texte renvoyé, erreurs génériques. 27 tests ; le serveur a aussi été lancé avec `mcp` 1.30 : les deux outils sont exposés, `C:\Windows\win.ini` et `.env` sont refusés.
 
+### 3.7 Failles dans le code généré (Bandit sur les sorties du modèle)
+- **Problème :** le modèle peut écrire, sans mauvaise intention, du code fragile (`hashlib.md5`, `requests.get(..., verify=False)`, `yaml.load`, `subprocess.run(..., shell=True)`, `Flask(debug=True)`, `tempfile.mktemp`, Jinja sans échappement). `output_scan.py` (§ rang 1) repère les instructions dangereuses ; il ne juge pas la qualité de sécurité du code.
+- **Contrôle :** `Backend/app/vuln_scan.py` passe les blocs Python de la réponse (blocs entre trois accents graves, et le champ `tests` d'un `/generate-tests` en entier) dans **Bandit 1.9.4**, par son API, sur des fichiers temporaires **écrits mais jamais exécutés**. Seuil : gravité haute (confiance au moins moyenne) ou gravité moyenne de confiance haute ; les alertes faibles (`assert`, `random`, `except: pass`) sont ignorées, car les tests générés sont pleins d'`assert`. Les commentaires `# nosec` écrits par le modèle sont ignorés.
+- **Résultat :** raison de validation `vulnerable_generated_code` (réponse 202, rien ne s'exécute avant la décision). Si le code est déjà signalé `unsafe_generated_code`, on n'ajoute pas la seconde raison (Bandit répéterait la même alerte). Le code et les lignes trouvées ne sont jamais renvoyés ni écrits dans le journal.
+- **Sécurité du contrôle :** mêmes limites que `output_scan.py` (200 000 caractères, 50 blocs, profondeur 8) ; dépassement ou panne de Bandit => validation humaine (fail-closed) ; un contrôle à la fois (verrou) car Bandit partage des variables internes ; dossier temporaire supprimé après chaque contrôle. Si Bandit n'est pas installé, l'analyse est sautée avec un avertissement (`output_scan.py` continue de protéger).
+- **Limites :** Bandit ne lit que du Python ; il produit des faux positifs (une requête SQL construite avec une constante est signalée) et des faux négatifs (failles logiques, injections qu'il ne modélise pas). C'est un filet de plus, pas une preuve de sécurité. Tests : `Backend/tests/test_vuln_scan.py`.
+
 ## 4. Analyse statique (Bandit)
 Bandit 1.9.4, 1404 lignes analysées.
 
