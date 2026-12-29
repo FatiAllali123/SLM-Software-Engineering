@@ -54,4 +54,17 @@ describe('client API (jamais de throw, toujours une enveloppe)', () => {
     const envelope = await analyze({ code: 'print(1)', language: 'python', mode: 'single_agent' })
     expect(envelope).toEqual(payload)
   })
+
+  it.each([
+    [401, 'UNAUTHORIZED'],
+    [410, 'APPROVAL_EXPIRED'],
+    [429, 'RATE_LIMITED'],
+  ])('traduit le statut HTTP %i hors enveloppe en code %s', async (status, code) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('{"detail":"x"}', { status, headers: { 'Content-Type': 'application/json' } }))),
+    )
+    const envelope = await analyze({ code: 'print(1)', language: 'python', mode: 'single_agent' })
+    expect(envelope.error?.code).toBe(code)
+  })
 })

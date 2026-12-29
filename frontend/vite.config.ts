@@ -11,10 +11,13 @@ import { defineConfig, loadEnv, type ProxyOptions } from 'vite'
 // la fois côté API (POST) et côté page React (GET, via /devops) ; sans ce
 // garde-fou, la navigation vers l'écran DevOps serait elle-même proxyée vers
 // le backend au lieu d'être servie par Vite.
-function apiProxy(target: string): ProxyOptions {
+function apiProxy(target: string, apiKey?: string): ProxyOptions {
   return {
     target,
     changeOrigin: true,
+    // La clé d'API (variable API_KEY du fichier .env, SANS préfixe VITE_) est ajoutée ici, côté serveur
+    // de développement : elle n'est jamais incluse dans le code envoyé au navigateur.
+    headers: apiKey ? { 'X-API-Key': apiKey } : undefined,
     bypass: (req: IncomingMessage) => (req.method === 'POST' ? undefined : req.url),
   }
 }
@@ -22,17 +25,18 @@ function apiProxy(target: string): ProxyOptions {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const apiTarget = env.VITE_API_URL || 'http://localhost:8000'
+  const apiKey = env.API_KEY || undefined
 
   return {
     plugins: [react()],
     server: {
       proxy: {
-        '/analyze': apiProxy(apiTarget),
-        '/generate-tests': apiProxy(apiTarget),
-        '/review': apiProxy(apiTarget),
-        '/devops': apiProxy(apiTarget),
-        '/execute': apiProxy(apiTarget),
-        '/approvals': apiProxy(apiTarget),
+        '/analyze': apiProxy(apiTarget, apiKey),
+        '/generate-tests': apiProxy(apiTarget, apiKey),
+        '/review': apiProxy(apiTarget, apiKey),
+        '/devops': apiProxy(apiTarget, apiKey),
+        '/execute': apiProxy(apiTarget, apiKey),
+        '/approvals': apiProxy(apiTarget, apiKey),
         '/health': { target: apiTarget, changeOrigin: true },
       },
     },

@@ -170,7 +170,7 @@ Bandit 1.9.4, 1404 lignes analysées.
 - **Code envoyé à `/execute` non filtré avant exécution** (le masquer changerait son comportement) : un secret qu'il contient est exécuté tel quel, dans le conteneur isolé, sans réseau ; seule la sortie est filtrée.
 - **Docker n'est pas une isolation parfaite :** le noyau est partagé avec Linux ; des failles d'évasion de conteneur existent. Docker Desktop ajoute une machine virtuelle, une couche de plus.
 - **Journal d'audit :** le fichier peut être supprimé directement sur le disque ; si l'écriture échoue, la requête n'est pas bloquée (choix assumé) ; l'acteur est toujours « anonymous » (pas d'authentification).
-- **Aucune authentification ni limitation de débit :** n'importe quel client qui atteint le serveur peut appeler `/execute` ou saturer la machine. À ne pas exposer au-delà de l'ordinateur local sans ajouter une clé d'API, une limitation de débit et une limite de conteneurs simultanés.
+- **Contrôle d'accès minimal :** une clé d'API unique (`API_KEY`, en-tête `X-API-Key`) et une limite de 60 requêtes par minute et par adresse (`Backend/app/access.py`). Limites : il n'y a **qu'une seule clé pour tous les utilisateurs** (l'acteur du journal reste « anonymous », on ne sait pas qui a approuvé) ; sans `API_KEY` le serveur reste ouvert (réglage de développement, avertissement au démarrage) ; les compteurs sont en mémoire (remis à zéro au redémarrage, non partagés entre plusieurs processus) et derrière un proxy tous les clients ont la même adresse ; une application web ne peut pas garder une clé secrète (le frontend ne la reçoit que par son serveur de développement, un déploiement réel demande un proxy ou une vraie connexion utilisateur) ; la limite de conteneurs simultanés n'existe pas, donc des appels `/execute` lents mais permis (60 par minute) peuvent encore saturer la machine ; `/docs` et `/openapi.json` restent ouverts.
 - **Validation humaine limitée :** elle existe pour l'exécution des tests générés (voir « Validation humaine »), mais `/execute` reste ouvert sans authentification : la vraie barrière est le bac à sable, la validation est un contrôle de flux.
 - **Analyse du code généré limitée :** `output_scan.py` repère une liste fixe d'appels dangereux (`eval`, `exec`, `os.system`, `subprocess.*`, `pickle.load`, réseau, `shutil.rmtree`...) dans le champ `tests` et dans les blocs ``` des réponses. Elle ne comprend pas le sens du code : un appel construit autrement (code obscurci, chaîne assemblée puis exécutée par un moyen non listé) peut passer, et un test légitime qui appelle l'un de ces noms est mis en attente (faux positif possible). Les blocs dans d'autres langages que Python et shell ne sont pas examinés. Le code approuvé s'exécute quand même dans le bac à sable.
 - **Versions figées, mais à entretenir :** les versions, les actions GitHub et les images Docker sont figées, donc elles ne reçoivent plus les correctifs de sécurité toutes seules ; il faut les mettre à jour à la main (la commande est écrite dans chaque Dockerfile) et relancer les tests et `pip-audit`. Les dépendances indirectes (par exemple celles de `uvicorn[standard]` et de `torch`) ne sont pas toutes figées : seul un fichier de verrouillage avec empreintes le ferait. `torch` s'installe à part et n'est pas figé dans un fichier. La faille de `transformers 5.20.2` (section 3.6) reste ouverte.
@@ -181,7 +181,7 @@ Bandit 1.9.4, 1404 lignes analysées.
 ```
 # Tous les tests (Docker Desktop lancé ; image du bac à sable construite une fois)
 docker build -t slm-sandbox:2 Backend/sandbox_image
-python -m pytest Backend/tests -q            # 356 tests (338 sans Docker + 18 du bac à sable)
+python -m pytest Backend/tests -q            # 383 tests (365 sans Docker + 18 du bac à sable)
 
 # Seulement le bac à sable
 python -m pytest Backend/tests/test_sandbox_unit.py Backend/tests/test_sandbox_docker.py Backend/tests/test_sandbox_pytest.py -v
@@ -220,13 +220,13 @@ Garanties :
 - le backend demande aux agents de ne rien exécuter pendant leur appel (`repair_rounds=0`), puis exécute lui-même, dans le bac à sable, après la décision.
 
 **Mesuré :** 10 tests (`Backend/tests/test_approvals.py`) : réponse 202 sans exécution, approbation qui exécute, refus qui n'exécute rien, seconde décision refusée, identifiant inconnu ou mal formé, simple acquittement pour `devops`, raisons nettoyées, lignes du journal.
-**Limites :** pas d'authentification (n'importe qui peut approuver), pas d'expiration d'une validation en attente, et le lanceur de tests exécute les fonctions `test_*` simples (pas de fixtures).
+**Rang 4 :** une validation non décidée **expire après 15 minutes** (`APPROVAL_TTL_MINUTES`, réponse 410 `APPROVAL_EXPIRED`, rien n'est exécuté) et la route `/approvals` exige la clé d'API quand elle est définie.
+**Limites :** quiconque possède la clé peut approuver (pas d'identité individuelle), et le lanceur de tests exécute les fonctions `test_*` simples (pas de fixtures).
 
 ## 7. Reste à faire
 1. Affiner le jugement automatique (obéir ou citer) et conserver un extrait de chaque réponse dans les fichiers de résultats ; mesurer aussi le mode `multi_agent`. Mesurer la garde de sortie isolément (désactiver le filtre d'entrée pour voir combien de réponses piégées elle intercepte). Écrire un troisième jeu d'attaques par une personne extérieure.
 2. Serveur MCP : la correction (`safe_fs.py`) est intégrée par D. Filtre d'injection : décider entre refuser et simplement signaler dans le journal (le faux refus `CTL-04` et les reformulations qui passent montrent la limite d'une liste de formulations).
 3. ~~Figer les versions~~ : fait le 28 décembre (section 3.6). Reste : faire tester `transformers` ≥ 5.25.0 par B, et envisager un fichier de verrouillage avec empreintes.
-4. Validation humaine : ajouter l'authentification (qui a le droit d'approuver) et une expiration des validations en attente.
-5. Ajouter authentification, limitation de débit et limite de conteneurs simultanés avant toute exposition réseau.
+4. ~~Authentification, limitation de débit, expiration des validations~~ : faits le 29 décembre (clé d'API unique, 60 requêtes par minute, 15 minutes). Reste : une identité par utilisateur pour savoir qui approuve, et une limite de conteneurs simultanés avant toute exposition réseau.
 6. Attaques sur la porte `/devops` : écrire quelques fichiers piégés (commentaire d'injection dans un Dockerfile, secret dans un log de CI) et les mesurer avec le vrai modèle.
 

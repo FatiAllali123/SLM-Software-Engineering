@@ -11,6 +11,9 @@ export const ERROR_MESSAGES_FR: Record<string, string> = {
   SANDBOX_ERROR: "Le bac à sable d'exécution n'a pas pu démarrer ou a échoué.",
   MODEL_ERROR: "Le modèle n'a pas répondu ou a échoué.",
   INTERNAL_ERROR: "Une erreur interne inattendue s'est produite.",
+  UNAUTHORIZED: "Le serveur exige une clé d'API : elle est absente ou invalide (voir frontend/README.md, section « Clé d'API »).",
+  RATE_LIMITED: 'Trop de requêtes envoyées : attendez une minute avant de réessayer.',
+  APPROVAL_EXPIRED: 'Cette validation a expiré (15 minutes sans décision) : relancez la demande.',
   APPROVAL_NOT_FOUND: 'Aucune validation en attente ne correspond à cet identifiant.',
   APPROVAL_ALREADY_DECIDED: 'Cette validation a déjà reçu une décision.',
   NETWORK_ERROR:

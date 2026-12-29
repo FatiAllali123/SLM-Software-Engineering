@@ -1,6 +1,6 @@
-# Contrat d'API du backend (v1.3)
+# Contrat d'API du backend (v1.4)
 
-> **Statut : v1.3, implémenté dans le backend.** La route `/devops` a été ajoutée à la demande de D.
+> **Statut : v1.4, implémenté dans le backend.** La route `/devops` a été ajoutée à la demande de D.
 > **Responsable du document : Fatima-Ezzahra (rôle C, backend et sécurité).**
 > Toute modification passe par une pull request qui modifie ce fichier, avec une ligne ajoutée au [journal des changements](#12-journal-des-changements).
 
@@ -269,6 +269,9 @@ Une erreur renvoie la même enveloppe avec `status: "error"` (ou `"blocked"`), `
 | `PROMPT_INJECTION_DETECTED` | 403 | Le filtre d'injection de D a bloqué le contenu (`status: "blocked"`, message fixe) |
 | `APPROVAL_NOT_FOUND` | 404 | Aucune validation en attente pour cet identifiant (inconnu ou mal formé) |
 | `APPROVAL_ALREADY_DECIDED` | 409 | Cette validation a déjà reçu une décision |
+| `APPROVAL_EXPIRED` | 410 | Validation restée sans décision plus de 15 minutes (`APPROVAL_TTL_MINUTES`) : rien n'est exécuté, il faut relancer la demande |
+| `UNAUTHORIZED` | 401 | Clé d'API manquante ou invalide (`status: "blocked"`, message fixe qui ne répète jamais la clé reçue) |
+| `RATE_LIMITED` | 429 | Plus de 60 requêtes par minute pour ce client (`RATE_LIMIT_PER_MINUTE`) ; en-tête `Retry-After: 60` (`status: "blocked"`) |
 
 Règles :
 - Le backend ne renvoie **jamais** une trace d'erreur Python brute à l'utilisateur.
@@ -296,6 +299,9 @@ Règles :
 | Outils autorisés pour les agents | `analyze_code`, `generate_tests`, `review_code`, `execute_code`, `devops_check` |
 | Choix du modèle | Variable d'environnement `LLM_BACKEND` : `stub` (défaut) ou `auto` (voir `models/factory.py`) |
 | Origines autorisées (CORS) | Variable `CORS_ORIGINS` (défaut `http://localhost:5173`), jamais `*` |
+| Clé d'API | Variable `API_KEY` ; si elle est définie, toutes les routes sauf `GET /health` exigent l'en-tête `X-API-Key`. Vide : pas d'authentification (développement local) |
+| Limite de débit | Variable `RATE_LIMIT_PER_MINUTE` (défaut 60 par client, `0` = sans limite), appliquée avant la clé d'API, y compris quand le corps JSON est illisible |
+| Durée de vie d'une validation | Variable `APPROVAL_TTL_MINUTES` (défaut 15, `0` = sans expiration) |
 
 ## 9. `LLMClient` (à implémenter par B)
 
@@ -395,6 +401,7 @@ Ce champ permet de comparer les deux configurations sur **le même jeu de tâche
 | 1.1 | 18/12/2026 | Ajout de `/devops`, erreur `PROMPT_INJECTION_DETECTED`, outil `devops_check` | C |
 | 1.2 | 21/12/2026 | Validation humaine : réponse 202 `needs_approval`, route `/approvals/{request_id}`, erreurs `APPROVAL_*` | C |
 | 1.3 | 28/12/2026 | Nouvelle raison de validation `unsafe_generated_code` (analyse du code généré avant envoi) | C |
+| 1.4 | 29/12/2026 | Clé d'API (`X-API-Key`, erreur `UNAUTHORIZED` 401), limite de débit (`RATE_LIMITED` 429), expiration des validations (`APPROVAL_EXPIRED` 410) | C |
 ## 13. Validation
 
 | Personne | Rôle | OK (date) |

@@ -5,7 +5,7 @@ Pour changer une limite, on modifie seulement ce fichier.
 Les valeurs par défaut viennent de docs/api_contract.md (section 8).
 """
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 API_VERSION = "1.0"
 
@@ -55,6 +55,21 @@ class Settings:
     # Fichier du journal d'audit (SQLite)
     audit_db_path: str = "Backend/data/audit.db"
 
+    # Contrôle d'accès (Backend/app/access.py)
+    # Clé d'API attendue dans l'en-tête X-API-Key. Vide = pas d'authentification (développement local).
+    # repr=False : la clé n'apparaît jamais si l'objet est affiché ou journalisé.
+    api_key: str = field(default="", repr=False)
+    rate_limit_per_minute: int = 60     # requêtes par minute et par client ; 0 = pas de limite
+    approval_ttl_minutes: int = 15      # une validation non décidée expire après ce délai ; 0 = pas d'expiration
+
+
+def _int_env(name: str, default: int) -> int:
+    """Entier lu dans l'environnement ; une valeur absente ou invalide donne la valeur par défaut."""
+    try:
+        return max(0, int(os.getenv(name, str(default))))
+    except ValueError:
+        return default
+
 
 def get_settings() -> Settings:
     """Construit les réglages en lisant les variables d'environnement."""
@@ -66,4 +81,7 @@ def get_settings() -> Settings:
         sandbox_mode=os.getenv("SANDBOX_MODE", "docker"),
         sandbox_image=os.getenv("SANDBOX_IMAGE", "slm-sandbox:2"),
         docker_binary=os.getenv("DOCKER_BINARY", "docker"),
+        api_key=os.getenv("API_KEY", ""),
+        rate_limit_per_minute=_int_env("RATE_LIMIT_PER_MINUTE", 60),
+        approval_ttl_minutes=_int_env("APPROVAL_TTL_MINUTES", 15),
     )
