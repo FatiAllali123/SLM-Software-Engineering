@@ -1,14 +1,11 @@
-# Dépendances du vrai modèle (backends qwen_*). Versions figées : celles de l'environnement de Fati
-# (Python 3.10, Windows, CPU), avec lesquelles la mesure du jeu de jailbreak a tourné (28 décembre 2026).
-transformers==5.20.2   # pip-audit (28/12/2026) : CVE-2026-145808, corrigée en 5.25.0. À tester par B avant de monter (B a déjà utilisé 5.26.0)
-peft==0.21.3
+# Core dependencies for real LLM backends
+transformers==5.26.0
+peft>=0.21.2,<0.22
 accelerate==1.15.0
-safetensors==0.8.0
-tokenizers==0.23.3
-huggingface_hub==2.7.0
+safetensors>=0.8.0
 
-# PyTorch s'installe à part (version CPU ou CUDA selon la machine) : https://pytorch.org
-# Version testée : torch 2.14.1 (CPU). Sur GPU, utiliser la même version de torch en variante CUDA.
+# PyTorch must be installed separately:
+# Choose CPU or CUDA version depending on the environment.
 
-# Optionnel : seulement pour la quantification NF4 / 4 bits (GPU) ; version à figer par B après son essai sur Kaggle.
+# Optional: required only for NF4 / 4-bit quantization
 # bitsandbytes
