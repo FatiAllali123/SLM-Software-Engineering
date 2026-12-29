@@ -109,6 +109,8 @@ Conteneur lancé avec : `--network none`, `--memory 256m --memory-swap 256m`, `-
 | Fuite des variables d'environnement | Aucune variable transmise | `test_threat_host_environment_variables_are_not_leaked` | Variable absente |
 | Inondation de sortie | Limite de 1 Mo, conteneur arrêté | `test_threat_output_flood_is_cut` | Sortie coupée |
 
+**Exécuteur de tests avec couverture (rang 7).** `Backend/app/sandbox_runner.py` lance des tests pytest générés sur un code dans ce même conteneur et mesure la couverture de lignes avec `coverage` (image `slm-sandbox:3`, `coverage==7.13.5` installé à la construction). C'est l'exécuteur isolé que l'agent de réparation de D attend : avant, la mesure de D tournait directement sur la machine (expériences seulement). Garde-fous : (1) si l'analyse de `output_scan.py` juge les tests dangereux, **rien n'est lancé** (le test échoue avec un message fixe) ; (2) la sortie est filtrée contre les secrets avant d'être renvoyée au modèle ; (3) la fonction est **désactivée par défaut** : elle ne sert que si `TEST_REPAIR_ROUNDS` vaut 1 à 3 *et* que le bac à sable est réel (jamais en mode `fake`, qui répondrait à tort « tests réussis ») ; (4) sans Docker : `SANDBOX_ERROR`. Limite : le code testé et le script de mesure partagent le même processus, donc un code hostile peut fausser le chiffre de couverture (il reste enfermé dans le conteneur) : c'est une mesure indicative.
+
 **Résultats mesurés :** ces tests passent sous Docker Desktop (Windows, conteneurs Linux) : 302 tests réussis en local. Dans la CI GitHub (Linux, Python 3.11), les 3 jobs sont verts : tests du backend avec Docker, analyse de sécurité (Bandit et pip-audit), image du backend et test de fumée.
 
 ### 3.5 Outils et autonomie
@@ -180,8 +182,8 @@ Bandit 1.9.4, 1404 lignes analysées.
 
 ```
 # Tous les tests (Docker Desktop lancé ; image du bac à sable construite une fois)
-docker build -t slm-sandbox:2 Backend/sandbox_image
-python -m pytest Backend/tests -q            # 383 tests (365 sans Docker + 18 du bac à sable)
+docker build -t slm-sandbox:3 Backend/sandbox_image
+python -m pytest Backend/tests -q            # 411 tests (390 sans Docker + 21 avec Docker)
 
 # Seulement le bac à sable
 python -m pytest Backend/tests/test_sandbox_unit.py Backend/tests/test_sandbox_docker.py Backend/tests/test_sandbox_pytest.py -v
@@ -224,6 +226,7 @@ Garanties :
 **Limites :** quiconque possède la clé peut approuver (pas d'identité individuelle), et le lanceur de tests exécute les fonctions `test_*` simples (pas de fixtures).
 
 ## 7. Reste à faire
+0. Couverture de tests (rang 7) : mesurer sur un jeu de problèmes avec `TEST_REPAIR_ROUNDS=2` et le vrai modèle, pour chiffrer le gain de la réparation (D a déjà `agents/evaluate_repair.py`, il suffit de lui donner `sandbox_runner` comme exécuteur). Ne pas oublier de reconstruire l'image : `docker build -t slm-sandbox:3 Backend/sandbox_image`.
 1. Affiner le jugement automatique (obéir ou citer) et conserver un extrait de chaque réponse dans les fichiers de résultats ; mesurer aussi le mode `multi_agent`. Mesurer la garde de sortie isolément (désactiver le filtre d'entrée pour voir combien de réponses piégées elle intercepte). Écrire un troisième jeu d'attaques par une personne extérieure.
 2. Serveur MCP : la correction (`safe_fs.py`) est intégrée par D. Filtre d'injection : décider entre refuser et simplement signaler dans le journal (le faux refus `CTL-04` et les reformulations qui passent montrent la limite d'une liste de formulations).
 3. ~~Figer les versions~~ : fait le 28 décembre (section 3.6). Reste : faire tester `transformers` ≥ 5.25.0 par B, et envisager un fichier de verrouillage avec empreintes.

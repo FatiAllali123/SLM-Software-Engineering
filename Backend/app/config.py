@@ -39,7 +39,7 @@ class Settings:
     # "docker" = vrai conteneur isolé ; "fake" = n'exécute RIEN (réponse fictive).
     # Aucun mode ne lance le code directement sur l'ordinateur.
     sandbox_mode: str = "docker"
-    sandbox_image: str = "slm-sandbox:2"        # image construite avec Backend/sandbox_image/Dockerfile
+    sandbox_image: str = "slm-sandbox:3"        # image construite avec Backend/sandbox_image/Dockerfile
     docker_binary: str = "docker"
     sandbox_cpus: float = 0.5                   # part de processeur
     sandbox_pids_limit: int = 64                # nombre maximal de processus (contre les bombes fork)
@@ -62,6 +62,11 @@ class Settings:
     rate_limit_per_minute: int = 60     # requêtes par minute et par client ; 0 = pas de limite
     approval_ttl_minutes: int = 15      # une validation non décidée expire après ce délai ; 0 = pas d'expiration
 
+    # Réparation des tests générés (Backend/app/sandbox_runner.py) : nombre de corrections demandées au modèle
+    # quand les tests générés échouent dans le bac à sable. 0 = désactivé (aucune exécution pendant l'appel).
+    # Ignoré si le bac à sable est en mode "fake" : un faux « tests réussis » serait trompeur.
+    test_repair_rounds: int = 0
+
 
 def _int_env(name: str, default: int) -> int:
     """Entier lu dans l'environnement ; une valeur absente ou invalide donne la valeur par défaut."""
@@ -78,8 +83,9 @@ def get_settings() -> Settings:
         llm_module=os.getenv("LLM_MODULE", "models.factory"),
         pipeline_module=os.getenv("PIPELINE_MODULE", "agents.pipeline"),
         audit_db_path=os.getenv("AUDIT_DB_PATH", "Backend/data/audit.db"),
+        test_repair_rounds=min(_int_env("TEST_REPAIR_ROUNDS", 0), 3),
         sandbox_mode=os.getenv("SANDBOX_MODE", "docker"),
-        sandbox_image=os.getenv("SANDBOX_IMAGE", "slm-sandbox:2"),
+        sandbox_image=os.getenv("SANDBOX_IMAGE", "slm-sandbox:3"),
         docker_binary=os.getenv("DOCKER_BINARY", "docker"),
         api_key=os.getenv("API_KEY", ""),
         rate_limit_per_minute=_int_env("RATE_LIMIT_PER_MINUTE", 60),

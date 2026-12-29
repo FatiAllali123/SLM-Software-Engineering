@@ -17,6 +17,7 @@ from pydantic import ValidationError
 from ..config import get_settings
 from ..errors import AppError
 from ..schemas import AnalyzeResult, DevopsResult, GenerateTestsResult, Metrics, ReviewResult
+from ..sandbox_runner import sandbox_runner
 from .loader import load_optional
 
 logger = logging.getLogger("backend.adapters.pipeline")
@@ -155,7 +156,13 @@ def run_task(task: str, code: str, language: str, mode: str, llm) -> TaskOutcome
 
     kwargs = dict(task=task, code=code, language=language, mode=mode, llm=guarded)
     if _accepts(runner, "repair_rounds"):
-        kwargs["repair_rounds"] = 0   # D : aucune exécution pendant l'appel, elle attend l'approbation
+        kwargs["repair_rounds"] = 0   # par défaut : aucune exécution pendant l'appel, elle attend l'approbation
+        settings = get_settings()
+        if (task == "generate_tests" and settings.test_repair_rounds > 0
+                and settings.sandbox_mode == "docker" and _accepts(runner, "runner")):
+            # Option : les tests générés sont lancés dans le bac à sable Docker (jamais sur l'ordinateur)
+            kwargs["repair_rounds"] = settings.test_repair_rounds
+            kwargs["runner"] = sandbox_runner
 
     try:
         raw = runner(**kwargs)

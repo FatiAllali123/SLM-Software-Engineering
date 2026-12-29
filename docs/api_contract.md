@@ -1,6 +1,6 @@
-# Contrat d'API du backend (v1.4)
+# Contrat d'API du backend (v1.5)
 
-> **Statut : v1.4, implémenté dans le backend.** La route `/devops` a été ajoutée à la demande de D.
+> **Statut : v1.5, implémenté dans le backend.** La route `/devops` a été ajoutée à la demande de D.
 > **Responsable du document : Fatima-Ezzahra (rôle C, backend et sécurité).**
 > Toute modification passe par une pull request qui modifie ce fichier, avec une ligne ajoutée au [journal des changements](#12-journal-des-changements).
 
@@ -302,6 +302,7 @@ Règles :
 | Clé d'API | Variable `API_KEY` ; si elle est définie, toutes les routes sauf `GET /health` exigent l'en-tête `X-API-Key`. Vide : pas d'authentification (développement local) |
 | Limite de débit | Variable `RATE_LIMIT_PER_MINUTE` (défaut 60 par client, `0` = sans limite), appliquée avant la clé d'API, y compris quand le corps JSON est illisible |
 | Durée de vie d'une validation | Variable `APPROVAL_TTL_MINUTES` (défaut 15, `0` = sans expiration) |
+| Réparation des tests générés | Variable `TEST_REPAIR_ROUNDS` (défaut `0` = désactivée, maximum 3) : les tests de `/generate-tests` sont lancés dans le bac à sable Docker et corrigés par l'agent de débogage ; ignorée si `SANDBOX_MODE=fake` |
 
 ## 9. `LLMClient` (à implémenter par B)
 
@@ -402,6 +403,7 @@ Ce champ permet de comparer les deux configurations sur **le même jeu de tâche
 | 1.2 | 21/12/2026 | Validation humaine : réponse 202 `needs_approval`, route `/approvals/{request_id}`, erreurs `APPROVAL_*` | C |
 | 1.3 | 28/12/2026 | Nouvelle raison de validation `unsafe_generated_code` (analyse du code généré avant envoi) | C |
 | 1.4 | 29/12/2026 | Clé d'API (`X-API-Key`, erreur `UNAUTHORIZED` 401), limite de débit (`RATE_LIMITED` 429), expiration des validations (`APPROVAL_EXPIRED` 410) | C |
+| 1.5 | 29/12/2026 | Option `TEST_REPAIR_ROUNDS` (exécution des tests générés dans le bac à sable, désactivée par défaut) ; image `slm-sandbox:3` | C |
 ## 13. Validation
 
 | Personne | Rôle | OK (date) |

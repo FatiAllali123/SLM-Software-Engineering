@@ -37,7 +37,7 @@ jobs:
           if [ -f agents/requirements.txt ]; then pip install -r agents/requirements.txt; fi
       # Les runners GitHub ont Docker : les tests du bac à sable tournent donc aussi ici, sous Linux.
       - name: Construire l'image du bac à sable
-        run: docker build -t slm-sandbox:2 Backend/sandbox_image
+        run: docker build -t slm-sandbox:3 Backend/sandbox_image
 
       - name: Lancer les tests
         run: python -m pytest Backend/tests -v --junitxml=reports/pytest.xml
