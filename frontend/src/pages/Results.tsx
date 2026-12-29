@@ -5,6 +5,7 @@ import { ApprovalPanel } from '../components/ApprovalPanel'
 import { Badge, categoryLabel, severityLabel, severityTone, verdictLabel, verdictTone } from '../components/Badge'
 import { ErrorBanner } from '../components/ErrorBanner'
 import { ExecutionResult } from '../components/ExecutionResult'
+import { Icon, type IconName } from '../components/Icon'
 import { PipelineSteps, type PipelineStepData, type StepStatus } from '../components/PipelineSteps'
 import { TASK_META } from '../components/taskMeta'
 import { IS_DEMO } from '../config'
@@ -26,6 +27,15 @@ function stepStatusFor(envelope: Envelope<unknown>): StepStatus {
   if (envelope.status === 'needs_approval' || envelope.approval?.state === 'pending') return 'needs_approval'
   if (envelope.status === 'error' || envelope.status === 'blocked') return 'error'
   return 'done'
+}
+
+// Icônes des étapes (la page d'accueil garde les siennes).
+const STEP_ICONS: Record<string, IconName> = {
+  analyze: 'analyze',
+  generate_tests: 'tests',
+  review: 'review',
+  devops: 'devops',
+  execute: 'execute',
 }
 
 export function Results() {
@@ -60,12 +70,12 @@ export function Results() {
   const totalLatency = metricsList.reduce((sum, m) => sum + (m.latency_ms ?? 0), 0)
 
   const steps: PipelineStepData[] = [
-    { key: 'code', icon: '</>', title: 'Code', status: 'done', meta: `${codeRun.lineCount} lignes` },
+    { key: 'code', icon: <Icon name="code" size={18} />, title: 'Code', status: 'done', meta: `${codeRun.lineCount} lignes` },
     ...codeRun.tasks.map((t) => {
       const meta = t.envelope.metrics
       return {
         key: t.task,
-        icon: TASK_META[t.task].icon,
+        icon: STEP_ICONS[t.task] ? <Icon name={STEP_ICONS[t.task]} size={18} /> : TASK_META[t.task].icon,
         title: TASK_META[t.task].title,
         status: stepStatusFor(t.envelope),
         meta: meta ? `${meta.input_tokens ?? '–'} → ${meta.output_tokens ?? '–'} tokens` : undefined,

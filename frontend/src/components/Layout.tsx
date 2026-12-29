@@ -16,7 +16,7 @@ export function Layout() {
       <header className="topbar">
         <NavLink to="/" className="brand">
           <span className="brand-dot" aria-hidden="true" />
-          Assistant
+          Lumen
         </NavLink>
         <nav className="nav">
           {NAV_ITEMS.map((item) => (

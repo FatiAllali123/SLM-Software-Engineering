@@ -37,7 +37,7 @@ export function Home() {
   return (
     <div className="page">
       <div className="page-header">
-        <p className="eyebrow">Assistant génie logiciel</p>
+        <p className="eyebrow">Lumen · assistant génie logiciel</p>
         <h1 className="display">Que voulez-vous faire ?</h1>
         <p className="subtitle">Choisissez un type de tâche pour démarrer.</p>
       </div>
