@@ -8,13 +8,13 @@ limites de l'API (`api_contract.md`, v1.2).
 - **Comparaison « Base / Run 1 » et fine-tuning.** Les maquettes affichent une bascule
   de modèle et des écarts de performance (HumanEval, p-value, etc.). Le contrat n'expose
   aucune route de ce type (`get_llm_client` est interne au backend). Retiré de l'interface.
-- **Historique persistant et graphiques (tokens, latence dans le temps).** Pas de route
-  `GET` d'historique ou de métriques agrégées. Remplacé par une liste d'activité en
-  mémoire (onglet *Tableau de bord*) : `request_id`, tâche, statut, heure — jamais le
-  code, et rien n'est écrit sur disque (tout disparaît au rechargement).
-- **Journal d'audit consultable.** Le journal d'audit existe côté backend (SQLite) mais
-  aucune route ne l'expose au frontend (section 7.6 du contrat). L'onglet correspondant
-  des maquettes a été retiré.
+- ~~**Historique persistant et graphiques (tokens, latence dans le temps).**~~ **Fait le 29/12 :**
+  la route `GET /monitoring/summary` (contrat v1.6) et l'onglet *Supervision* affichent des
+  graphiques (appels par tâche, décisions, jours, raisons de refus, validations), les latences
+  et jetons par tâche, les trajectoires des agents, les versions et les résultats d'attaques.
+  Les graphiques sont des SVG sans bibliothèque. L'activité en mémoire du *Tableau de bord* reste.
+- ~~**Journal d'audit consultable.**~~ **Fait le 29/12**, sous forme d'agrégats seulement : on
+  ne peut pas lire les lignes du journal une à une depuis l'interface (choix de sécurité).
 - **Coût estimé en $.** Non fourni par l'API (seulement `input_tokens`, `output_tokens`,
   `latency_ms`, `model`, `precision`). Retiré des statistiques affichées.
 - **Approbation « Écriture dans le dépôt ».** La maquette B3 montre une validation pour

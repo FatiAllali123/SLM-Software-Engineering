@@ -16,7 +16,7 @@ import type {
 function errorEnvelope<T>(task: TaskName, code: string, message: string): Envelope<T> {
   return {
     request_id: '',
-    status: code === 'PROMPT_INJECTION_DETECTED' ? 'blocked' : 'error',
+    status: ['PROMPT_INJECTION_DETECTED', 'UNAUTHORIZED', 'RATE_LIMITED'].includes(code) ? 'blocked' : 'error',
     task,
     result: null,
     metrics: null,
@@ -60,14 +60,16 @@ async function parseEnvelope<T>(response: Response, task: TaskName): Promise<Env
       ? extractDetailMessage((parsed as { detail: unknown }).detail)
       : undefined
 
+  const FROM_STATUS: Record<number, string> = {
+    401: 'UNAUTHORIZED',
+    404: 'APPROVAL_NOT_FOUND',
+    409: 'APPROVAL_ALREADY_DECIDED',
+    410: 'APPROVAL_EXPIRED',
+    429: 'RATE_LIMITED',
+  }
   const code =
-    response.status === 404
-      ? 'APPROVAL_NOT_FOUND'
-      : response.status === 409
-        ? 'APPROVAL_ALREADY_DECIDED'
-        : response.status >= 400 && response.status < 500
-          ? 'INVALID_INPUT'
-          : 'INTERNAL_ERROR'
+    FROM_STATUS[response.status] ??
+    (response.status >= 400 && response.status < 500 ? 'INVALID_INPUT' : 'INTERNAL_ERROR')
 
   return errorEnvelope<T>(task, code, detail ?? `Réponse inattendue du serveur (HTTP ${response.status}).`)
 }

@@ -5,6 +5,7 @@ import { NewAnalysis } from './pages/NewAnalysis'
 import { Results } from './pages/Results'
 import { DevOpsPage } from './pages/DevOpsPage'
 import { ExecutePage } from './pages/ExecutePage'
+import { MonitoringPage } from './pages/MonitoringPage'
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
         <Route path="/resultats" element={<Results />} />
         <Route path="/devops" element={<DevOpsPage />} />
         <Route path="/execution" element={<ExecutePage />} />
+        <Route path="/supervision" element={<MonitoringPage />} />
       </Route>
     </Routes>
   )

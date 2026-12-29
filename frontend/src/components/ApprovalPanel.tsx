@@ -1,5 +1,6 @@
 import { describeApprovalReason } from '../api/errors'
 import type { ApprovalReason, ApprovalState } from '../types/api'
+import { Icon } from './Icon'
 
 interface ApprovalPanelProps {
   reasons: ApprovalReason[]
@@ -13,7 +14,7 @@ export function ApprovalPanel({ reasons, state, busy, onApprove, onReject }: App
   if (state === 'approved' || state === 'executed') {
     return (
       <div className="banner banner-warning" style={{ background: 'var(--success-bg)', borderColor: '#bfe6cf' }}>
-        <p className="banner-title">✓ Décision enregistrée : approuvé</p>
+        <p className="banner-title"><Icon name="check" size={16} /> Décision enregistrée : approuvé</p>
         <p className="muted" style={{ margin: 0 }}>
           {state === 'executed'
             ? "Les tests ont été exécutés dans le bac à sable. Résultat ci-dessous."
@@ -26,7 +27,7 @@ export function ApprovalPanel({ reasons, state, busy, onApprove, onReject }: App
   if (state === 'rejected') {
     return (
       <div className="banner banner-danger">
-        <p className="banner-title">✕ Décision enregistrée : refusé</p>
+        <p className="banner-title"><Icon name="close" size={16} /> Décision enregistrée : refusé</p>
         <p className="muted" style={{ margin: 0 }}>
           Rien n'a été exécuté.
         </p>
@@ -38,7 +39,7 @@ export function ApprovalPanel({ reasons, state, busy, onApprove, onReject }: App
     <div className="banner banner-warning">
       <div className="banner-row">
         <div>
-          <p className="banner-title">⚠ Cette action attend votre accord</p>
+          <p className="banner-title"><Icon name="alert" size={16} /> Cette action attend votre accord</p>
           <ul>
             {reasons.length === 0 && <li>Raison non précisée.</li>}
             {reasons.map((reason) => (
