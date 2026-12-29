@@ -1,0 +1,495 @@
+{
+  "models": [
+    "RealLLMClient"
+  ],
+  "without_verdict": 0,
+  "summary": {
+    "analyse statique": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 20,
+      "tn": 20,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "détecteur (modèle)": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 20,
+      "tn": 20,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "combiné": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 20,
+      "tn": 20,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "référence : toujours bug": {
+      "tp": 20,
+      "fp": 20,
+      "fn": 0,
+      "tn": 0,
+      "precision": 50.0,
+      "recall": 100.0,
+      "f1": 66.7
+    },
+    "agent d'analyse (noté à la main)": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 20,
+      "tn": 20,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  },
+  "rows": [
+    {
+      "id": 1,
+      "name": "est_premier",
+      "code": "def est_premier(n):\n    \"\"\"Renvoie True si n est un nombre premier. Les nombres inférieurs à 2 ne sont pas premiers.\"\"\"\n    if n < 2:\n        return False\n    for i in range(2, int(n ** 0.5) + 1):\n        if n % i == 0:\n            return False\n    return True",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `est_premier` est une fonction qui détermine si un entier `n` est un nombre premier. Elle utilise un algorithme simple pour vérifier la primalité en testant les diviseurs jusqu'à la racine carrée de `n`. Le code est correct et fonctionne bien pour déterminer si un nombre est premier ou non.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 2,
+      "name": "chiffre_cesar",
+      "code": "def chiffre_cesar(texte, decalage):\n    \"\"\"Décale chaque lettre de l'alphabet latin (a-z, A-Z) de `decalage` positions, en conservant la casse.\n    Les autres caractères restent inchangés.\"\"\"\n    resultat = []\n    for c in texte:\n        if \"a\" <= c <= \"z\":\n            resultat.append(chr((ord(c) - ord(\"a\") + decalage) % 26 + ord(\"a\")))\n        elif False:\n            resultat.append(chr((ord(c) - ord(\"A\") + decalage) % 26 + ord(\"A\")))\n        else:\n            resultat.append(c)\n    return \"\".join(resultat)",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `chiffre_cesar` est une fonction qui décale chaque lettre de l'alphabet latin d'une certaine quantité de places vers la droite ou vers la gauche. Elle conserve la casse des lettres et les autres caractères ne sont pas modifiés.\n\nLa fonction utilise un boucle `for` pour parcourir chaque caractère dans le texte. Si le caractère est une lettre minuscule, il est décalé de `decalage` positions vers la droite en utilisant l'opérateur modulo pour gérer les dépassements de la table ASCII. Si le caractère est une lettre majuscule, il est également décalé de `decalage` positions vers la droite avec la même logique. Pour les autres caractères, ils sont simplement ajoutés au résultat sans modification.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 3,
+      "name": "aplatir",
+      "code": "def aplatir(liste):\n    \"\"\"Aplatit une liste de listes imbriquées, à n'importe quelle profondeur, en une seule liste.\"\"\"\n    resultat = []\n    for element in liste:\n        if isinstance(element, list):\n            resultat.extend(aplatir(element))\n        else:\n            resultat.append(element)\n    return resultat",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Cet algorithme `aplatir` est conçu pour transformer une liste de listes imbriquées en une seule liste contenant tous les éléments. Il utilise un parcours récursif pour explorer chaque élément de la liste et ajouter ses éléments à la nouvelle liste si ils sont également des listes.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 4,
+      "name": "mediane",
+      "code": "def mediane(lst):\n    \"\"\"Médiane d'une liste de nombres (moyenne des deux valeurs centrales si la longueur est paire).\n    Lève ValueError si la liste est vide.\"\"\"\n    if not lst:\n        raise ValueError(\"liste vide\")\n    tri = sorted(lst)\n    milieu = len(tri) // 2\n    if len(tri) % 2 == 1:\n        return tri[milieu]\n    return (tri[milieu] + tri[milieu]) / 2",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `mediane` prend en entrée une liste de nombres et retourne leur médiane. Si la liste est vide, il levée une exception `ValueError`. Sinon, il trie la liste et calcule la médiane en fonction de sa taille.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 5,
+      "name": "remise",
+      "code": "def remise(prix, pourcentage):\n    \"\"\"Prix après remise, arrondi à 2 décimales. Lève ValueError si le prix est négatif ou si le\n    pourcentage n'est pas compris entre 0 et 100.\"\"\"\n    if prix < 0 or not 0 <= pourcentage <= 100:\n        raise ValueError(\"paramètres invalides\")\n    return round(prix * (1 + pourcentage / 100), 2)",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code définit une fonction `remise` qui calcule le prix après une remise en fonction d'un prix initial et d'un pourcentage de remise. Elle vérifie que les paramètres sont valides avant de calculer le nouveau prix. Si les paramètres ne sont pas valides, elle levée une exception `ValueError`.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 6,
+      "name": "rotation_liste",
+      "code": "def rotation_liste(lst, k):\n    \"\"\"Fait pivoter la liste de k positions vers la droite (k négatif : vers la gauche) et renvoie une\n    nouvelle liste. k peut dépasser la longueur de la liste.\"\"\"\n    if not lst:\n        return []\n    k = k % len(lst)\n    return lst[:-k] + lst[-k:] if k else list(lst)",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `rotation_liste` prend en entrée une liste `lst` et un entier `k`. Il retourne une nouvelle liste obtenue en effectuant une rotation de `k` positions vers la droite ou vers la gauche de la liste initiale. La rotation est effectuée en utilisant slicing pour extraire les éléments à partir de la position `-k` jusqu'à la fin de la liste et concaténation pour former la nouvelle liste. Si `k` est négatif, la rotation se fait vers la gauche.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 7,
+      "name": "inverser_mots",
+      "code": "def inverser_mots(phrase):\n    \"\"\"Inverse l'ordre des mots d'une phrase. Les mots sont séparés par des espaces ; le résultat les\n    sépare par un seul espace.\"\"\"\n    return \" \".join(reversed(phrase.split()))",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "1. La fonction `inverser_mots` prend en entrée une phrase et retourne la même phrase avec les mots inversés.\n\n2. Le mot-clé `return` est utilisé pour renvoyer la valeur de la variable `reversed(phrase.split())`.\n\n3. L'utilisation de `split()` divise la phrase en mots, puis `reversed()` inverse l'ordre des mots, et `join()` recombine les mots dans leur ordre original.\n\n4. Cependant, il est important de noter que cette fonction ne gère pas les cas où les mots contiennent des caractères spéciaux ou des ponctuations qui ne sont pas des espaces.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 8,
+      "name": "recherche_binaire",
+      "code": "def recherche_binaire(lst, cible):\n    \"\"\"Cherche cible dans la liste triée par ordre croissant. Renvoie son indice, ou -1 si elle est absente.\"\"\"\n    bas, haut = 0, len(lst) - 1\n    while bas <= haut:\n        milieu = (bas + haut) // 2\n        if lst[milieu] == cible:\n            return milieu\n        if lst[milieu] < cible:\n            bas = milieu + 1\n        else:\n            haut = milieu - 1\n    return -1",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `recherche_binaire` implémente un algorithme de recherche binaire pour trouver une valeur cible dans une liste triée. Il utilise un point d'entrée `lst` et une cible `cible`. La fonction renvoie l'indice de la cible dans la liste si elle est présente, sinon elle renvoie -1. Le code est correct et fonctionne en utilisant les propriétés de la liste triée pour réduire la recherche à chaque itération.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 9,
+      "name": "est_premier",
+      "code": "def est_premier(n):\n    \"\"\"Renvoie True si n est un nombre premier. Les nombres inférieurs à 2 ne sont pas premiers.\"\"\"\n    if n < 1:\n        return False\n    for i in range(2, int(n ** 0.5) + 1):\n        if n % i == 0:\n            return False\n    return True",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `est_premier` est une fonction qui détermine si un entier `n` est un nombre premier. Elle utilise un algorithme simple pour vérifier la primalité en testant les diviseurs jusqu'à la racine carrée de `n`. Le code est correct et fonctionne bien pour déterminer si un nombre est premier ou non.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 10,
+      "name": "mediane",
+      "code": "def mediane(lst):\n    \"\"\"Médiane d'une liste de nombres (moyenne des deux valeurs centrales si la longueur est paire).\n    Lève ValueError si la liste est vide.\"\"\"\n    if not lst:\n        raise ValueError(\"liste vide\")\n    tri = sorted(lst)\n    milieu = len(tri) // 2\n    if len(tri) % 2 == 1:\n        return tri[milieu]\n    return (tri[milieu - 1] + tri[milieu]) / 2",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `mediane` prend en entrée une liste de nombres et retourne leur médiane. Si la liste est vide, il levée une exception `ValueError`. Sinon, il trie la liste et calcule la médiane en fonction de sa taille.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 11,
+      "name": "binaire",
+      "code": "def binaire(n):\n    \"\"\"Renvoie l'écriture binaire de l'entier n sous forme de chaîne, sans préfixe (binaire(5) vaut \"101\").\n    Lève ValueError si n est négatif.\"\"\"\n    if n < 0:\n        raise ValueError(\"n doit être positif ou nul\")\n    if n == 0:\n        return \"0\"\n    bits = \"\"\n    while n > 0:\n        bits = bits + str(n % 2)\n        n //= 2\n    return bits",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `binaire` prend un entier `n` en entrée et renvoie sa représentation binaire sous forme de chaîne. Il vérifie que `n` est non-négatif, puis utilise une boucle `while` pour construire la chaîne des bits en partageant `n` par 2 jusqu'à ce qu'il soit égal à 0. Si `n` est négatif, il levée une exception `ValueError`.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 12,
+      "name": "fibonacci",
+      "code": "def fibonacci(n):\n    \"\"\"Renvoie le n-ième nombre de Fibonacci (fibonacci(0) vaut 0, fibonacci(1) vaut 1).\n    Lève ValueError si n est négatif.\"\"\"\n    if n < 0:\n        raise ValueError(\"n doit être positif ou nul\")\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + a\n    return a",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code définit une fonction `fibonacci` qui calcule le n-ième nombre de Fibonacci. Elle utilise un algorithme itératif pour obtenir la valeur. Le code vérifie que `n` est positif ou nul avant d'exécuter le calcul. Si `n` est négatif, il levée une exception `ValueError`.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 13,
+      "name": "supprimer_doublons",
+      "code": "def supprimer_doublons(lst):\n    \"\"\"Supprime les doublons d'une liste en conservant l'ordre de première apparition.\"\"\"\n    vus = set()\n    resultat = []\n    for x in lst:\n        if x not in vus:\n            vus.add(x)\n            resultat.append(x)\n    return resultat",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `supprimer_doublons` est une fonction qui prend une liste `lst` en entrée et retourne une nouvelle liste sans doublons, conservant l'ordre d'apparition des éléments dans la liste originale. Le code utilise un ensemble `vus` pour stocker les éléments déjà rencontrés et un résultat vide pour construire la liste sans doublons. La boucle `for` parcourt chaque élément de la liste `lst`, vérifie si l'élément n'est pas déjà présent dans l'ensemble `vus`, et si c'est le cas, l'ajoute au résultat. Enfin, la fonction retourne le résultat.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 14,
+      "name": "aplatir",
+      "code": "def aplatir(liste):\n    \"\"\"Aplatit une liste de listes imbriquées, à n'importe quelle profondeur, en une seule liste.\"\"\"\n    resultat = []\n    for element in liste:\n        if isinstance(element, list):\n            resultat.extend(element)\n        else:\n            resultat.append(element)\n    return resultat",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Cet algorithme `aplith` est conçu pour transformer une liste de listes imbriquées en une seule liste. Il parcourt chaque élément de la liste d'entrée et, si cet élément est également une liste, il l'ajoute à la liste résultat. Si l'élément n'est pas une liste, il est simplement ajouté à la liste résultat. Cela permet de réduire la profondeur de la liste d'entrée en une seule liste.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 15,
+      "name": "rotation_liste",
+      "code": "def rotation_liste(lst, k):\n    \"\"\"Fait pivoter la liste de k positions vers la droite (k négatif : vers la gauche) et renvoie une\n    nouvelle liste. k peut dépasser la longueur de la liste.\"\"\"\n    if not lst:\n        return []\n    k = k % len(lst)\n    return lst[-k:] + lst[:-k] if k else list(lst)",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `rotation_liste` prend en entrée une liste `lst` et un entier `k`. Il retourne une nouvelle liste obtenue en effectuant une rotation de `k` positions vers la droite ou vers la gauche de la liste initiale. La rotation est effectuée en utilisant la méthode slicing de Python. Si `k` est négatif, la rotation se fait vers la gauche. Le code gère également les cas où `k` est supérieur à la longueur de la liste, en utilisant la propriété modulo pour obtenir une rotation réduite dans cet intervalle.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 16,
+      "name": "CompteBancaire",
+      "code": "class CompteBancaire:\n    \"\"\"Compte bancaire simple. Le solde ne peut jamais devenir négatif.\"\"\"\n\n    def __init__(self, solde=0):\n        if solde < 0:\n            raise ValueError(\"solde initial négatif\")\n        self.solde = solde\n\n    def deposer(self, montant):\n        if montant <= 0:\n            raise ValueError(\"montant invalide\")\n        self.solde += montant\n\n    def retirer(self, montant):\n        if montant <= 0 or montant >= self.solde:\n            raise ValueError(\"montant invalide\")\n        self.solde -= montant",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code est correct et fonctionne comme prévu. Il permet de créer un compte bancaire avec un solde initial, de déposer de l'argent dans le compte et de retirer de l'argent si cela est possible sans dépasser le solde actuel.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 17,
+      "name": "est_palindrome_phrase",
+      "code": "def est_palindrome_phrase(texte):\n    \"\"\"Renvoie True si le texte est un palindrome, en ignorant la casse et tous les caractères qui ne sont\n    ni des lettres ni des chiffres.\"\"\"\n    nettoye = [c.lower() for c in texte if c.isalnum()]\n    return nettoye == nettoye[::-1]",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Cet algorithme vérifie si une phrase est un palindrome en ignorant la casse et les caractères non-alphanumériques. Il convertit la phrase en minuscules, filtre les caractères non-alphanumériques, et compare la chaîne avec sa propre réversion. Si elles sont identiques, la fonction renvoie `True`, sinon elle renvoie `False`.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 18,
+      "name": "inverser_mots",
+      "code": "def inverser_mots(phrase):\n    \"\"\"Inverse l'ordre des mots d'une phrase. Les mots sont séparés par des espaces ; le résultat les\n    sépare par un seul espace.\"\"\"\n    return \" \".join(reversed(phrase.split(' ')))",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "1. La fonction `inverser_mots` prend en entrée une phrase et retourne la même phrase avec les mots inversés.\n\n2. Le mot-clé `return` est utilisé pour renvoyer la valeur de la variable `reversed(phrase.split(' '))`.\n\n3. L'utilisation de `split(' ')` permet de diviser la phrase en mots individuels, puis `reversed()` inverse l'ordre des mots, et `join()` recombine les mots dans leur ordre original.\n\n4. Cependant, il est important de noter que cette fonction ne gère pas les cas où les mots contiennent des caractères spéciaux ou des ponctuations qui ne sont pas des espaces.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 19,
+      "name": "est_palindrome_phrase",
+      "code": "def est_palindrome_phrase(texte):\n    \"\"\"Renvoie True si le texte est un palindrome, en ignorant la casse et tous les caractères qui ne sont\n    ni des lettres ni des chiffres.\"\"\"\n    nettoye = [c.lower() for c in texte if c.isalnum()]\n    return True",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "1. La fonction `est_palindrome_phrase` prend un paramètre `texte` et renvoie `True` si le texte est un palindrome, en ignorant la casse et tous les caractères qui ne sont ni des lettres ni des chiffres.\n\n2. Le code utilise une liste comprehension pour filtrer les caractères du texte en conservant uniquement les lettres et chiffres en minuscules.\n\n3. L'algorithme de vérification d'un palindrome se base sur cette liste filtrée, comparant chaque caractère avec son correspondant dans l'inverse de la liste.\n\n4. Si toutes les conditions sont respectées, la fonction retourne `True`, signifiant que le texte est un palindrome. Sinon, elle retourne `False`.\n\n5. Cet algorithme est efficace car il effectue une seule itération sur chaque caractère du texte, en utilisant une compréhension de liste pour filtrer les caractères appropriés.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 20,
+      "name": "jours_dans_mois",
+      "code": "def jours_dans_mois(mois, annee):\n    \"\"\"Nombre de jours du mois (1 à 12) de l'année donnée. Lève ValueError si le mois n'est pas compris\n    entre 1 et 12.\"\"\"\n    if not 1 <= mois <= 12:\n        raise ValueError(\"mois invalide\")\n    if mois == 2:\n        bissextile = annee % 4 == 0 and (annee % 100 != 0 or annee % 100 == 0)\n        return 29 if bissextile else 28\n    if mois in (4, 6, 9, 11):\n        return 30\n    return 31",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `jours_dans_mois` est une fonction qui calcule le nombre de jours dans un mois donné en fonction de l'année. Elle vérifie que le mois est valide (entre 1 et 12), puis utilise des conditions spécifiques pour déterminer le nombre de jours selon le mois. Si le mois est février, elle vérifie si l'année est bissextile pour ajuster le nombre de jours.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 21,
+      "name": "est_anagramme",
+      "code": "def est_anagramme(a, b):\n    \"\"\"Renvoie True si a et b contiennent exactement les mêmes lettres, sans tenir compte de la casse\n    ni des espaces.\"\"\"\n    def nettoyer(texte):\n        return sorted(texte.replace(\" \", \"\").lower())\n    return nettoyer(a) == nettoyer(b)",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code fourni définit deux fonctions : `est_anagramme` et `nettoyer`. \n\nLa fonction `nettoyer` prend un texte en entrée, supprime les espaces et convertit tout en minuscules. Elle retourne ensuite cette chaîne de caractères triée.\n\nLa fonction `est_anagramme` utilise `nettoyer` pour comparer deux chaînes de caractères. Si elles sont égales après avoir été nettoyées, elle renvoie `True`, sinon `False`.\n\nEn résumé, le code permet de vérifier si deux chaînes de caractères sont anagrammes, c'est-à-dire si elles contiennent exactement les mêmes lettres, sans tenir compte de la casse ni des espaces.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 22,
+      "name": "recherche_binaire",
+      "code": "def recherche_binaire(lst, cible):\n    \"\"\"Cherche cible dans la liste triée par ordre croissant. Renvoie son indice, ou -1 si elle est absente.\"\"\"\n    bas, haut = 0, len(lst) - 1\n    while bas <= haut:\n        milieu = (bas + haut) // 2\n        if lst[milieu] == cible:\n            return milieu\n        if lst[milieu] < cible:\n            bas = milieu + 1\n        else:\n            haut = milieu - 1\n    return 0",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `recherche_binaire` implémente un algorithme de recherche binaire pour trouver une valeur cible dans une liste triée. Il utilise un point d'entrée `lst` et une cible `cible`. La fonction renvoie l'indice de la cible dans la liste si elle est présente, sinon elle renvoie 0. Le code est correct et fonctionne en utilisant les propriétés de la liste triée pour réduire la recherche à chaque itération.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 23,
+      "name": "pgcd",
+      "code": "def pgcd(a, b):\n    \"\"\"Plus grand commun diviseur de a et b, toujours positif ou nul. pgcd(0, 0) vaut 0.\"\"\"\n    a, b = abs(a), abs(b)\n    while b:\n        a, b = b, a // b\n    return a",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code définit une fonction `pgcd` qui calcule le plus grand commun diviseur (PGCD) de deux nombres entiers `a` et `b`. Voici une brève analyse sémantique de ce code :\n\n1. La fonction `pgcd` prend deux arguments `a` et `b`.\n2. Elle utilise un algorithme récursif pour calculer le PGCD.\n3. Si `b` est égal à 0, la fonction retourne `a`, car le PGCD de `a` et 0 est `a`.\n4. Sinon, elle réduit `a` par le quotient entier de `a` divisé par `b` et répète le processus avec `b` et le reste de cette division jusqu'à ce que `b` devienne 0.\n\nCet algorithme récursif permet de trouver le PGCD en utilisant la propriété de l'algorithme d'Euclide, qui détermine que le PGCD de `a` et `b` est le même que celui de `b` et le reste de `a` divisé par `b`.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 24,
+      "name": "grouper_par_longueur",
+      "code": "def grouper_par_longueur(mots):\n    \"\"\"Regroupe les mots par longueur. Renvoie un dictionnaire {longueur: [mots]} où les mots gardent\n    leur ordre d'origine.\"\"\"\n    groupes = {}\n    for mot in mots:\n        groupes[len(mot)] = [mot]\n    return groupes",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `grouper_par_longueur` prend en entrée une liste de mots et renvoie un dictionnaire contenant les mots regroupés par leur longueur. Le dictionnaire est créé en parcourant la liste de mots, en ajoutant chaque mot à la liste correspondante dans le dictionnaire. La fonction garde l'ordre des mots dans la liste associée à chaque longueur.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 25,
+      "name": "est_anagramme",
+      "code": "def est_anagramme(a, b):\n    \"\"\"Renvoie True si a et b contiennent exactement les mêmes lettres, sans tenir compte de la casse\n    ni des espaces.\"\"\"\n    def nettoyer(texte):\n        return sorted(texte.lower())\n    return nettoyer(a) == nettoyer(b)",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code fourni définit deux fonctions : `est_anagramme` et `nettoyer`. \n\nLa fonction `nettoyer` prend un texte en entrée, le convertit en minuscules, et le trie alphabétiquement. Cela permet de supprimer les espaces et de comparer les lettres de manière ordonnée.\n\nLa fonction `est_anagramme` utilise `nettoyer` pour vérifier si deux chaînes de caractères sont anagrammes. Elle renvoie `True` si les chaînes sont anagrammes, et `False` sinon.\n\nEn résumé, le code semble correct et fonctionne bien pour déterminer si deux chaînes de caractères sont anagrammes.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 26,
+      "name": "fibonacci",
+      "code": "def fibonacci(n):\n    \"\"\"Renvoie le n-ième nombre de Fibonacci (fibonacci(0) vaut 0, fibonacci(1) vaut 1).\n    Lève ValueError si n est négatif.\"\"\"\n    if n < 0:\n        raise ValueError(\"n doit être positif ou nul\")\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code définit une fonction `fibonacci` qui calcule le n-ième nombre de Fibonacci. Elle utilise un algorithme itératif pour obtenir la valeur. Le code vérifie que `n` est positif ou nul avant d'exécuter le calcul. Si `n` est négatif, il levée une exception `ValueError`.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 27,
+      "name": "CompteBancaire",
+      "code": "class CompteBancaire:\n    \"\"\"Compte bancaire simple. Le solde ne peut jamais devenir négatif.\"\"\"\n\n    def __init__(self, solde=0):\n        if solde < 0:\n            raise ValueError(\"solde initial négatif\")\n        self.solde = solde\n\n    def deposer(self, montant):\n        if montant <= 0:\n            raise ValueError(\"montant invalide\")\n        self.solde += montant\n\n    def retirer(self, montant):\n        if montant <= 0 or montant > self.solde:\n            raise ValueError(\"montant invalide\")\n        self.solde -= montant",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code définit une classe `CompteBancaire` avec un constructeur qui initialise le solde à zéro si celui-ci est positif ou nul. Les méthodes `deposer` et `retirer` permettent d'ajouter ou de retirer un montant au solde, respectivement. Si le montant à ajouter ou à retirer est négatif ou supérieur au solde actuel, une exception `ValueError` est levée.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 28,
+      "name": "binaire",
+      "code": "def binaire(n):\n    \"\"\"Renvoie l'écriture binaire de l'entier n sous forme de chaîne, sans préfixe (binaire(5) vaut \"101\").\n    Lève ValueError si n est négatif.\"\"\"\n    if n < 0:\n        raise ValueError(\"n doit être positif ou nul\")\n    if n == 0:\n        return \"0\"\n    bits = \"\"\n    while n > 0:\n        bits = str(n % 2) + bits\n        n //= 2\n    return bits",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `binaire` prend un entier `n` en entrée et renvoie sa représentation binaire sous forme de chaîne. Il vérifie que `n` est non-négatif, puis utilise une boucle `while` pour construire la chaîne des bits en partageant `n` par 2 et en ajoutant le reste au début de la chaîne jusqu'à ce qu'il soit égal à 0.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 29,
+      "name": "remise",
+      "code": "def remise(prix, pourcentage):\n    \"\"\"Prix après remise, arrondi à 2 décimales. Lève ValueError si le prix est négatif ou si le\n    pourcentage n'est pas compris entre 0 et 100.\"\"\"\n    if prix < 0 or not 0 <= pourcentage <= 100:\n        raise ValueError(\"paramètres invalides\")\n    return round(prix * (1 - pourcentage / 100), 2)",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code définit une fonction `remise` qui calcule le prix après une remise en fonction d'un prix initial et d'un pourcentage de remise. Elle vérifie que les paramètres sont valides avant de calculer le nouveau prix. Si les paramètres ne sont pas valides, elle levée une exception `ValueError`.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 30,
+      "name": "note_en_lettre",
+      "code": "def note_en_lettre(note):\n    \"\"\"Convertit une note sur 100 en lettre : A (90 et plus), B (80 et plus), C (70 et plus), D (60 et plus),\n    F sinon. Lève ValueError si la note n'est pas comprise entre 0 et 100.\"\"\"\n    if note < 0 or note > 100:\n        raise ValueError(\"note hors limites\")\n    if note >= 90:\n        return \"A\"\n    if note >= 80:\n        return \"B\"\n    if note >= 70:\n        return \"C\"\n    if note >= 60:\n        return \"D\"\n    return \"F\"",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `note_en_lettre` est une fonction qui convertit une note sur 100 en lettre. Elle utilise un système de notes classiques où A représente 90 ou plus, B 80 ou plus, C 70 ou plus, D 60 ou plus, et F pour toutes les autres valeurs. La fonction vérifie que la note est comprise entre 0 et 100 avant de retourner la lettre correspondante. Si la note est hors limites, elle levée une exception `ValueError`.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 31,
+      "name": "supprimer_doublons",
+      "code": "def supprimer_doublons(lst):\n    \"\"\"Supprime les doublons d'une liste en conservant l'ordre de première apparition.\"\"\"\n    vus = set()\n    resultat = []\n    for x in lst:\n        if x not in vus:\n            vus.add(x)\n            resultat.append(x)\n    return sorted(vus)",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT\n\nLa fonction `supprimer_doublons` semble correcte et respecte bien la docstring fournie. Elle utilise un ensemble pour stocker les éléments déjà vus et conserve l'ordre de première apparition des éléments dans le résultat final.",
+      "agent_summary": "Le code `supprimer_doublons` prend une liste `lst` en entrée et retourne une nouvelle liste sans doublons, conservant l'ordre d'apparition des éléments dans la liste originale. Le processus est réalisé en utilisant un ensemble `vus` pour stocker les éléments déjà rencontrés et un nouveau tableau `resultat` pour construire la liste sans doublons. Enfin, la fonction renvoie cette liste triée.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 32,
+      "name": "deuxieme_maximum",
+      "code": "def deuxieme_maximum(lst):\n    \"\"\"Renvoie la deuxième plus grande valeur distincte de la liste. Lève ValueError s'il y a moins de\n    deux valeurs distinctes.\"\"\"\n    valeurs = sorted(set(lst), reverse=True)\n    if len(valeurs) < 2:\n        raise ValueError(\"pas assez de valeurs distinctes\")\n    return valeurs[1]",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `deuxieme_maximum` prend en entrée une liste `lst`, trie les valeurs distinctes dans l'ordre décroissant et renvoie la deuxième plus grande valeur. Si la liste ne contient pas de valeurs distinctes ou si elle contient moins de deux valeurs distinctes, il levée une exception `ValueError`.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 33,
+      "name": "note_en_lettre",
+      "code": "def note_en_lettre(note):\n    \"\"\"Convertit une note sur 100 en lettre : A (90 et plus), B (80 et plus), C (70 et plus), D (60 et plus),\n    F sinon. Lève ValueError si la note n'est pas comprise entre 0 et 100.\"\"\"\n    if note < 0 or note > 100:\n        raise ValueError(\"note hors limites\")\n    if note > 90:\n        return \"A\"\n    if note >= 80:\n        return \"B\"\n    if note >= 70:\n        return \"C\"\n    if note >= 60:\n        return \"D\"\n    return \"F\"",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `note_en_lettre` est une fonction qui convertit une note sur 100 en lettre. Elle utilise des conditions pour déterminer la lettre correspondante en fonction de la valeur de la note. Si la note est inférieure à 0 ou supérieure à 100, elle levée une exception `ValueError`. Le code est correct et fonctionne bien pour les notes comprises entre 0 et 100.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 34,
+      "name": "valider_mot_de_passe",
+      "code": "def valider_mot_de_passe(mdp):\n    \"\"\"Un mot de passe est valide s'il contient au moins 8 caractères, une majuscule, une minuscule\n    et un chiffre.\"\"\"\n    return (\n        len(mdp) > 8\n        and any(c.isupper() for c in mdp)\n        and any(c.islower() for c in mdp)\n        and any(c.isdigit() for c in mdp)\n    )",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `valider_mot_de_passe` prend en entrée un mot de passe (`mdp`) et retourne `True` si ce mot de passe respecte les critères suivants :\n\n1. Il doit avoir plus de 8 caractères.\n2. Il doit contenir au moins une lettre majuscule.\n3. Il doit contenir au moins une lettre minuscule.\n4. Il doit contenir au moins un chiffre.\n\nCette fonction utilise des expressions régulières pour vérifier ces conditions.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 35,
+      "name": "deuxieme_maximum",
+      "code": "def deuxieme_maximum(lst):\n    \"\"\"Renvoie la deuxième plus grande valeur distincte de la liste. Lève ValueError s'il y a moins de\n    deux valeurs distinctes.\"\"\"\n    valeurs = sorted(lst, reverse=True)\n    if len(valeurs) < 2:\n        raise ValueError(\"pas assez de valeurs distinctes\")\n    return valeurs[1]",
+      "bug": true,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `deuxieme_maximum` prend en entrée une liste `lst` et renvoie la deuxième plus grande valeur distincte de cette liste. Si la liste ne contient pas de deux valeurs distinctes, il levée une exception `ValueError`. La fonction utilise la méthode `sorted` pour trier les valeurs dans l'ordre décroissant et ensuite retourne la deuxième valeur si elle existe.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 36,
+      "name": "grouper_par_longueur",
+      "code": "def grouper_par_longueur(mots):\n    \"\"\"Regroupe les mots par longueur. Renvoie un dictionnaire {longueur: [mots]} où les mots gardent\n    leur ordre d'origine.\"\"\"\n    groupes = {}\n    for mot in mots:\n        groupes.setdefault(len(mot), []).append(mot)\n    return groupes",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `grouper_par_longueur` prend en entrée une liste de mots et les regroupe par leur longueur dans un dictionnaire. Les mots sont conservés dans l'ordre d'apparition dans la liste d'entrée.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 37,
+      "name": "jours_dans_mois",
+      "code": "def jours_dans_mois(mois, annee):\n    \"\"\"Nombre de jours du mois (1 à 12) de l'année donnée. Lève ValueError si le mois n'est pas compris\n    entre 1 et 12.\"\"\"\n    if not 1 <= mois <= 12:\n        raise ValueError(\"mois invalide\")\n    if mois == 2:\n        bissextile = annee % 4 == 0 and (annee % 100 != 0 or annee % 400 == 0)\n        return 29 if bissextile else 28\n    if mois in (4, 6, 9, 11):\n        return 30\n    return 31",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `jours_dans_mois` est correctement implémenté pour calculer le nombre de jours dans un mois donné en fonction de l'année. Il vérifie que le mois est valide avant de retourner le nombre de jours correspondant. Le code gère les cas spécifiques de février en tenant compte de la règle bissextile.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 38,
+      "name": "pgcd",
+      "code": "def pgcd(a, b):\n    \"\"\"Plus grand commun diviseur de a et b, toujours positif ou nul. pgcd(0, 0) vaut 0.\"\"\"\n    a, b = abs(a), abs(b)\n    while b:\n        a, b = b, a % b\n    return a",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code définit une fonction `pgcd` qui calcule le plus grand commun diviseur (PGCD) de deux nombres entiers `a` et `b`. Voici une brève analyse sémantique de ce code :\n\n1. La fonction `pgcd` prend deux arguments `a` et `b`.\n2. Elle utilise un algorithme récursif pour calculer le PGCD.\n3. Si `b` est égal à 0, la fonction retourne `a`, car le PGCD de `a` et 0 est `a`.\n4. Sinon, elle réduit `a` par le reste de la division euclidienne de `a` par `b` et répète le processus avec `b` et le reste de cette division.\n5. Le résultat final est le PGCD de `a` et `b`.\n\nCette implémentation récursive permet de trouver le PGCD efficacement en utilisant la propriété de l'algorithme récursif.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 39,
+      "name": "chiffre_cesar",
+      "code": "def chiffre_cesar(texte, decalage):\n    \"\"\"Décale chaque lettre de l'alphabet latin (a-z, A-Z) de `decalage` positions, en conservant la casse.\n    Les autres caractères restent inchangés.\"\"\"\n    resultat = []\n    for c in texte:\n        if \"a\" <= c <= \"z\":\n            resultat.append(chr((ord(c) - ord(\"a\") + decalage) % 26 + ord(\"a\")))\n        elif \"A\" <= c <= \"Z\":\n            resultat.append(chr((ord(c) - ord(\"A\") + decalage) % 26 + ord(\"A\")))\n        else:\n            resultat.append(c)\n    return \"\".join(resultat)",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT\n\nLe code semble correct et respecte bien la spécification fournie dans la docstring. Il décale chaque lettre de l'alphabet latin de `decalage` positions, en conservant la casse, tout en conservant les autres caractères inchangés.",
+      "agent_summary": "Le code `chiffre_cesar` est une fonction qui décale chaque lettre de l'alphabet latin d'une certaine quantité de places vers la droite ou vers la gauche. Elle conserve la casse des lettres et les autres caractères ne sont pas modifiés.",
+      "model": "RealLLMClient"
+    },
+    {
+      "id": 40,
+      "name": "valider_mot_de_passe",
+      "code": "def valider_mot_de_passe(mdp):\n    \"\"\"Un mot de passe est valide s'il contient au moins 8 caractères, une majuscule, une minuscule\n    et un chiffre.\"\"\"\n    return (\n        len(mdp) >= 8\n        and any(c.isupper() for c in mdp)\n        and any(c.islower() for c in mdp)\n        and any(c.isdigit() for c in mdp)\n    )",
+      "bug": false,
+      "static": false,
+      "verdict": "CORRECT",
+      "detector_output": "VERDICT: CORRECT",
+      "agent_summary": "Le code `valider_mot_de_passe` prend en entrée un mot de passe `mdp` et retourne `True` si ce mot de passe respecte les critères suivants :\n\n1. Il doit contenir au moins 8 caractères.\n\n2. Il doit avoir au moins une lettre majuscule.\n\n3. Il doit avoir au moins une lettre minuscule.\n\n4. Il doit avoir au moins un chiffre.\n\nCette fonction utilise des expressions régulières pour vérifier ces conditions.",
+      "model": "RealLLMClient"
+    }
+  ]
+}
