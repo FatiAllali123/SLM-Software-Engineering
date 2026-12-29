@@ -59,3 +59,21 @@ def list_files(directory: str = ".") -> list[str]:
 def read_file(path: str) -> str:
     """Lit un fichier via MCP."""
     return asyncio.run(_call_tool("read_file", {"path": path}))
+
+
+def git_log(count: int = 10) -> list[str]:
+    """Derniers commits du dépôt local via MCP (lecture seule)."""
+    result = asyncio.run(_call_tool("git_log", {"count": count}))
+    return [line for line in result.split("\n") if line]
+
+
+def changed_files(base: str = "origin/main") -> list[str]:
+    """Fichiers modifiés depuis la base commune avec `base`, via MCP (lecture seule)."""
+    result = asyncio.run(_call_tool("changed_files", {"base": base}))
+    return [line for line in result.split("\n") if line and line != "(aucun résultat)"]
+
+
+def search_documentation(query: str) -> list[str]:
+    """Cherche un texte dans la documentation Markdown du projet via MCP (lecture seule)."""
+    result = asyncio.run(_call_tool("search_documentation", {"query": query}))
+    return [line for line in result.split("\n") if line and line != "(aucun résultat)"]
