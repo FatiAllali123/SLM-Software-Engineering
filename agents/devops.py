@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 from .devops_checks import KIND_LABELS, SEVERITY_RANK, deployment_readiness, detect_kind, run_devops_checks, verdict_for
+from .devops_fixes import deployment_assistance
 from .hardening import guard_summary
 from .llm_protocol import LLMClient
 from .prompts import DEVOPS_PROMPT_TEMPLATE
@@ -38,6 +39,11 @@ def _findings_text(findings: list[dict]) -> str:
     return "\n".join(f"- {f['rule']} ({f['severity']}) : {f['message']}" for f in findings[:30])
 
 
+def _readiness(text: str, kind: str, findings: list[dict]) -> dict:
+    """Liste de contrôle + aide au déploiement (corrections proposées, patch à relire, plan). Rien n'est exécuté."""
+    return {**deployment_readiness(kind, findings), **deployment_assistance(text, kind, findings)}
+
+
 def run_devops(code: str, client: LLMClient, prompt_code: str | None = None) -> AgentResponse:
     """`code` est le contenu du fichier ; `prompt_code` (par défaut `code`) est ce que voit le modèle."""
     kind = detect_kind(code)
@@ -50,7 +56,7 @@ def run_devops(code: str, client: LLMClient, prompt_code: str | None = None) -> 
     response = client.generate(prompt)
 
     payload = {"kind": kind, "findings": findings, "verdict": verdict_for(findings),
-               "deployment_readiness": deployment_readiness(kind, findings),
+               "deployment_readiness": _readiness(code, kind, findings),
                "summary": response.text.strip() if response.text else "Analyse DevOps terminée."}
     if stats:
         payload["stats"] = stats
@@ -117,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
         findings, _ = run_devops_checks(text, kind)
         worst = max([worst, *(SEVERITY_RANK[f["severity"]] for f in findings)])
         report.append({"file": name, "kind": kind, "verdict": verdict_for(findings), "findings": findings,
-                       "deployment_readiness": deployment_readiness(kind, findings)})
+                       "deployment_readiness": _readiness(text, kind, findings)})
 
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
