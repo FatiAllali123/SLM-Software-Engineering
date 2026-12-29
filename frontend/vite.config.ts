@@ -37,6 +37,7 @@ export default defineConfig(({ mode }) => {
         '/devops': apiProxy(apiTarget, apiKey),
         '/execute': apiProxy(apiTarget, apiKey),
         '/approvals': apiProxy(apiTarget, apiKey),
+        '/monitoring': apiProxy(apiTarget, apiKey),
         '/health': { target: apiTarget, changeOrigin: true },
       },
     },

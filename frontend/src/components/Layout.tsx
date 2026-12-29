@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { to: '/resultats', label: 'Résultats' },
   { to: '/devops', label: 'DevOps' },
   { to: '/execution', label: 'Exécution' },
+  { to: '/supervision', label: 'Supervision' },
 ]
 
 export function Layout() {

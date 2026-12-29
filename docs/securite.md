@@ -113,6 +113,9 @@ Conteneur lancé avec : `--network none`, `--memory 256m --memory-swap 256m`, `-
 
 **Résultats mesurés :** ces tests passent sous Docker Desktop (Windows, conteneurs Linux) : 302 tests réussis en local. Dans la CI GitHub (Linux, Python 3.11), les 3 jobs sont verts : tests du backend avec Docker, analyse de sécurité (Bandit et pip-audit), image du backend et test de fumée.
 
+### 3.3 bis Supervision (LLMOps)
+`GET /monitoring/summary` (`Backend/app/routes/monitoring.py`) agrège le journal d'audit, les validations, une table de mesures par appel (`llm_metrics` : tâche, mode, modèle, précision, jetons, latence, nombre d'appels au modèle, trajectoire des agents) et les versions (contrat, backend du modèle, prompts, SHA-256 de l'adaptateur, jeux de données). **Garde-fous :** la route est derrière la clé d'API et la limite de débit comme les autres ; elle ne renvoie que des nombres et des mots simples (les noms d'étapes d'agents sont filtrés, jamais de texte libre) ; ni le code, ni le texte du modèle, ni les secrets n'y figurent (test dédié) ; la table de mesures est en ajout seul comme le journal ; une panne d'écriture ne bloque pas la requête. **Limites :** les moyennes portent sur les 5 000 derniers appels ; les mesures ne contiennent pas l'énergie ; le SHA de l'adaptateur est calculé à la première demande (70 Mo) puis gardé en mémoire ; un jeu de résultats absent de `docs/resultats` n'apparaît pas.
+
 ### 3.5 Outils et autonomie
 Liste blanche : `analyze_code`, `generate_tests`, `review_code`, `execute_code` (dans `config.py` ; une vérification équivalente existe côté agents). Un outil refusé donne **403** avec le statut `blocked`, journalisé. Aucun outil d'écriture de fichier, de commande système ou de `git push` n'existe.
 
@@ -183,7 +186,7 @@ Bandit 1.9.4, 1404 lignes analysées.
 ```
 # Tous les tests (Docker Desktop lancé ; image du bac à sable construite une fois)
 docker build -t slm-sandbox:3 Backend/sandbox_image
-python -m pytest Backend/tests -q            # 411 tests (390 sans Docker + 21 avec Docker)
+python -m pytest Backend/tests -q            # 422 tests (401 sans Docker + 21 avec Docker)
 
 # Seulement le bac à sable
 python -m pytest Backend/tests/test_sandbox_unit.py Backend/tests/test_sandbox_docker.py Backend/tests/test_sandbox_pytest.py -v

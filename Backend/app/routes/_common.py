@@ -7,6 +7,7 @@ from ..adapters.llm import get_llm
 from ..adapters.pipeline import run_task
 from ..audit import add_secret_stats, set_input, set_needs_approval
 from ..config import get_settings
+from ..metrics_store import record_metrics
 from ..output_scan import REASON as UNSAFE_CODE_REASON, has_unsafe_generated_code
 from ..request_id import HEADER, request_id_of
 from ..schemas import Envelope, TaskRequest, ok_envelope
@@ -46,6 +47,10 @@ def handle_task(task: str, body: TaskRequest, request: Request):
 
     validate_code(body.code, body.language, settings)
     outcome = run_task(task, code_for_agents, body.language, body.mode, get_llm())
+    m = outcome.metrics
+    record_metrics(request_id=request_id_of(request), task=task, mode=body.mode, model=m.model, precision=m.precision,
+                   input_tokens=m.input_tokens, output_tokens=m.output_tokens, latency_ms=m.latency_ms,
+                   llm_calls=m.llm_calls, trace=outcome.trace)
 
     # 2) Filtre de SORTIE : rien de secret ne part vers le client.
     result, masked_out = mask_json(outcome.result, settings)

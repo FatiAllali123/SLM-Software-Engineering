@@ -16,7 +16,7 @@ from .audit import audit_middleware, set_error
 from .config import API_VERSION, get_settings
 from .errors import AppError
 from .request_id import HEADER, request_id_middleware, request_id_of
-from .routes import analyze, approvals, devops, execute, generate_tests, health, review
+from .routes import analyze, approvals, devops, execute, generate_tests, health, monitoring, review
 from .schemas import error_envelope
 from .tasks import TASK_BY_PATH
 
@@ -31,7 +31,7 @@ _origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173"
 app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_methods=["GET", "POST"],
                    allow_headers=["Content-Type", "X-API-Key"], expose_headers=[HEADER])
 app.include_router(health.router)   # /health reste ouvert (test de santé de l'image Docker)
-for _module in (analyze, generate_tests, review, execute, devops, approvals):
+for _module in (analyze, generate_tests, review, execute, devops, approvals, monitoring):
     # Contrôle d'accès (limite de débit puis clé d'API) AVANT toute lecture ou traitement de la requête
     app.include_router(_module.router, dependencies=[Depends(check_access)])
 
