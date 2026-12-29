@@ -134,6 +134,9 @@ Le serveur MCP de D (`agents/mcp_server.py`) expose deux outils **en lecture seu
 | `pip-audit -r models/requirements.txt` | **1 faille connue : `transformers 5.20.2`, CVE-2026-145808, corrigée en 5.25.0.** Non corrigée ici : changer la version du modèle peut changer ses réponses, B doit la tester (il a déjà utilisé la 5.26.0). Cette vérification n'est pas lancée par la CI |
 | Dépendance `mcp` du serveur MCP | Figée à `mcp==1.30.0` dans `agents/requirements.txt` ; la version 2 du paquet a renommé `FastMCP` (`mcp.server.fastmcp`) : le serveur ne démarre qu'avec `mcp<2` |
 
+### 3.6 bis Assistant de pull request (CI/CD)
+Le workflow `.github/workflows/assistant-pr.yml` lance `python -m Backend.ci.pr_assistant` sur les fichiers modifiés par chaque pull request : règles DevOps de l'agent de D (Dockerfile, workflows, `requirements.txt`) avec la liste de contrôle « avant déploiement » et, quand l'agent de D sait la calculer, la **correction proposée** sous forme de patch à relire (rien n'est appliqué ; le texte du patch vient du fichier de la pull request, donc il ne peut pas refermer le bloc de code du commentaire), analyse statique Python (complexité, `eval`, `except:` nu, secrets en dur, docstrings manquantes) et recherche de secrets avec le filtre du backend. Le résumé va dans le résumé du job et dans un commentaire de la pull request (mis à jour à chaque push) ; le job échoue s'il y a un problème **grave** (secret, règle grave), sauf dans un fichier de test où un secret n'est que « moyen » (valeurs factices fréquentes). **Choix de sécurité :** (1) analyse **sans modèle** (le modèle de 2,4 Go ne tient pas dans un job gratuit, et il serait exposé à l'injection de prompt venue de la pull request) ; (2) **aucun code de la pull request n'est exécuté** : le script ne lit que du texte (pas de liens symboliques, taille limitée à 500 Ko, 200 fichiers au plus) ; (3) déclencheur `pull_request`, jamais `pull_request_target` ; actions épinglées par empreinte ; permissions limitées à `contents: read` et `pull-requests: write` ; valeurs de la pull request passées par variables d'environnement ; (4) le commentaire ne contient jamais la valeur d'un secret, et les noms de fichiers (écrits par l'auteur de la pull request) sont nettoyés avant d'entrer dans le Markdown. **Limites :** pas de revue de fond (aucun modèle) ; le commentaire n'est publié que pour les pull requests du même dépôt (jeton en lecture seule pour un fork : le résumé reste dans le job) ; les règles sont celles de D, donc heuristiques ; `--edit-last` met à jour le dernier commentaire du jeton du workflow ; l'exécution des tests reste dans `ci.yml`.
+
 ### 3.7 Revue des fichiers de sécurité des agents (preuves préliminaires)
 Essais réalisés avec les expressions régulières et la fonction de contrôle de chemin de `agents/`, hors du backend.
 
@@ -186,7 +189,7 @@ Bandit 1.9.4, 1404 lignes analysées.
 ```
 # Tous les tests (Docker Desktop lancé ; image du bac à sable construite une fois)
 docker build -t slm-sandbox:3 Backend/sandbox_image
-python -m pytest Backend/tests -q            # 422 tests (401 sans Docker + 21 avec Docker)
+python -m pytest Backend/tests -q            # 450 tests (429 sans Docker + 21 avec Docker)
 
 # Seulement le bac à sable
 python -m pytest Backend/tests/test_sandbox_unit.py Backend/tests/test_sandbox_docker.py Backend/tests/test_sandbox_pytest.py -v
