@@ -1,0 +1,42 @@
+name: "Revue automatique des pull requests"
+
+# Revue déterministe (sans modèle) des fichiers modifiés par une pull request : contrôles DevOps, analyse statique,
+# secrets probables, signal d'injection. Résultat : annotations sur les lignes + résumé dans l'onglet du workflow.
+on:
+  pull_request:
+    branches: [ "main" ]
+
+# Droits minimaux : lecture seule. Aucun commentaire n'est posté (cela demanderait pull-requests: write, et le jeton
+# d'une PR venant d'un fork est de toute façon en lecture seule).
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+    - name: Checkout (historique complet pour comparer avec la base)
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Dépendances de la revue
+      run: python -m pip install -r agents/requirements.txt
+
+    # Le nom de la branche passe par une variable d'environnement, jamais directement dans la commande.
+    - name: Résumé de la revue
+      env:
+        BASE_REF: ${{ github.base_ref }}
+      run: python -m agents.pr_review --base "origin/$BASE_REF" --format markdown --fail-on never >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Annotations (les problèmes graves font échouer l'étape)
+      env:
+        BASE_REF: ${{ github.base_ref }}
+      run: python -m agents.pr_review --base "origin/$BASE_REF" --format github --fail-on high
