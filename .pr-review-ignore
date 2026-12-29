@@ -1,4 +1,0 @@
-# Fichiers traités comme des fichiers d'essai : leurs alertes graves sont plafonnées à « moyen » (revue de PR).
-# Un motif par ligne (style shell). Ces fichiers restent relus.
-agents/security.py
-agents/injection_filter.py
