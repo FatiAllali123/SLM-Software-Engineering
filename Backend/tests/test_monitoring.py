@@ -124,11 +124,11 @@ def test_real_model_names_with_slash_and_dot_are_kept():
     metrics_store.record_metrics(request_id="r", task="analyze", mode="single_agent",
                                  model="Qwen/Qwen2.5-Coder-1.5B-Instruct", precision="float32",
                                  input_tokens=1, output_tokens=1, latency_ms=10, llm_calls=1, trace=[])
-    assert "Qwen/Qwen2.5-Coder-1.5B-Instruct" in summary()["versions"]["models_seen"]
+    assert summary()["versions"]["models_seen"] == ["Qwen/Qwen2.5-Coder-1.5B-Instruct (float32)"]
 
 
 def test_a_model_name_with_markup_is_replaced():
     metrics_store.record_metrics(request_id="r", task="analyze", mode="single_agent",
                                  model="<img src=x onerror=1>", precision="float32",
                                  input_tokens=1, output_tokens=1, latency_ms=10, llm_calls=1, trace=[])
-    assert summary()["versions"]["models_seen"] == ["?"]
+    assert summary()["versions"]["models_seen"] == ["? (float32)"]
