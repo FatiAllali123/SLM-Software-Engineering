@@ -71,6 +71,8 @@ def test_generate_empty_messages():
 def test_invalid_precision():
     """Vérifie qu'une précision non supportée déclenche une erreur."""
 
+    pytest.importorskip("torch")
+    
     from llm.backends.qwen_base import QwenBaseBackend
 
     with pytest.raises(ValueError):
