@@ -3,7 +3,9 @@
 #
 # Dans l'image, le bac à sable est en mode "fake" (/execute n'exécute rien) : un conteneur n'a pas
 # accès à Docker. Pour exécuter vraiment du code, lancer le backend directement sur un PC avec Docker.
-FROM python:3.11-slim
+# Image fixée par empreinte (reproductible). Mise à jour : docker pull python:3.11-slim, puis
+# docker inspect --format="{{index .RepoDigests 0}}" python:3.11-slim
+FROM python:3.11-slim@sha256:460ebf263e489b10d56154d7e3f4380623a3dbbb28c1c71d49a0a9766864801d
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

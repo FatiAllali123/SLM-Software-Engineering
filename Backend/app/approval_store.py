@@ -7,7 +7,7 @@ par le modèle (déjà passé par le filtre de secrets).
 """
 import sqlite3
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .config import get_settings
@@ -72,22 +72,34 @@ def create_pending(request_id: str, task: str, reasons: list, payload=None, db_p
 def get(request_id: str, db_path=None):
     with closing(_connect(db_path)) as conn:
         row = conn.execute(
-            "SELECT request_id, task, status, reasons, payload FROM approvals WHERE request_id = ?",
+            "SELECT request_id, task, status, reasons, payload, created_at FROM approvals WHERE request_id = ?",
             (request_id,),
         ).fetchone()
     if row is None:
         return None
-    return dict(zip(("request_id", "task", "status", "reasons", "payload"), row))
+    return dict(zip(("request_id", "task", "status", "reasons", "payload", "created_at"), row))
 
 
-def decide(request_id: str, new_status: str, db_path=None) -> bool:
-    """Passe de 'pending' à 'approved' ou 'rejected'. Faux si la validation n'était plus en attente."""
+def _cutoff(ttl_minutes: int) -> str:
+    """Date limite au format de created_at (UTC, ISO) : une validation plus ancienne a expiré."""
+    return (datetime.now(timezone.utc) - timedelta(minutes=ttl_minutes)).isoformat(timespec="milliseconds")
+
+
+def is_expired(entry: dict, ttl_minutes: int) -> bool:
+    """Vrai si la validation est encore en attente mais plus ancienne que la durée de vie autorisée."""
+    return bool(ttl_minutes) and entry["status"] == "pending" and entry["created_at"] < _cutoff(ttl_minutes)
+
+
+def decide(request_id: str, new_status: str, db_path=None, ttl_minutes: int = 0) -> bool:
+    """Passe de 'pending' à 'approved' ou 'rejected'. Faux si la validation n'était plus en attente ou a expiré."""
+    sql = "UPDATE approvals SET status = ?, decided_at = ? WHERE request_id = ? AND status = 'pending'"
+    params = [new_status, _now(), request_id]
+    if ttl_minutes:
+        sql += " AND created_at >= ?"
+        params.append(_cutoff(ttl_minutes))
     with closing(_connect(db_path)) as conn:
         with conn:
-            cur = conn.execute(
-                "UPDATE approvals SET status = ?, decided_at = ? WHERE request_id = ? AND status = 'pending'",
-                (new_status, _now(), request_id),
-            )
+            cur = conn.execute(sql, params)
             return cur.rowcount == 1
 
 

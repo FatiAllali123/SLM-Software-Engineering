@@ -58,7 +58,13 @@ def decide_approval(request_id: str, body: ApprovalDecision, request: Request):
 
     task = entry["task"]
     new_status = "approved" if body.approved else "rejected"
-    if not approval_store.decide(request_id, new_status):
+    ttl = settings.approval_ttl_minutes
+    if not approval_store.decide(request_id, new_status, ttl_minutes=ttl):
+        if approval_store.is_expired(entry, ttl):
+            _journal(request_id, "approval", "blocked", "APPROVAL_EXPIRED", start)
+            return _reply(error_envelope(task, "APPROVAL_EXPIRED",
+                                         "Cette validation a expiré : relancez la demande.",
+                                         request_id=request_id), 410)
         _journal(request_id, "approval", "blocked", "APPROVAL_ALREADY_DECIDED", start)
         return _reply(error_envelope(task, "APPROVAL_ALREADY_DECIDED",
                                      "Cette validation a déjà reçu une décision.",

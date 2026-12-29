@@ -1,5 +1,11 @@
-fastapi>=0.110
-uvicorn[standard]>=0.29
-pydantic>=2.6
-pytest>=8.0
-httpx>=0.27
+# Versions figées : celles de l'environnement de développement de Fati (Python 3.10, Windows),
+# avec lesquelles les 356 tests du backend passent (28 décembre 2026). La CI tourne en Python 3.11.
+# Pour mettre à jour : changer UNE version, relancer `python -m pytest Backend/tests -q` et `pip-audit -r Backend/requirements.txt`.
+# pydantic et pytest sont identiques à agents/requirements.txt : l'image du backend installe les deux fichiers.
+fastapi==0.162.5
+starlette==1.7.0
+uvicorn[standard]==0.54.0
+pydantic==2.14.4
+pytest==9.2.0
+bandit==1.9.4
+httpx==0.28.1

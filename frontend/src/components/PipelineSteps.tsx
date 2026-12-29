@@ -1,10 +1,11 @@
+import type { ReactNode } from 'react'
 import { Badge, type Tone } from './Badge'
 
 export type StepStatus = 'waiting' | 'running' | 'done' | 'needs_approval' | 'error'
 
 export interface PipelineStepData {
   key: string
-  icon: string
+  icon: ReactNode
   title: string
   status: StepStatus
   meta?: string
@@ -36,7 +37,7 @@ export function PipelineSteps({ steps }: { steps: PipelineStepData[] }) {
             className={`pipeline-step${step.status === 'needs_approval' ? ' highlight' : ''}`}
           >
             <div className="pipeline-step-top">
-              <span className="pipeline-step-icon">{step.icon}</span>
+              <span className="pipeline-step-icon" style={{ display: 'inline-flex' }}>{step.icon}</span>
               <Badge tone={badge.tone}>{badge.label}</Badge>
             </div>
             <p className="pipeline-step-title">{step.title}</p>

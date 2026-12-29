@@ -1,6 +1,6 @@
-# Contrat d'API du backend (v1.0)
+# Contrat d'API du backend (v1.7)
 
-> **Statut : v1.1, implémenté dans le backend.** La route `/devops` a été ajoutée à la demande de D.
+> **Statut : v1.7, implémenté dans le backend.** La route `/devops` a été ajoutée à la demande de D.
 > **Responsable du document : Fatima-Ezzahra (rôle C, backend et sécurité).**
 > Toute modification passe par une pull request qui modifie ce fichier, avec une ligne ajoutée au [journal des changements](#12-journal-des-changements).
 
@@ -42,6 +42,7 @@ Backend/  (C)  ── filtre de secrets ── validation ── journal d'audit
 | `POST` | `/execute` | Exécuter du code dans le bac à sable | Non |
 | `POST` | `/devops` | Analyser un Dockerfile, un fichier CI ou un log (sans exécuter quoi que ce soit) | Oui |
 | `POST` | `/approvals/{request_id}` | Approuver ou refuser un résultat mis en attente (réponse 202) | Non |
+| `GET` | `/monitoring/summary` | Supervision (LLMOps) : appels, décisions, performances, jetons, trajectoires, versions, résultats d'évaluation. Lecture seule, jamais de code ni de texte du modèle | Non |
 ## 4. Format de la requête
 
 Pour `/analyze`, `/generate-tests`, `/review` :
@@ -231,7 +232,7 @@ Quand le pipeline des agents demande une validation (`needs_approval`), la porte
 }
 ```
 
-Raisons possibles : `injection_signal` (une phrase d'attaque citée dans le code), `suspicious_output` (réponse du modèle écartée par la garde de sortie), `devops_blocking` (problème grave dans un fichier DevOps).
+Raisons possibles : `injection_signal` (une phrase d'attaque citée dans le code), `suspicious_output` (réponse du modèle écartée par la garde de sortie), `devops_blocking` (problème grave dans un fichier DevOps), `unsafe_generated_code` (le code écrit par le modèle contient une instruction dangereuse : exécution de commandes, réseau, `eval`, etc. ; ajouté par le backend lui-même, quelle que soit la tâche), `vulnerable_generated_code` (le code généré contient une faille de programmation sérieuse repérée par Bandit : chiffrement faible, `verify=False`, `yaml.load`, `shell=True`... ; ajouté par le backend, seulement si `unsafe_generated_code` n'est pas déjà présent).
 
 - Le résultat est montré, mais **rien ne s'exécute** tant qu'aucune décision n'est prise.
 - `POST /approvals/{request_id}` avec `{"approved": true|false}` :
@@ -269,6 +270,9 @@ Une erreur renvoie la même enveloppe avec `status: "error"` (ou `"blocked"`), `
 | `PROMPT_INJECTION_DETECTED` | 403 | Le filtre d'injection de D a bloqué le contenu (`status: "blocked"`, message fixe) |
 | `APPROVAL_NOT_FOUND` | 404 | Aucune validation en attente pour cet identifiant (inconnu ou mal formé) |
 | `APPROVAL_ALREADY_DECIDED` | 409 | Cette validation a déjà reçu une décision |
+| `APPROVAL_EXPIRED` | 410 | Validation restée sans décision plus de 15 minutes (`APPROVAL_TTL_MINUTES`) : rien n'est exécuté, il faut relancer la demande |
+| `UNAUTHORIZED` | 401 | Clé d'API manquante ou invalide (`status: "blocked"`, message fixe qui ne répète jamais la clé reçue) |
+| `RATE_LIMITED` | 429 | Plus de 60 requêtes par minute pour ce client (`RATE_LIMIT_PER_MINUTE`) ; en-tête `Retry-After: 60` (`status: "blocked"`) |
 
 Règles :
 - Le backend ne renvoie **jamais** une trace d'erreur Python brute à l'utilisateur.
@@ -296,6 +300,10 @@ Règles :
 | Outils autorisés pour les agents | `analyze_code`, `generate_tests`, `review_code`, `execute_code`, `devops_check` |
 | Choix du modèle | Variable d'environnement `LLM_BACKEND` : `stub` (défaut) ou `auto` (voir `models/factory.py`) |
 | Origines autorisées (CORS) | Variable `CORS_ORIGINS` (défaut `http://localhost:5173`), jamais `*` |
+| Clé d'API | Variable `API_KEY` ; si elle est définie, toutes les routes sauf `GET /health` exigent l'en-tête `X-API-Key`. Vide : pas d'authentification (développement local) |
+| Limite de débit | Variable `RATE_LIMIT_PER_MINUTE` (défaut 60 par client, `0` = sans limite), appliquée avant la clé d'API, y compris quand le corps JSON est illisible |
+| Durée de vie d'une validation | Variable `APPROVAL_TTL_MINUTES` (défaut 15, `0` = sans expiration) |
+| Réparation des tests générés | Variable `TEST_REPAIR_ROUNDS` (défaut `0` = désactivée, maximum 3) : les tests de `/generate-tests` sont lancés dans le bac à sable Docker et corrigés par l'agent de débogage ; ignorée si `SANDBOX_MODE=fake` |
 
 ## 9. `LLMClient` (à implémenter par B)
 
@@ -394,6 +402,11 @@ Ce champ permet de comparer les deux configurations sur **le même jeu de tâche
 | 1.0 | 18/11/2026 | Première version proposée | C |
 | 1.1 | 18/12/2026 | Ajout de `/devops`, erreur `PROMPT_INJECTION_DETECTED`, outil `devops_check` | C |
 | 1.2 | 21/12/2026 | Validation humaine : réponse 202 `needs_approval`, route `/approvals/{request_id}`, erreurs `APPROVAL_*` | C |
+| 1.3 | 28/12/2026 | Nouvelle raison de validation `unsafe_generated_code` (analyse du code généré avant envoi) | C |
+| 1.4 | 29/12/2026 | Clé d'API (`X-API-Key`, erreur `UNAUTHORIZED` 401), limite de débit (`RATE_LIMITED` 429), expiration des validations (`APPROVAL_EXPIRED` 410) | C |
+| 1.6 | 29/12/2026 | Route `GET /monitoring/summary` (supervision) ; table `llm_metrics` (mesures par appel, ajout seul) | C |
+| 1.7 | 29/12/2026 | Nouvelle raison de validation `vulnerable_generated_code` (analyse Bandit du code généré avant envoi) | C |
+| 1.5 | 29/12/2026 | Option `TEST_REPAIR_ROUNDS` (exécution des tests générés dans le bac à sable, désactivée par défaut) ; image `slm-sandbox:3` | C |
 ## 13. Validation
 
 | Personne | Rôle | OK (date) |
