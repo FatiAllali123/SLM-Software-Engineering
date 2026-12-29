@@ -28,6 +28,7 @@ Pour l'analyse et la revue, les problèmes détectés et le verdict viennent de 
 - Débogage : mêmes tests de départ pour F et R, pris parmi les tests de `v2_test.json` qui échouent sur le code correct. Seul le code placé dans le prompt est réduit ; les tests s'exécutent contre le code complet. 2 tours au maximum.
 - Mode single-agent, Run 1 en bf16, température 0, mêmes prompts, une seule session.
 - Nouveau script séparé (`agents/evaluate_e2.py`) : aucun fichier surveillé n'est modifié.
+-Débogage : les copies du code visé sont retirées des tests de départ, dans les deux conditions
 
 ## 5. Mesures
 Tokens d'entrée et de sortie, latence, qualité.
