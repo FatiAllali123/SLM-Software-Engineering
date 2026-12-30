@@ -428,17 +428,4 @@ La fonction renvoie :
 Pour `/analyze` et `/devops`, un seul agent intervient dans les deux cas. Ce champ a servi à comparer les deux
 approches sur les mêmes tâches (question de recherche Q3).
 
-## 12. Journal des changements
 
-| Version | Date | Changement |
-|---|---|---|
-| 1.0 | 18/11/2026 | Première version |
-| 1.1 | 18/12/2026 | Route `/devops`, erreur `PROMPT_INJECTION_DETECTED` |
-| 1.2 | 21/12/2026 | Validation humaine : réponse 202, route `/approvals`, erreurs `APPROVAL_*` |
-| 1.3 | 28/12/2026 | Raison `unsafe_generated_code` |
-| 1.4 | 29/12/2026 | Clé d'API, limite de débit, expiration des validations |
-| 1.5 | 29/12/2026 | Correction automatique des tests (`TEST_REPAIR_ROUNDS`) |
-| 1.6 | 29/12/2026 | Route `/monitoring/summary` |
-| 1.7 | 29/12/2026 | Raison `vulnerable_generated_code` |
-
-Le 30/12/2026, ce document a été relu et simplifié pour décrire l'état final du code. L'API n'a pas changé.
