@@ -1,4 +1,5 @@
-pydantic
-langgraph
-pytest
-mcp
+# Mêmes versions que agents/requirements.txt (celles de la machine de développement).
+pydantic==2.14.4
+langgraph==0.2.76
+pytest==9.2.0
+mcp==1.30.0

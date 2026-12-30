@@ -22,6 +22,7 @@ cp .env.example .env
 |---|---|---|
 | `VITE_API_URL` | Adresse du backend FastAPI | `http://localhost:8000` |
 | `VITE_DEMO` | `true` pour utiliser des données d'exemple sans backend | `false` |
+| `API_KEY` | Clé d'API, seulement si le backend a la variable `API_KEY`. **Sans préfixe `VITE_`** : le serveur de développement l'ajoute lui-même aux requêtes, elle n'est jamais envoyée au navigateur. | (vide) |
 
 ## Lancement
 

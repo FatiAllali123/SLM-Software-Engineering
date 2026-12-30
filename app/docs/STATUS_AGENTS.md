@@ -75,6 +75,9 @@ La mesure finale sur les 20 fonctions « test » a été faite le 21 décembre, 
 - **Mesure :** un test est jugé sur le **score de détection** (part des 3 bugs détectés, 0 s'il échoue sur le code correct). Le nombre de tests qui passent seul ne mesure pas la qualité : un test avec une seule assertion passe mais détecte peu. Intervalles de confiance à 95 % (Wilson) et test des signes pour comparer deux modes.
 - **Pré-enregistrement :** [PREREGISTRATION_AGENTS_V2.md](PREREGISTRATION_AGENTS_V2.md), écrit avant le run « guided », avec deux amendements datés écrits après avoir vu les résultats (l'historique Git en fait foi).
 
+-E2 (contexte complet contre réduit). Sur 20 fonctions, le contexte réduit (signatures seules) économise 10 à 41 % des tokens d'entrée. Il dégrade nettement l'analyse (0,90 à 0,33) et la documentation (0,60 à 0,10). Il n'est retenu que pour la revue (0,38 à 0,30, p = 0,51), où la qualité est faible dans les deux cas. Pour le débogage, le gain est trop faible (-10 %).
+Limites : notation faite par un assistant IA et non manuellement (écart au protocole), pas entièrement en aveugle ; petit échantillon de fonctions courtes ; une seule exécution. L'absence de différence significative ne prouve pas l'équivalence.
+
 ## 5. Résultats
 
 ### 5.1 Q3 (v1) : un agent ou plusieurs ?

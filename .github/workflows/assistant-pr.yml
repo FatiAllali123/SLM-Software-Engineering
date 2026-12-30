@@ -1,0 +1,61 @@
+# Assistant de pull request : analyse DÉTERMINISTE (sans modèle, sans exécuter le code de la pull request)
+# des fichiers modifiés : règles DevOps de l'agent, analyse statique Python, secrets, aide au déploiement.
+# Le résumé apparaît dans le résumé du job et, pour les pull requests du même dépôt, dans un commentaire.
+# Les tests sont lancés par le workflow « CI » (ci.yml). Voir docs/securite.md, section 3.6 bis.
+name: Assistant de pull request
+
+# `pull_request` (jamais `pull_request_target`) : le code d'une pull request venue d'un fork n'a accès à aucun secret.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+# Moindres droits : lire le dépôt, et écrire seulement le commentaire de la pull request.
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: assistant-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Analyse de la pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.11"
+
+      # Aucune dépendance à installer : le script n'utilise que la bibliothèque standard de Python.
+      # Les valeurs viennent de l'environnement, jamais collées dans la commande (contre l'injection de commande).
+      - name: Analyser les fichiers modifiés
+        id: analysis
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python -m Backend.ci.pr_assistant --base "$BASE_SHA" --head "$HEAD_SHA" --output pr_summary.md --fail-on none
+          cat pr_summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Le commentaire n'est publié que pour les pull requests du même dépôt (le jeton d'un fork est en lecture seule).
+      - name: Publier ou mettre à jour le commentaire
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_REPO: ${{ github.repository }}
+        run: gh pr comment "$PR_NUMBER" --body-file pr_summary.md --edit-last --create-if-none
+
+      # Les problèmes graves (secret, règle DevOps grave) font échouer le job APRÈS la publication du résumé.
+      - name: Échouer s'il y a un problème grave
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python -m Backend.ci.pr_assistant --base "$BASE_SHA" --head "$HEAD_SHA" --output /dev/null --fail-on high

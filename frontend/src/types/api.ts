@@ -23,6 +23,9 @@ export type KnownErrorCode =
   | 'SANDBOX_ERROR'
   | 'MODEL_ERROR'
   | 'INTERNAL_ERROR'
+  | 'UNAUTHORIZED'
+  | 'RATE_LIMITED'
+  | 'APPROVAL_EXPIRED'
   | 'APPROVAL_NOT_FOUND'
   | 'APPROVAL_ALREADY_DECIDED'
   // Code local, jamais renvoyé par l'API : utilisé quand le backend est injoignable.

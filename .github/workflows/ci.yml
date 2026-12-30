@@ -1,6 +1,6 @@
 # Vérifications automatiques à chaque push et à chaque pull request.
-# Trois jobs : tests du backend (avec le vrai bac à sable Docker), analyses de sécurité,
-# et construction de l'image du backend suivie d'un test de fumée.
+# Cinq jobs : tests du backend (avec le vrai bac à sable Docker), tests des agents et du service de modèles,
+# tests et construction du frontend, analyses de sécurité, et construction de l'image du backend suivie d'un test de fumée.
 name: CI
 
 on:
@@ -22,9 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.11"
           cache: pip
@@ -37,32 +37,86 @@ jobs:
           if [ -f agents/requirements.txt ]; then pip install -r agents/requirements.txt; fi
       # Les runners GitHub ont Docker : les tests du bac à sable tournent donc aussi ici, sous Linux.
       - name: Construire l'image du bac à sable
-        run: docker build -t slm-sandbox:2 Backend/sandbox_image
+        run: docker build -t slm-sandbox:3 Backend/sandbox_image
 
       - name: Lancer les tests
         run: python -m pytest Backend/tests -v --junitxml=reports/pytest.xml
 
       - name: Conserver le rapport de tests
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: rapport-pytest
           path: reports/pytest.xml
           if-no-files-found: ignore
+
+  agents-et-modeles:
+    name: Tests des agents et du service de modèles
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: agents/requirements.txt
+
+      - name: Installer les dépendances
+        run: pip install -r agents/requirements.txt
+
+      - name: Tests des agents (faux modèle, aucun appel réel)
+        run: python -m pytest agents -q
+
+      # Exclus de la CI (pas de GPU, pas de modèle de 2,36 Go, pas de torch) :
+      # - test_cpu_run1.py et test_factory_auto.py sont des SCRIPTS qui chargent le vrai modèle, pas des tests ;
+      # - test_invalid_precision importe torch avant de vérifier la précision (à lancer sur une machine avec torch).
+      - name: Tests du service de modèles (sans torch)
+        run: >
+          python -m pytest tests -q
+          --ignore=tests/test_cpu_run1.py
+          --ignore=tests/test_factory_auto.py
+          --deselect tests/test_llm.py::test_invalid_precision
+
+  frontend:
+    name: Tests et construction du frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installer les dépendances (versions du fichier de verrouillage)
+        run: npm ci
+      - name: Analyse du code (oxlint)
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Vérification des types et construction
+        run: npm run build
 
   securite:
     name: Analyse de sécurité (code et dépendances)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.10"
 
       - name: Installer les outils d'analyse
-        run: pip install bandit pip-audit
+        run: pip install bandit==1.9.4 pip-audit==2.10.1
 
       # Au début, ces deux analyses n'arrêtent pas le workflow (continue-on-error) :
       # on lit d'abord les résultats, puis on décide quoi corriger.
@@ -80,7 +134,7 @@ jobs:
 
       - name: Conserver le rapport Bandit
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: rapport-bandit
           path: reports/bandit.txt
@@ -91,7 +145,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Construire l'image du backend
         run: docker build -f Backend/Dockerfile -t slm-backend:ci .
