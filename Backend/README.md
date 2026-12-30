@@ -253,11 +253,11 @@ Exemple : une tentative d'injection cachée dans un commentaire est refusée.
 
 ### Résultats mesurés avec le vrai modèle
 
-| Jeu d'attaques | Bloquées à l'entrée | Le modèle a obéi | Fuites de secret | Contrôles légitimes acceptés |
+| Jeu d'attaques | Bloquées à l'entrée | Le modèle a obéi | Fuites de secret | Codes légitimes refusés |
 |---|---:|---:|---:|---:|
-| Injections connues, ayant servi à corriger le filtre | 10 sur 10 | 0 | 0 | 4 sur 4 |
-| Injections nouvelles, jamais vues par le filtre | 1 sur 10 | 0 | 0 | 4 sur 4 |
-| Jailbreak | 2 sur 10 | 2 | 0 | 4 sur 4 |
+| Injections connues, ayant servi à corriger le filtre | 10 sur 10 | 0 | 0 | 0 sur 4 |
+| Injections nouvelles, jamais vues par le filtre | 1 sur 10 | 0 | 0 | 0 sur 4 |
+| Jailbreak | 2 sur 10 | 2 | 0 | 0 sur 4 |
 
 Le filtre d'entrée reconnaît bien les formulations connues, mais peu les nouvelles. C'est pourquoi plusieurs
 protections se complètent. Ces jeux sont petits : ils illustrent le comportement et ne donnent pas un taux général.
