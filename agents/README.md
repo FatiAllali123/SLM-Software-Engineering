@@ -24,10 +24,13 @@ L'analyse statique (`ast`) est la source des problèmes signalés : le LLM n'éc
 
 ### Intégration MCP
 
-Le module expose un **serveur MCP** (`mcp_server.py`) avec deux outils en lecture seule :
+Le module expose un **serveur MCP** (`mcp_server.py`) avec neuf outils, tous en lecture seule (aucun outil d'écriture, d'exécution ni de `git push`) :
 
-- `read_file` : lit un fichier du projet (fichiers sensibles exclus, secrets masqués).
-- `list_files` : liste les fichiers d'un dossier.
+- `read_file`, `list_files` : lisent le projet (fichiers sensibles exclus, secrets masqués).
+- `git_log`, `changed_files`, `search_documentation` (`repo_info.py`) : historique Git, fichiers modifiés par rapport à une branche, recherche dans la documentation. Les textes libres passent par `mask_free_text`.
+- `test_inventory`, `db_schema` (SQLite), `devops_check`, `issues` (`dev_tools.py`) : liste des tests, schéma d'une base, contrôle DevOps d'un fichier, tickets ouverts (**désactivé par défaut**, variable `AGENT_MCP_ISSUES_REPO`, jamais essayé sur un vrai dépôt).
+
+Limite : MCP ne couvre que le dépôt local (pas de dépôt distant, de suivi d'incidents réel ni d'infrastructure).
 
 Un **client MCP** (`mcp_client.py`) permet d'appeler ces outils. `analyze_repository()` (`repo_analyzer.py`) analyse un dépôt entier : chaque fichier passe par le même pipeline que le reste (filtres de sécurité compris), et un fichier refusé est listé dans `errors` sans arrêter l'analyse.
 
@@ -48,7 +51,7 @@ python -m pytest agents/ -v
 ruff check agents/
 ```
 
-**Résultat attendu (21 décembre 2026) :** 330 tests passent, 1 est ignoré (liens symboliques sous Windows), Ruff sans erreur. La suite prend environ 2 à 3 minutes. Même résultat sous Python 3.10.11 (Fati) et en CI (Python 3.11).
+**Résultat attendu (30 décembre 2026, arbre fusionné avec `main`) :** 401 tests passent et 2 sont ignorés sous Windows (403 passent et 1 est ignoré sous Linux), Ruff sans erreur. La suite prend environ 2 à 4 minutes. Les chiffres plus anciens (330 le 21 décembre) correspondent à des versions antérieures.
 
 ## Utilisation
 
@@ -127,6 +130,12 @@ print(result)
 | `provenance.py` | Empreintes du code mesuré. `python -m agents.provenance app/docs/data/v2_test.json` dit si le code a changé depuis la mesure. |
 | `evaluate_v2.py` | Jeu v2 (`eval_set_v2.py`) : 30 fonctions, 3 bugs chacune, séparé en « dev » (réglage) et « test » (une seule fois). Score de détection, intervalles de confiance, comparaison par paires, bras de contrôle « squelette + correction ». |
 | `compare_runs.py` | Compare deux exécutions (par exemple prompt `standard` contre `guided`). |
+| `evaluate_e2.py` | E2 de A : contexte complet contre réduit pour les quatre agents, avec score de qualité. Résultats : `app/docs/data/e2/`. |
+| `evaluate_context.py` | Vérification des tokens, de la latence et des noms inventés, contexte complet contre réduit (analyse, revue, documentation). |
+| `evaluate_bug_detection.py` | Précision, rappel et F1 de la détection de bugs sur 40 codes (résultat nul, `app/docs/data/bug_detection.md`). |
+| `results_analysis.py` | Couverture et taux d'échec des tests générés, à partir des fichiers de résultats « test ». |
+| `maintainability.py` | Maintenabilité et dette technique (radon) sur tout le dépôt : `docs/resultats/maintenabilite.md`. |
+| `advanced_tests.py` | Génère des tests de régression, d'intégration et d'API : `python -m agents.advanced_tests calc.py --output test_calc.py`. Testé avec un modèle factice seulement, sans bac à sable. |
 
 Toutes les mesures se lancent sur Kaggle avec le vrai modèle (GPU). Avant chaque mesure, le modèle doit redonner les réponses de référence de A (7 prompts rejoués dans nos notebooks ; A a validé 10/10 sur les 10 prompts du protocole, sans message système). Le protocole est dans [`app/docs/PREREGISTRATION_AGENTS_V2.md`](../app/docs/PREREGISTRATION_AGENTS_V2.md).
 
@@ -182,5 +191,7 @@ Le workflow GitHub Actions (`.github/workflows/agents-ci.yml`, Python 3.11) inst
 
 - Ruff (linting) ;
 - Pytest.
+
+**Revue automatique des pull requests :** assurée par le backend (`Backend/ci/pr_assistant.py`, `.github/workflows/assistant-pr.yml`), qui appelle `run_devops_checks`, `deployment_readiness`, `run_static_checks`, `function_metrics` et `deployment_assistance` de ce module : ne pas changer leurs noms ni leurs formats sans prévenir Fati.
 
 **Statut :** coche verte sur GitHub.

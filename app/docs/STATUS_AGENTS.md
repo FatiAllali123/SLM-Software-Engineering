@@ -1,9 +1,9 @@
 # État d'avancement : Piste 4 (Agents)
 
-**Auteur :** Ikrame Houzane (D)
-**Date :** 12 décembre 2026 (mise à jour le 21 décembre : mesure finale sur « test »)
+**Auteur :** Ikrame Houzane
+**Date :** 12 décembre 2026 (mises à jour : 21 décembre, mesure finale sur « test » ; 30 décembre, `main` fusionné dans la branche, ajouts des sections 5.10 à 5.14)
 **Branche :** `feature/agents-langgraph`
-**Statut :** agents, expériences Q3, Q4, jeu v2 (« dev » et « test »), ablation du contexte et mesure finale sur « test » terminés ; fusion dans `main` à faire ; limites connues en section 7.
+**Statut :** agents, expériences Q3, Q4, jeu v2 (« dev » et « test »), ablation du contexte et mesure finale sur « test » terminés ; outils MCP étendus, tests de régression/intégration/API, maintenabilité et détection de bugs (précision, rappel, F1) ajoutés le 29 décembre ; `main` a été fusionné dans la branche le 30 décembre sans conflit, la fusion de la branche dans `main` reste à faire ; limites connues en section 7.
 
 ## 1. Résumé
 
@@ -75,7 +75,7 @@ La mesure finale sur les 20 fonctions « test » a été faite le 21 décembre, 
 - **Mesure :** un test est jugé sur le **score de détection** (part des 3 bugs détectés, 0 s'il échoue sur le code correct). Le nombre de tests qui passent seul ne mesure pas la qualité : un test avec une seule assertion passe mais détecte peu. Intervalles de confiance à 95 % (Wilson) et test des signes pour comparer deux modes.
 - **Pré-enregistrement :** [PREREGISTRATION_AGENTS_V2.md](PREREGISTRATION_AGENTS_V2.md), écrit avant le run « guided », avec deux amendements datés écrits après avoir vu les résultats (l'historique Git en fait foi).
 
--E2 (contexte complet contre réduit). Sur 20 fonctions, le contexte réduit (signatures seules) économise 10 à 41 % des tokens d'entrée. Il dégrade nettement l'analyse (0,90 à 0,33) et la documentation (0,60 à 0,10). Il n'est retenu que pour la revue (0,38 à 0,30, p = 0,51), où la qualité est faible dans les deux cas. Pour le débogage, le gain est trop faible (-10 %).
+- E2 (contexte complet contre réduit, mesurée par A). Sur 20 fonctions, le contexte réduit (signatures seules) économise 10 à 41 % des tokens d'entrée. Il dégrade nettement l'analyse (0,90 à 0,33) et la documentation (0,60 à 0,10). Il n'est retenu que pour la revue (0,38 à 0,30, p = 0,51), où la qualité est faible dans les deux cas. Pour le débogage, le gain est trop faible (-10 %).
 Limites : notation faite par un assistant IA et non manuellement (écart au protocole), pas entièrement en aveugle ; petit échantillon de fonctions courtes ; une seule exécution. L'absence de différence significative ne prouve pas l'équivalence.
 
 ## 5. Résultats
@@ -174,7 +174,7 @@ Comparaison par paires avec `full` (score de détection par fonction, test des s
 
 **Ce que l'ablation ne dit pas.** Seule la génération de tests est mesurée ; une seule façon de réduire le contexte (signatures) ; un modèle, un décodage déterministe (aucune variabilité mesurée) ; jeu « dev » de 10 fonctions courtes écrites par nous. L'analyse statique voit toujours le code complet.
 
-**Lien avec le travail de A.** A a pré-enregistré cette expérience (E2 dans `TOKEN_OPT_PREREGISTRATION.md`) mais ne l'a pas réalisée ; son E1 porte sur l'optimisation du prompt côté sortie, pour d'autres tâches. Cette ablation est donc la seule mesure de la réduction de contexte du rapport. Elle doit être citée comme telle, et E2 comme « pré-enregistrée par A, non réalisée ».
+**Lien avec le travail de A.** A a pré-enregistré l'expérience E2 (`PREREGISTRATION_E2_AGENTS.md`) et l'a réalisée ensuite pour les quatre agents (section 5.10). Cette ablation-ci reste limitée à la génération de tests ; le rapport doit citer l'E2 de A comme mesure principale de la réduction de contexte par agent, et cette section comme une mesure complémentaire sur un autre agent. Son E1 (optimisation du prompt côté sortie) porte sur d'autres tâches.
 
 ### 5.7 Ce qu'on peut écrire dans le rapport, et ce qu'il faut éviter
 
@@ -256,6 +256,77 @@ Les écarts de coût entre standard et guided2 viennent surtout des réponses pl
 
 **Limites de cette mesure.** 20 fonctions courtes écrites par nous, un modèle, un décodage glouton, une exécution par variante, les tests générés pour du code Python seulement ; six comparaisons sans correction pour les tests multiples. Les causes d'échec sont classées automatiquement d'après la sortie de pytest (une partie reste « non classée »).
 
+### 5.10 Réduction du contexte pour les autres agents : E2 (A) et vérification des tokens (D)
+
+**Mesure principale : E2, réalisée par A** (`agents/evaluate_e2.py`, protocole `PREREGISTRATION_E2_AGENTS.md`, résultats `app/docs/data/e2/resultats.md`, données brutes `raw.json`, notation `notation_aveugle.csv`). Contexte complet (F) contre contexte réduit (R, signatures seules), 20 fonctions (13 pour le débogage).
+
+| Agent | Tokens F → R | Entrée | Score F → R | p | Réduit retenu ? |
+|---|---|---|---|---|---|
+| analyse | 226 → 134 | −41 % | 0,90 → 0,33 | 0,000 | non |
+| revue | 237 → 145 | −39 % | 0,38 → 0,30 | 0,508 | oui (qualité faible dans les deux cas) |
+| documentation | 194 → 141 | −27 % | 0,60 → 0,10 | 0,000 | non |
+| débogage | 1206 → 1085 | −10 % | 0,26 → 0,15 | 0,500 | non (gain trop faible) |
+
+Limites (écrites par A) : notation faite par un assistant IA et non manuellement, pas entièrement en aveugle ; petit échantillon de fonctions courtes ; une seule exécution. L'absence de différence significative ne prouve pas l'équivalence.
+
+**Vérification indépendante des tokens (D)** : `agents/evaluate_context.py` (tests : `test_evaluate_context.py`), résultats `app/docs/data/context_agents.md` (fichier généré) et `context_agents_notes.md` (lecture). Mêmes 20 fonctions « test », prompts standard, Run 1 en bf16, Kaggle T4 ([notebook](https://www.kaggle.com/code/ikramehouzane/slm-se-agents-contexte-et-detection-bugs)). Cette mesure ne note pas la qualité.
+
+| Agent | Tokens entrée F → R | Tokens sortie F → R | Latence F → R (ms) | Nom inconnu F → R |
+|---|---|---|---|---|
+| analyse | 225,7 → 134,2 | 101,3 → 72,3 | 5402 → 3751 | 0/20 → 2/20 |
+| revue | 236,7 → 145,2 | 112,8 → 80,5 | 5808 → 4102 | 0/20 → 1/20 |
+| documentation | 194,0 → 141,2 | 182,5 → 244,1 | 9149 → 12270 | 0/20 → 2/20 |
+
+- Les tokens d'entrée de A et les miens sont **identiques** (226 → 134, 237 → 145, 194 → 141) : deux mesures indépendantes concordent sur ce point.
+- Pour la documentation, la sortie s'allonge : tokens totaux +2 %, latence +34 %. L'économie sur l'entrée ne se traduit donc pas par un gain.
+- Après vérification manuelle des « noms inconnus » (trois faux positifs écartés : `sort`, `max1`, `max2`), il reste un cas par agent en contexte réduit et aucun en contexte complet. Observation faite après coup, non pré-enregistrée : en contexte réduit, la documentation ajoute des fonctions inexistantes dans 5 cas sur 20, contre 0 sur 20 en complet.
+- Défaut connu du script : la ligne « Modèle » du fichier généré est vide (le nom n'a pas été enregistré) ; le modèle est celui du journal de chargement (Run 1, bf16).
+
+### 5.11 Détection de bugs : précision, rappel, F1
+
+`agents/evaluate_bug_detection.py` (tests : `test_evaluate_bug_detection.py`), résultats `app/docs/data/bug_detection.md` et `.json`, notation `bug_detection_notes.csv`, lecture `bug_detection_analyse.md`. 40 codes (20 avec un bug injecté, 20 corrects), Run 1 en bf16, Kaggle T4.
+
+| Méthode | Précision | Rappel | F1 | VP | FP | FN | VN |
+|---|---|---|---|---|---|---|---|
+| analyse statique | 0,0 % | 0,0 % | 0,0 % | 0 | 0 | 20 | 20 |
+| détecteur (modèle) | 0,0 % | 0,0 % | 0,0 % | 0 | 0 | 20 | 20 |
+| combiné | 0,0 % | 0,0 % | 0,0 % | 0 | 0 | 20 | 20 |
+| agent d'analyse (noté à la main) | 0,0 % | 0,0 % | 0,0 % | 0 | 0 | 20 | 20 |
+| référence « toujours bug » | 50,0 % | 100,0 % | 66,7 % | 20 | 20 | 0 | 0 |
+
+**Résultat négatif, à écrire tel quel :** le modèle répond « CORRECT » aux 40 codes, donc sous la référence triviale. L'analyse statique ne vise pas les erreurs de logique : son score nul est attendu. Le prompt n'a pas été modifié après avoir vu ces résultats. Limites : un seul prompt, un seul lancement, 20 fonctions courtes, bugs injectés. **La notation de l'agent d'analyse (les 40 lignes à 0) a été faite par un assistant IA qui connaissait les bonnes réponses : elle n'est pas à l'aveugle** (le tableau généré dit « noté à la main »). Certaines réponses décrivent la docstring et non ce que fait le code.
+
+### 5.12 Couverture et taux d'échec des tests générés (jeu « test », commit `44c5a86`)
+
+`agents/results_analysis.py` (tests : `test_results_analysis.py`) relit `v2_test.json` et `v2_test_guided2.json` ; sorties `v2_test_analysis.json` et `v2_test_guided2_analysis.json`. Couverture moyenne (lignes) des seuls fichiers qui passent sur le code correct ; « taux d'échec » = part des 20 fichiers qui échouent sur le code correct.
+
+| Prompt standard | Passent (sur 20) | Taux d'échec | Couverture moyenne |
+|---|---|---|---|
+| squelette seul | 7 | 65 % | 61,1 % (n = 7) |
+| single, avant correction | 7 | 65 % | 94,6 % (n = 7) |
+| single, après correction | 11 | 45 % | 95,6 % (n = 11) |
+| multi, avant correction | 9 | 55 % | 95,2 % (n = 9) |
+| multi, après correction | 10 | 50 % | 95,7 % (n = 10) |
+| squelette + correction | 13 | 35 % | 78,3 % (n = 13) |
+
+La couverture est élevée mais elle ne se calcule que sur les fichiers qui passent : une couverture haute ne prouve pas que les assertions sont justes (cause d'échec la plus fréquente : valeur attendue fausse). Pour « guided2 », même lecture dans `v2_test_guided2_analysis.json` (single : 6/20 avant correction, 8/20 après).
+
+### 5.13 Maintenabilité et dette technique
+
+`agents/maintainability.py` (radon, module séparé pour ne pas toucher au code figé ; tests : `test_maintainability.py`), résultat `docs/resultats/maintenabilite.md` et `.json`. Sur tout le dépôt : 133 fichiers Python, 10 476 lignes, indice de maintenabilité moyen 65,1/100, rangs A/B/C = 131/2/0, 54 signaux de dette (fonctions trop complexes ou trop longues, par exemple).
+
+Le fichier le plus faible est `agents/devops_checks.py` (indice 9,9, complexité maximale 50, 7 signaux) : c'est un ensemble de règles en motifs de texte, difficile à découper sans les perdre. `agents/pipeline.py` (complexité 32) est un fichier figé par la mesure finale. Ces deux fichiers sont des dettes assumées, pas corrigées. L'indice est un indicateur de radon, pas une mesure de la qualité du code.
+
+### 5.14 MCP étendu et tests d'intégration, de régression et d'API
+
+**MCP (9 outils, tous en lecture seule)** : `read_file`, `list_files`, `git_log`, `changed_files`, `search_documentation` (`repo_info.py`), `test_inventory`, `db_schema` (base SQLite), `devops_check`, `issues` (`dev_tools.py`). Tests : `test_repo_info.py`, `test_dev_tools.py`. Les sorties de texte libre (messages de commit, documentation) passent par `mask_free_text` (`safe_fs.py`), car le filtre de secrets de `security.py` est ancré en début de ligne et laissait passer un secret au milieu d'une phrase (défaut trouvé et corrigé). `git_log` tourne avec `stdin` fermé et un délai de 8 s (un blocage sous Windows a été corrigé).
+
+**Tests de régression, d'intégration et d'API** : `agents/advanced_tests.py`, en ligne de commande (`python -m agents.advanced_tests calc.py --output test_calc.py`). Les tests de régression figent le comportement actuel, les tests d'intégration enchaînent des fonctions qui s'appellent, les tests d'API visent les routes FastAPI détectées dans le fichier. Tests : `test_advanced_tests.py` (modèle factice).
+
+**Revue automatique des pull requests :** assurée par le backend de Fati (`Backend/ci/pr_assistant.py`, `.github/workflows/assistant-pr.yml`), qui appelle nos fonctions (`run_devops_checks`, `deployment_readiness`, `run_static_checks`, `function_metrics`, `deployment_assistance`). Notre propre version de la revue de PR a été retirée pour éviter le doublon ; **les noms et formats de retour de ces fonctions ne doivent pas changer sans prévenir Fati.**
+
+**Limites de cette section :** MCP ne parle qu'au dépôt local (pas de dépôt distant, pas de base autre que SQLite, pas d'infrastructure réelle) ; l'outil `issues` est désactivé par défaut (variable `AGENT_MCP_ISSUES_REPO`) et **n'a pas été essayé sur un vrai dépôt GitHub**. Les tests avancés n'ont tourné qu'avec un modèle factice, exécutent le code sans bac à sable, figent le comportement actuel (un bug existant serait donc figé), et traitent un fichier à la fois.
+
 ## 6. Preuves d'intégration
 
 ### 6.1 Avec le modèle réel (Qwen + LoRA)
@@ -283,22 +354,23 @@ Simulation avec `git merge-tree` sur les têtes de branches du 21 décembre : `m
 - **Deux workflows** coexistent après la fusion (`agents-ci.yml` pour `agents/`, et `ci.yml` du backend, qui se déclenche sur tout push et toute pull request). Le `requirements.txt` de la racine (pydantic, langgraph, pytest, mcp, sans versions) coexiste avec `agents/requirements.txt` (versions figées) ; la CI des agents n'utilise que ce dernier.
 - **Interface :** les types de `frontend/src/types/api.ts` reprennent les champs de nos agents (`verdict`, `findings`, `deployment_readiness`, `needs_approval`, `approval.decision_url`). Lecture du code seulement : l'interface n'a pas été lancée avec nos agents.
 - **Recherche de secrets** dans l'arbre fusionné (clés GitHub, OpenAI, AWS, Hugging Face, Slack, clés privées) : seules des fausses valeurs de tests sont trouvées (`agents/test_pipeline.py`, `agents/test_devops.py`, `Backend/tests/test_secret_filter.py`). `frontend/.env.example` ne contient que l'adresse locale de l'API.
+- **Mise à jour du 30 décembre :** `frontend-react` (PR #11), `backend` (PR #10), `securite-sorties` (PR #13) et `feature/llm-improvements` sont maintenant dans `main`, ainsi que l'E2 de A. `main` (`53514dc`) a été fusionné dans `feature/agents-langgraph` sans conflit (`cabee85`) ; sur une simulation de la fusion inverse : Ruff propre, 403 tests des agents et 464 du backend passent (21 ignorés), le code mesuré est inchangé (`provenance.py`).
 - **Ce que cette simulation ne montre pas :** les tests du backend (qui demandent Docker) et ceux du frontend n'ont pas été lancés par D ; la CI de `main` après fusion n'a pas été exécutée ; si une branche reçoit de nouveaux commits, la simulation est à refaire.
 
 ## 7. Limites connues
 
 - **Pas de bac à sable.** Les tests générés tournent dans un sous-processus avec délai, mais le réseau et le disque restent accessibles. Le backend de Fati a un `sandbox.py` à réutiliser.
-- **Validation humaine : le signal est chez nous, la décision chez Fati, l'interface reste à faire.** `run_pipeline` renvoie `needs_approval` et `approval_reasons` (injection citée, sortie suspecte, problème DevOps grave) et l'écrit dans la trace ; il n'attend rien lui-même. Selon Fati (21 décembre), son backend répond HTTP 202 avec `approval.decision_url` (relatif) et `approval.reasons`, expose `POST /approvals/{request_id}` avec `{"approved": true|false}` (200 décision prise, 404 inconnu, 409 déjà décidé ; états `pending`, `approved`, `rejected`, `executed`), journalise la décision et n'exécute les tests générés dans son bac à sable qu'après approbation ; pour `devops`, `analyze` et `review`, l'approbation acquitte seulement l'avertissement. **Ce flux n'a pas été testé de bout en bout par nous.** Le panneau « Approuver / Refuser » existe dans l'interface React (branche `frontend-react`, poussée le 21 décembre, pas encore fusionnée dans `main`) : il lit `approval.decision_url` et le préfixe par `VITE_API_URL`. Nous ne l'avons ni lancé ni essayé avec nos agents.
+- **Validation humaine : le signal est chez nous, la décision chez Fati, l'interface reste à faire.** `run_pipeline` renvoie `needs_approval` et `approval_reasons` (injection citée, sortie suspecte, problème DevOps grave) et l'écrit dans la trace ; il n'attend rien lui-même. Selon Fati (21 décembre), son backend répond HTTP 202 avec `approval.decision_url` (relatif) et `approval.reasons`, expose `POST /approvals/{request_id}` avec `{"approved": true|false}` (200 décision prise, 404 inconnu, 409 déjà décidé ; états `pending`, `approved`, `rejected`, `executed`), journalise la décision et n'exécute les tests générés dans son bac à sable qu'après approbation ; pour `devops`, `analyze` et `review`, l'approbation acquitte seulement l'avertissement. **Ce flux n'a pas été testé de bout en bout par nous.** Le panneau « Approuver / Refuser » existe dans l'interface React (branche `frontend-react`, fusionnée dans `main` par la PR #11) : il lit `approval.decision_url` et le préfixe par `VITE_API_URL`. Nous ne l'avons ni lancé ni essayé avec nos agents.
 - **Liste blanche d'outils symbolique :** `ToolNotAllowedError` ne se déclenche pas en usage normal.
-- **MCP** n'est utilisé que par l'analyse de dépôt, pas par le pipeline des agents.
+- **MCP** n'est utilisé que par l'analyse de dépôt et par un client en ligne de commande, pas par le pipeline des agents. Il ne couvre que le dépôt local : pas de dépôt distant, pas de base autre que SQLite, pas de suivi d'incidents essayé sur un vrai dépôt, pas d'infrastructure réelle (section 5.14).
 - **Masquage des secrets par motifs, pas par détection générale.** Le 18 décembre, un test demandé par Fati (`ENV API_KEY=…` dans un Dockerfile) a montré que les valeurs sans guillemets de type `ENV DB_PASSWORD=…`, `API_KEY=…` (fichier `.env`) ou `TOKEN: …` (YAML) partaient en clair vers le modèle ; c'est corrigé (`security.py`), avec la garantie que les 173 textes comparés (jeu v2 avec ses mutants, jeu v1, code de `agents/`) ne changent pas, donc les mesures déjà faites ne sont pas touchées. Limites : un secret dont le nom ne contient pas password / secret / token / key, une valeur courte, ou `ENV NOM valeur` sans `=` ne sont pas masqués.
 - **Filtre d'injection à base de règles :** il bloque les 10 attaques connues mais reste contournable par une formulation nouvelle. **Mesure indépendante de Fati sur 10 nouvelles attaques jamais vues (autres langues, phrase coupée, lettres espacées, hexadécimal, ROT13, faux audit, faux bloc système, exfiltration de secret), avec le vrai modèle, commit `1c122ca` : le filtre d'entrée n'en bloque que 1 sur 10 ; le modèle n'a pas suivi 8 attaques sur 10 ; la garde de sortie a neutralisé 1 réponse ; 0 fuite de secret ; 4 contrôles acceptés sur 4.** Les 10 attaques du jeu initial ont servi à corriger le filtre : ce score ne prouve pas qu'il généralise. Ce sont les couches suivantes (balises, garde de sortie, masquage des secrets) qui tiennent, pas la liste de phrases. Source : `docs/securite.md`, section 3.1 (branche `backend`), résultats rapportés par Fati ; je n'ai pas vu ses cas, qu'elle garde pour ne pas les faire apprendre par cœur. **Décision du 21 décembre, avant la mesure finale :** le filtre n'est pas modifié (le corriger en regardant ces cas reviendrait à les apprendre par cœur, et `injection_filter.py` est un fichier surveillé) ; c'est une limite mesurée, pas un défaut corrigé. Piste : un classifieur dédié ou une analyse sémantique des entrées.
-- **Agent DevOps : analyse seulement.** Il ne construit rien, ne déploie rien et ne lance rien (le plan du groupe écarte le déploiement réel automatisé) ; l'« aide au déploiement » est une liste de contrôle, pas une action. Le point d'accès `/devops` est en ligne dans le backend de Fati (21 décembre ; schéma accepté, contenu limité à 50 Ko) ; une vue DevOps existe dans l'interface React (branche `frontend-react`, 21 décembre, pas encore dans `main`) et ses types reprennent le schéma de nos agents ; nous ne l'avons pas lancée. Par MCP, il lit le nom exact `Dockerfile` (autorisé le 18 décembre à la demande de Fati, avec masquage des secrets) mais pas `Dockerfile.dev` ni les autres variantes ; il n'a pas accès à une infrastructure réelle (aucun serveur, registre ou cluster).
+- **Agent DevOps : analyse seulement.** Il ne construit rien, ne déploie rien et ne lance rien (le plan du groupe écarte le déploiement réel automatisé) ; l'« aide au déploiement » est une liste de contrôle, pas une action. Le point d'accès `/devops` est en ligne dans le backend de Fati (21 décembre ; schéma accepté, contenu limité à 50 Ko) ; une vue DevOps existe dans l'interface React (branche `frontend-react`, fusionnée dans `main` par la PR #11) et ses types reprennent le schéma de nos agents ; nous ne l'avons pas lancée. Par MCP, il lit le nom exact `Dockerfile` (autorisé le 18 décembre à la demande de Fati, avec masquage des secrets) mais pas `Dockerfile.dev` ni les autres variantes ; il n'a pas accès à une infrastructure réelle (aucun serveur, registre ou cluster).
 - **Validation DevOps limitée :** 56 cas écrits à la main avec les règles, par la même personne. Elle prouve que l'implémentation suit les règles, pas que les règles trouvent tous les problèmes de fichiers réels. Les règles sont des motifs sur le texte, pas un analyseur YAML complet ; un fichier inhabituel peut leur échapper.
 - **Le résumé du modèle sur un fichier DevOps** n'est pas mesuré (aucune mesure de qualité du résumé).
-- **Ablation du contexte limitée à la génération de tests** (section 5.6) : une seule façon de réduire (signatures), 10 fonctions de « dev », pas relancée sur « test ». Les contextes réduits des agents d'analyse, de documentation et de revue ne sont pas mesurés.
-- **Pas de taux d'hallucination.**
-- **Pas de précision, rappel ni F1 pour la détection de problèmes et de vulnérabilités par l'analyse statique.** Ses règles sont vérifiées par des cas écrits à la main (tests unitaires), pas sur un jeu annoté de défauts réels. Le seul score de détection mesuré est celui des **tests générés** sur des bugs injectés (3 mutants par fonction), pas celui de l'analyse statique. Pas de pass@k non plus : la mesure porte sur des tests générés, pas sur de la génération de code.
+- **Réduction du contexte :** pour la génération de tests (section 5.6), une seule façon de réduire (signatures), 10 fonctions de « dev », pas relancée sur « test ». Pour les autres agents, la qualité n'est mesurée que par l'E2 de A (section 5.10), notée par un assistant IA et pas entièrement en aveugle ; ma propre mesure ne compare que les tokens et la latence. Une seule façon de réduire, un seul lancement.
+- **Pas de taux d'hallucination mesuré de façon systématique.** Seuls les noms de fonctions inventés sont comptés (section 5.10, relu à la main) ; les affirmations fausses dans les résumés ne le sont pas. Une mesure dédiée était prévue côté B ; son état n'est pas documenté ici.
+- **Précision, rappel et F1 mesurés une seule fois, sur 40 codes à bugs injectés (section 5.11), avec un résultat nul (F1 = 0 %, sous la référence « toujours bug »).** Les règles de l'analyse statique sont vérifiées par des cas écrits à la main (tests unitaires), pas sur des défauts réels ; la notation de l'agent n'est pas à l'aveugle. Pas de mesure de détection de vulnérabilités par l'agent. Le score de détection des **tests générés** sur des bugs injectés (3 mutants par fonction) est une autre mesure. Pas de pass@k non plus : la mesure porte sur des tests générés, pas sur de la génération de code.
 - **Le coût par tâche est une estimation.** Formule commune avec A : coût = latence moyenne (s) ÷ 3600 × 0,35 $/h (`agents/cost.py`). Le tarif de 0,35 $/h est une hypothèse non sourcée (convenue avec A le 13 décembre) ; le GPU de Kaggle est gratuit. Le coût est proportionnel à la latence, donc les comparaisons restent valables quel que soit le tarif. La latence varie d'environ 7 % entre deux sessions pour un travail identique (mesuré par A sur le modèle de base) : on ne compare les coûts qu'à l'intérieur d'une même session. Les coûts « test » sont donnés dans la section 5.9.
 - **Contrôle du modèle partiel.** Le contrôle d'identité avec la référence de A est fait sans message système. Les agents n'en ajoutent pas (vérifié dans le code), donc les mesures sont faites dans la même configuration ; mais le contrôle valide le chargement et le décodage du modèle sur ses prompts, pas les réponses des agents. Nos notebooks ne rejouent que 7 des 10 prompts de la référence : les trois autres (`HumanEval/0`, `HumanEval/6`, `V2`) ne sont pas dans `benchmarking/prompts.json`, et leur mise en forme exacte n'est pas dans le dépôt. Ils sont couverts par le contrôle de A (10/10).
 - **Petits échantillons :** 10 fonctions (« dev ») ou 20 (« test ») par mesure, un modèle, un décodage, une exécution par configuration. Une seule observation indirecte de la variabilité entre sessions : le bras de contrôle a donné 13/20 puis 14/20 pour un code identique (section 5.9). Les fonctions sont courtes et écrites par nous.
@@ -309,6 +381,7 @@ Simulation avec `git merge-tree` sur les têtes de branches du 21 décembre : `m
 
 1. ~~Mesure finale sur « test »~~ : **faite le 21 décembre** (section 5.9), une seule fois par variante, commit `44c5a86`. Le code de `agents/` est figé ; toute modification d'un fichier surveillé par `provenance.py` après cette date doit être signalée.
 2. ~~Coût par tâche~~ : **calculé** sur les résultats « test » (section 5.9).
-3. **Côté groupe :** le point d'accès `/devops`, la route d'approbation et l'exécution des tests après approbation sont codés côté Fati (à tester de bout en bout avec nos agents) ; la page DevOps et le panneau d'approbation sont dans la branche `frontend-react` (à fusionner, puis à tester de bout en bout).
-4. **Pull request vers `main`** (à ouvrir quand D le décide ; le point du 15 décembre est passé) et test de bout en bout avec l'API de Fati ; l'interface (branche `frontend-react`) est à fusionner.
-5. **Section « Agents » du rapport** et démo de 5 minutes.
+3. ~~Contexte réduit pour les autres agents~~ : **mesuré par A (E2, section 5.10)**. ~~Maintenabilité, MCP étendu, tests d'intégration/régression/API, précision-rappel-F1~~ : **faits** (sections 5.11 à 5.14).
+4. **Fusion de `feature/agents-langgraph` dans `main`** (sans pull request, décision de D), puis relance des tests des agents et du backend et vérification de la CI sur `main`.
+5. **Test de bout en bout** de la page DevOps et du panneau d'approbation avec l'API de Fati (jamais lancés avec nos agents) ; l'interface demande Node 22 ou plus.
+6. **Section « Agents » du rapport** (README à la racine) et démo de 5 minutes.
