@@ -168,7 +168,9 @@ Les deux routes `GET` ont leur propre format (section 5.2).
 }
 ```
 
-`verdict` : `approve`, `approve_with_comments` ou `request_changes`.
+`verdict` : `approve`, `approve_with_comments` ou `request_changes`. Il est calculé par des règles fixes, comme
+`findings` ; le modèle n'écrit que `summary`. `approve` veut dire « aucun problème détecté par ces règles », **pas** « le
+code est correct » : une erreur de logique n'est pas détectée.
 
 **Code Python invalide.** `/analyze` et `/review` répondent 200 et signalent l'erreur de syntaxe comme un problème
 grave. `/generate-tests` répond 400 (`INVALID_INPUT`), car il est impossible de tester ce code.

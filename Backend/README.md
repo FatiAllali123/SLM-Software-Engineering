@@ -101,6 +101,8 @@ les agents : il va directement dans le bac à sable, et sa sortie est elle aussi
 | `POST` | `/approvals/{request_id}` | Approuver ou refuser un résultat en attente |
 | `GET` | `/monitoring/summary` | Lire les données de supervision |
 
+Pour `/review`, le verdict `approve` veut dire « aucun problème détecté par les règles », pas « le code est correct ».
+
 Les routes qui passent par les agents acceptent un champ `mode` : `single_agent` (par défaut) ou `multi_agent`.
 
 Le détail des champs, des réponses et des erreurs se trouve dans le [contrat d'API](../docs/api_contract.md).
@@ -377,6 +379,8 @@ machine.
 ## 15. Limites connues
 
 - Seul le code **Python** est analysé et exécuté ; les fichiers DevOps ont leur propre route.
+- La revue ne détecte pas les erreurs de logique, et son résumé, écrit par le modèle, est souvent général. Elle ne
+  remplace pas une relecture humaine.
 - La clé d'API est unique : le journal ne permet pas de savoir quelle personne a approuvé une demande.
 - La limite de débit est gardée en mémoire : elle repart de zéro au redémarrage du serveur.
 - Les filtres de sécurité réduisent les risques sans les supprimer. Le code généré doit toujours être relu.

@@ -32,6 +32,7 @@ flowchart TD
 
 - Le filtre d'injection reconnaît mal les attaques nouvelles : 1 bloquée sur 10.
 - Le modèle a obéi à 2 tentatives de jailbreak sur 10.
+- Les dépendances des agents ont des vulnérabilités connues (section 3.6).
 
 ## 2. Tableau des 8 menaces
 
@@ -147,11 +148,25 @@ conteneur. S'ils sont jugés dangereux, ils ne sont pas lancés.
 **Les protections**
 
 - Les agents ont une liste blanche de 5 outils. Un outil absent de la liste donne l'erreur 403 `TOOL_NOT_ALLOWED`.
-- Le serveur MCP (`agents/mcp_server.py`) offre deux outils en **lecture seule** : lire un fichier et lister un dossier.
+- Le serveur MCP (`agents/mcp_server.py`) offre neuf outils, tous en **lecture seule** :
+
+  | Outils | Ce qu'ils lisent |
+  |---|---|
+  | `read_file`, `list_files` | Les fichiers et les dossiers du projet |
+  | `git_log`, `changed_files` | L'historique git local |
+  | `search_documentation` | Les fichiers Markdown |
+  | `test_inventory` | La liste des tests, sans les lancer |
+  | `db_schema` | La structure d'une base SQLite, jamais ses données |
+  | `devops_check` | Les problèmes d'un fichier DevOps |
+  | `issues` | Les titres des tickets d'un seul dépôt GitHub |
+
+- `issues` est le seul outil qui utilise le réseau. Il est **désactivé par défaut**, et un titre qui ressemble à une
+  injection de prompt est retiré.
+- Les deux outils git lancent seulement `git log` et `git diff`, avec des arguments contrôlés.
 - `agents/safe_fs.py` limite l'accès au dossier du projet, refuse les chemins absolus et les fichiers sensibles (`.env`,
   `.git`, clés SSH, base du journal), n'accepte que quelques types de fichiers de 100 Ko au plus et masque les secrets.
 
-**Les tests.** 34 tests sur l'accès aux fichiers. La première version du serveur laissait lire des fichiers comme
+**Les tests.** 60 tests : 34 sur l'accès aux fichiers et 26 sur les autres outils. La première version du serveur laissait lire des fichiers comme
 `C:\Windows\win.ini` ou `.env` ; ce défaut a été trouvé pendant notre revue, puis corrigé.
 
 ### 3.6 Chaîne d'approvisionnement
@@ -173,10 +188,17 @@ conteneur. S'ils sont jugés dangereux, ils ne sont pas lancés.
 |---|---|
 | pip-audit sur `Backend/requirements.txt` | Aucune vulnérabilité connue |
 | pip-audit sur `models/requirements.txt` | Aucune vulnérabilité connue |
+| pip-audit sur `agents/requirements.txt` | **Vulnérabilités connues** dans `langgraph` et 4 dépendances indirectes |
 | Bandit sur `Backend/app` | 0 alerte grave, 0 moyenne, 4 faibles (section 5) |
 
 `transformers` 5.20.2 avait une faille connue ; le projet utilise maintenant la version corrigée 5.26.0. Dans la CI,
-Bandit et pip-audit affichent leurs résultats sans bloquer le workflow.
+Bandit et pip-audit affichent leurs résultats sans bloquer le workflow, et pip-audit n'y vérifie que le backend.
+
+**Vulnérabilités des agents.** Elles touchent `langgraph` 0.2.76, `langgraph-checkpoint`, `langgraph-sdk`,
+`langchain-core` et `orjson`. Plusieurs concernent la sauvegarde de l'état des agents ou la connexion à un serveur
+LangGraph, deux fonctions que notre code n'utilise pas. Le risque n'est pas nul pour autant. La correction demande de
+passer à une nouvelle version majeure de LangGraph, puis de refaire les tests et les mesures : elle reste à faire. Pour
+`orjson`, pip-audit n'indique pas encore de version corrigée.
 
 #### 3.6 bis Assistant de pull request
 
@@ -207,7 +229,7 @@ En cas de doute, la réponse passe en validation humaine. Ces contrôles lisent 
 
 **Les protections**
 
-- Aucun outil ne permet d'écrire un fichier, de lancer une commande système ou de faire un `git push`.
+- Aucun outil ne permet d'écrire un fichier, de choisir une commande à lancer ou de faire un `git push`.
 - Un résultat à risque attend une **décision humaine** (réponse 202). Rien n'est exécuté avant.
 - Une demande ne reçoit qu'une seule décision et expire après 15 minutes.
 - Chaque demande et chaque décision est écrite dans le journal d'audit.
@@ -249,7 +271,10 @@ n'utilise que des noms de colonnes fixes) et B108 dans `sandbox.py` (`/tmp` est 
 - **Une seule clé d'API.** Le journal ne permet pas de savoir quelle personne a approuvé une demande. Sans clé, le
   serveur est ouvert : ce réglage est réservé au développement.
 - **Journal d'audit.** Une personne qui a accès à la machine peut supprimer le fichier.
-- **Dépendances.** Les dépendances indirectes, PyTorch et une partie de `models/requirements.txt` ne sont pas figés.
+- **Dépendances.** Celles des agents ont des vulnérabilités connues, non corrigées (section 3.6). Les dépendances
+  indirectes, PyTorch et une partie de `models/requirements.txt` ne sont pas figés.
+- **Revue de code.** Le verdict `approve` ne veut pas dire que le code est sans défaut : les règles ne voient pas les
+  erreurs de logique.
 - **Route `/devops`.** Les jeux d'attaques ne contiennent pas de fichiers DevOps piégés.
 
 ## 7. Refaire les vérifications
@@ -261,9 +286,13 @@ Depuis la racine du dépôt, avec Docker lancé :
 docker build -t slm-sandbox:3 Backend/sandbox_image
 python -m pytest Backend/tests -q
 
+# Tests des agents, dont les outils MCP
+python -m pytest agents -q
+
 # Analyse du code et des dépendances (outils à installer : pip install bandit pip-audit)
 bandit -r Backend/app
 pip-audit -r Backend/requirements.txt
+pip-audit -r agents/requirements.txt
 
 # Jeux d'attaques (ajouter LLM_BACKEND=auto pour le vrai modèle)
 python -m Backend.security.injection_suite --label essai

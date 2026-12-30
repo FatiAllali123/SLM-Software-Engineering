@@ -260,6 +260,8 @@ Sur « dev », génération seule : `standard` 6/10 passants et score 0,30 (un a
 
 Limites écrites par Mina : notation faite par un assistant IA et non manuellement, pas entièrement en aveugle, petit échantillon, une seule exécution.
 
+**Lecture des réponses en contexte complet.** Aucune des 20 revues n'a la note maximale (15 notes 1 et 5 notes 0) : elles restent générales ou proposent des vérifications déjà présentes, par exemple dans `deuxieme_maximum`. La documentation recopie souvent toute la fonction au lieu d'écrire la seule docstring ; le code n'a été modifié que dans 1 cas sur 20 (une majuscule dans un message d'erreur). Cause possible, non démontrée : la petite taille du modèle, son entraînement ou le prompt, qui demande des « risques » même pour un code correct.
+
 **Vérification de mon côté** (`agents/evaluate_context.py`, `app/docs/data/context_agents.md`, [notebook Kaggle](https://www.kaggle.com/code/ikramehouzane/slm-se-agents-contexte-et-detection-bugs)) : mêmes 20 fonctions, sans note de qualité. **Les tokens d'entrée sont identiques à ceux de Mina** (226 → 134, 237 → 145, 194 → 141), deux mesures indépendantes qui concordent. Pour la documentation, la sortie s'allonge (182 → 244 tokens) : total +2 %, latence +34 %, et en contexte réduit elle ajoute des fonctions inexistantes dans 5 cas sur 20 contre 0 sur 20 (observation faite après coup, non préenregistrée).
 
 **Pour la génération de tests** (« dev », 10 fonctions, `reduced` contre `full`) : −30 % de tokens d'entrée mais seulement −14 % à −23 % au total, et le score baisse (0,30 → 0,10 avec un agent, 0,37 → 0,20 avec plusieurs ; non démontré, p ≥ 0,125). **Le contexte complet reste le défaut.** Sans le corps de la fonction, le modèle invente son comportement (`fizzbuzz(1) == 1` alors que la fonction renvoie `"1"`).
@@ -277,6 +279,8 @@ Limites écrites par Mina : notation faite par un assistant IA et non manuelleme
 | référence « toujours bug » | 50,0 % | 100,0 % | 66,7 % |
 
 **Résultat négatif :** le modèle répond « correct » aux 40 codes, donc sous la référence triviale. L'analyse statique ne vise pas les erreurs de logique, son score nul est attendu. Le prompt n'a pas été modifié après avoir vu ces résultats. **La notation de l'agent d'analyse a été faite par un assistant IA qui connaissait les bonnes réponses : elle n'est pas à l'aveugle.** Un seul prompt, un seul lancement, bugs injectés.
+
+**Conséquence pour la revue :** son verdict vient de l'analyse statique, il ne voit donc pas ces bugs. Sur les 60 versions boguées des 20 fonctions « test », il vaut `approve` 54 fois et `approve_with_comments` 6 fois, exactement comme pour les versions correctes (18 et 2 sur 20). `approve` veut dire « aucun problème détecté par les règles », pas « le code est correct ».
 
 ### 10.7 Couverture et taux d'échec des tests générés
 
@@ -328,6 +332,8 @@ Formulation prudente pour un rapport : « Sur nos jeux de 10 à 20 fonctions cou
 - **Masquage des secrets par motifs** (limites en section 5).
 - **MCP local seulement ;** `issues` jamais essayé sur un vrai dépôt ; tests avancés essayés avec un modèle factice.
 - **DevOps :** analyse sans exécution ; règles en motifs de texte, pas un analyseur YAML complet ; validation par des cas de la même auteure ; qualité du résumé du modèle non mesurée.
+- **Revue :** résumé souvent général (score 0,38) et verdict aveugle aux erreurs de logique (section 10.6). Une relecture humaine reste nécessaire.
+- **Dépendances :** le 30 décembre 2026, `pip-audit` signale des vulnérabilités connues dans `langgraph` 0.2.76, `langgraph-checkpoint`, `langgraph-sdk`, `langchain-core` et `orjson`. Une partie concerne la sauvegarde d'état, que nous n'utilisons pas. Non corrigé : voir `docs/securite.md`, section 3.6.
 - **Hallucination :** seuls les noms de fonctions inventés sont comptés (section 10.5) ; pas de taux d'hallucination systématique. Pas de pass@k (la mesure porte sur des tests générés, pas sur de la génération de code).
 - **Notations par un assistant IA** (détection de bugs, E2) : non aveugles.
 - **Coût :** estimation sur un tarif non sourcé.
