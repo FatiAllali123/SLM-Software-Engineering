@@ -37,7 +37,7 @@ Ce document décrit **ma partie** du projet, de la conception à la mesure : ce 
 
 J'ai construit la couche **agents** du projet : un pipeline Python (`run_pipeline`) qui prend du code (ou un fichier DevOps) et renvoie un résultat structuré, des métriques et une trace, en s'appuyant sur le petit modèle fine-tuné par Mina. Six agents, deux modes (un agent ou plusieurs), neuf outils MCP en lecture seule, des défenses contre l'injection de prompt et la fuite de secrets, un journal d'exécution, et une série d'expériences préenregistrées pour savoir **ce qui apporte vraiment quelque chose**.
 
-Principe de conception : **les règles déterministes font foi, le modèle ne fait que rédiger.** Les problèmes signalés viennent de l'analyse statique (`ast`) et des règles DevOps ; le modèle de 1,5 milliard de paramètres écrit les résumés, complète les tests et les docstrings. C'est ce qui rend le système fiable malgré un modèle faible.
+Principe de conception: **les règles déterministes font foi, le modèle ne fait que rédiger.** Les problèmes signalés viennent de l'analyse statique (`ast`) et des règles DevOps ; le modèle de 1,5 milliard de paramètres écrit les résumés, complète les tests et les docstrings. C'est ce qui rend le système fiable malgré un modèle faible.
 
 | Sujet | Résultat mesuré | Où |
 |---|---|---|
