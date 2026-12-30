@@ -286,7 +286,5 @@ page comme `/supervision` donne une erreur 404.
 
 - Seul le code **Python** est accepté, en dehors de l'écran DevOps.
 - L'historique et les résultats sont perdus au rechargement de la page.
-- L'interface n'a pas encore été testée avec un lecteur d'écran, et le contraste de certains textes gris reste
-  à améliorer.
 
-Les choix de conception et les écarts avec les maquettes sont expliqués dans [`NOTES.md`](NOTES.md).
+Les principaux choix de conception sont expliqués dans [`NOTES.md`](NOTES.md).
