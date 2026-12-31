@@ -2,8 +2,6 @@
 
 Partie « fine-tuning » du projet *Efficient Small Language Models for Intelligent Software Engineering, Testing and DevOps*.
 
-**Statut : en cours.** Les résultats ci-dessous sont **mesurés** (fichiers dans `results/`). Les hypothèses et les expériences prévues sont signalées comme telles. Les cases marquées `[À COMPLÉTER]` attendent un résultat qui n'existe pas encore.
-
 ## 1. Question de recherche
 
 **Q1 : le fine-tuning QLoRA de Qwen2.5-Coder-1.5B-Instruct sur des données d'instructions de code change-t-il ses résultats sur notre benchmark ?** Un résultat nul ou négatif est acceptable s'il est bien mesuré.
