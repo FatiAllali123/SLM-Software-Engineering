@@ -5,6 +5,7 @@ aucun chemin absolu ni lecteur Windows, fichiers sensibles exclus, seulement que
 taille limitée, secrets masqués dans le texte renvoyé, erreurs sans détail technique.
 """
 import os
+import re
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
 from .security import SecretFilter
@@ -15,6 +16,20 @@ ALLOWED_SUFFIXES = {".py", ".md", ".txt", ".rst", ".json", ".yaml", ".yml", ".to
 ALLOWED_NAMES = {"dockerfile"}   # noms exacts sans extension (pas de Dockerfile.dev, pas de .exe)
 BLOCKED_DIRS = {".git", ".venv", "venv", "__pycache__", "node_modules", ".ssh", ".aws", "data"}
 BLOCKED_NAMES = {".env", ".env.local", ".netrc", "id_rsa", "id_ed25519", "credentials"}
+
+
+PROSE_SUFFIXES = {".md", ".txt", ".rst"}
+# Secret écrit au milieu d'une phrase (message de commit, documentation) : « API_KEY=valeur » ou « token: valeur ».
+# Le filtre du projet (security.py) ne masque que les débuts de ligne, pour ne pas abîmer du code ; en texte libre, on
+# masque aussi en milieu de ligne, avec les mêmes garde-fous (valeur de 12 caractères au moins, avec un chiffre).
+_FREE_TEXT_SECRET = re.compile(
+    r"(?i)(\b\w*(?:password|passwd|pwd|secret|token|api_?key|access_?key|private_?key)\w*\s*[=:]\s*)"
+    r"([\"']?)(?=[^\s\"'<>]*\d)[^\s\"'<>]{12,}\2")
+
+
+def mask_free_text(text: str) -> str:
+    """Masque les secrets d'un texte libre : filtre du projet, puis secrets en milieu de ligne."""
+    return _FREE_TEXT_SECRET.sub(r"\1[SECRET_MASQUÉ]", SecretFilter.sanitize(text)[0])
 
 
 class AccessDenied(Exception):
@@ -67,6 +82,8 @@ def safe_read_file(path: str, root: Path | None = None) -> str:
     if candidate.stat().st_size > MAX_BYTES:
         raise AccessDenied()
     text = candidate.read_text(encoding="utf-8", errors="replace")
+    if candidate.suffix.lower() in PROSE_SUFFIXES:
+        return mask_free_text(text)
     masked, _ = SecretFilter.sanitize(text)
     return masked
 

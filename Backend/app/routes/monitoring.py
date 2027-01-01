@@ -115,7 +115,7 @@ def _evaluations() -> list:
         except (OSError, ValueError):
             continue
         summary = data.get("summary") if isinstance(data, dict) else None
-        if isinstance(summary, dict):
+        if isinstance(summary, dict) and "attacks" in summary:   # ignore les autres mesures (maintenabilité...)
             clean = {k: v for k, v in summary.items()
                      if isinstance(k, str) and isinstance(v, (int, float)) and not isinstance(v, bool)}
             results.append({"name": path.stem, "summary": clean})

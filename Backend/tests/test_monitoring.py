@@ -77,6 +77,7 @@ def test_versions_and_evaluations_are_reported():
     assert isinstance(data["evaluations"], list)
     for item in data["evaluations"]:
         assert set(item) == {"name", "summary"} and isinstance(item["summary"], dict)
+        assert "attacks" in item["summary"]      # seulement les jeux d'attaques, pas les autres mesures
 
 
 def test_metrics_table_is_append_only(audit_db):

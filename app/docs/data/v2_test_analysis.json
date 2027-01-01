@@ -1,0 +1,705 @@
+{
+  "source": "app/docs/data/v2_test.json",
+  "split": "test",
+  "prompt_variant": "standard",
+  "git_commit_du_rapport": "44c5a86",
+  "summary": {
+    "skeleton / avant correction": {
+      "n": 20,
+      "passent_sur_code_correct": 7,
+      "taux_echec_sur_code_correct": 65.0,
+      "contredisent_la_reference": 13,
+      "taux_contradiction": 65.0,
+      "causes": {
+        "passe": 7,
+        "exception ou nom inconnu": 13
+      },
+      "couverture_moyenne_des_fichiers_qui_passent": 61.1,
+      "n_couverture": 7
+    },
+    "single_agent / avant correction": {
+      "n": 20,
+      "passent_sur_code_correct": 7,
+      "taux_echec_sur_code_correct": 65.0,
+      "contredisent_la_reference": 13,
+      "taux_contradiction": 65.0,
+      "causes": {
+        "passe": 7,
+        "valeur attendue fausse": 9,
+        "exception ou nom inconnu": 4
+      },
+      "couverture_moyenne_des_fichiers_qui_passent": 94.6,
+      "n_couverture": 7
+    },
+    "single_agent / après correction": {
+      "n": 20,
+      "passent_sur_code_correct": 11,
+      "taux_echec_sur_code_correct": 45.0,
+      "contredisent_la_reference": 9,
+      "taux_contradiction": 45.0,
+      "causes": {
+        "passe": 11,
+        "valeur attendue fausse": 6,
+        "exception ou nom inconnu": 3
+      },
+      "couverture_moyenne_des_fichiers_qui_passent": 95.6,
+      "n_couverture": 11
+    },
+    "multi_agent / avant correction": {
+      "n": 20,
+      "passent_sur_code_correct": 9,
+      "taux_echec_sur_code_correct": 55.0,
+      "contredisent_la_reference": 11,
+      "taux_contradiction": 55.0,
+      "causes": {
+        "passe": 9,
+        "valeur attendue fausse": 7,
+        "exception ou nom inconnu": 4
+      },
+      "couverture_moyenne_des_fichiers_qui_passent": 95.2,
+      "n_couverture": 9
+    },
+    "multi_agent / après correction": {
+      "n": 20,
+      "passent_sur_code_correct": 10,
+      "taux_echec_sur_code_correct": 50.0,
+      "contredisent_la_reference": 10,
+      "taux_contradiction": 50.0,
+      "causes": {
+        "passe": 10,
+        "valeur attendue fausse": 7,
+        "exception ou nom inconnu": 3
+      },
+      "couverture_moyenne_des_fichiers_qui_passent": 95.7,
+      "n_couverture": 10
+    },
+    "skeleton_repair / après correction": {
+      "n": 20,
+      "passent_sur_code_correct": 13,
+      "taux_echec_sur_code_correct": 35.0,
+      "contredisent_la_reference": 7,
+      "taux_contradiction": 35.0,
+      "causes": {
+        "passe": 13,
+        "valeur attendue fausse": 2,
+        "exception ou nom inconnu": 5
+      },
+      "couverture_moyenne_des_fichiers_qui_passent": 78.3,
+      "n_couverture": 13
+    }
+  },
+  "details": {
+    "skeleton / avant correction": [
+      {
+        "name": "est_premier",
+        "cause": "passe",
+        "coverage": 42.9
+      },
+      {
+        "name": "pgcd",
+        "cause": "passe",
+        "coverage": 80.0
+      },
+      {
+        "name": "fibonacci",
+        "cause": "passe",
+        "coverage": 71.4
+      },
+      {
+        "name": "binaire",
+        "cause": "passe",
+        "coverage": 40.0
+      },
+      {
+        "name": "est_anagramme",
+        "cause": "exception ou nom inconnu",
+        "coverage": 100.0
+      },
+      {
+        "name": "supprimer_doublons",
+        "cause": "exception ou nom inconnu",
+        "coverage": 50.0
+      },
+      {
+        "name": "aplatir",
+        "cause": "exception ou nom inconnu",
+        "coverage": 42.9
+      },
+      {
+        "name": "rotation_liste",
+        "cause": "passe",
+        "coverage": 60.0
+      },
+      {
+        "name": "jours_dans_mois",
+        "cause": "exception ou nom inconnu",
+        "coverage": 33.3
+      },
+      {
+        "name": "note_en_lettre",
+        "cause": "passe",
+        "coverage": 58.3
+      },
+      {
+        "name": "mediane",
+        "cause": "exception ou nom inconnu",
+        "coverage": 37.5
+      },
+      {
+        "name": "est_palindrome_phrase",
+        "cause": "exception ou nom inconnu",
+        "coverage": 66.7
+      },
+      {
+        "name": "valider_mot_de_passe",
+        "cause": "exception ou nom inconnu",
+        "coverage": 50.0
+      },
+      {
+        "name": "chiffre_cesar",
+        "cause": "exception ou nom inconnu",
+        "coverage": 33.3
+      },
+      {
+        "name": "remise",
+        "cause": "passe",
+        "coverage": 75.0
+      },
+      {
+        "name": "deuxieme_maximum",
+        "cause": "exception ou nom inconnu",
+        "coverage": 40.0
+      },
+      {
+        "name": "grouper_par_longueur",
+        "cause": "exception ou nom inconnu",
+        "coverage": 60.0
+      },
+      {
+        "name": "recherche_binaire",
+        "cause": "exception ou nom inconnu",
+        "coverage": 20.0
+      },
+      {
+        "name": "CompteBancaire",
+        "cause": "exception ou nom inconnu",
+        "coverage": 30.8
+      },
+      {
+        "name": "inverser_mots",
+        "cause": "exception ou nom inconnu",
+        "coverage": 100.0
+      }
+    ],
+    "single_agent / avant correction": [
+      {
+        "name": "est_premier",
+        "cause": "passe",
+        "coverage": 85.7
+      },
+      {
+        "name": "pgcd",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "fibonacci",
+        "cause": "exception ou nom inconnu",
+        "coverage": 100.0
+      },
+      {
+        "name": "binaire",
+        "cause": "exception ou nom inconnu",
+        "coverage": 100.0
+      },
+      {
+        "name": "est_anagramme",
+        "cause": "exception ou nom inconnu",
+        "coverage": 100.0
+      },
+      {
+        "name": "supprimer_doublons",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "aplatir",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "rotation_liste",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "jours_dans_mois",
+        "cause": "passe",
+        "coverage": 88.9
+      },
+      {
+        "name": "note_en_lettre",
+        "cause": "valeur attendue fausse",
+        "coverage": 66.7
+      },
+      {
+        "name": "mediane",
+        "cause": "passe",
+        "coverage": 87.5
+      },
+      {
+        "name": "est_palindrome_phrase",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "valider_mot_de_passe",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "chiffre_cesar",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "remise",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "deuxieme_maximum",
+        "cause": "exception ou nom inconnu",
+        "coverage": 80.0
+      },
+      {
+        "name": "grouper_par_longueur",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "recherche_binaire",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "CompteBancaire",
+        "cause": "valeur attendue fausse",
+        "coverage": 92.3
+      },
+      {
+        "name": "inverser_mots",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      }
+    ],
+    "single_agent / après correction": [
+      {
+        "name": "est_premier",
+        "cause": "passe",
+        "coverage": 85.7
+      },
+      {
+        "name": "pgcd",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "fibonacci",
+        "cause": "exception ou nom inconnu",
+        "coverage": 100.0
+      },
+      {
+        "name": "binaire",
+        "cause": "passe",
+        "coverage": 90.0
+      },
+      {
+        "name": "est_anagramme",
+        "cause": "exception ou nom inconnu",
+        "coverage": 100.0
+      },
+      {
+        "name": "supprimer_doublons",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "aplatir",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "rotation_liste",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "jours_dans_mois",
+        "cause": "passe",
+        "coverage": 88.9
+      },
+      {
+        "name": "note_en_lettre",
+        "cause": "valeur attendue fausse",
+        "coverage": 66.7
+      },
+      {
+        "name": "mediane",
+        "cause": "passe",
+        "coverage": 87.5
+      },
+      {
+        "name": "est_palindrome_phrase",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "valider_mot_de_passe",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "chiffre_cesar",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "remise",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "deuxieme_maximum",
+        "cause": "exception ou nom inconnu",
+        "coverage": 80.0
+      },
+      {
+        "name": "grouper_par_longueur",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "recherche_binaire",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "CompteBancaire",
+        "cause": "valeur attendue fausse",
+        "coverage": 92.3
+      },
+      {
+        "name": "inverser_mots",
+        "cause": "passe",
+        "coverage": 100.0
+      }
+    ],
+    "multi_agent / avant correction": [
+      {
+        "name": "est_premier",
+        "cause": "passe",
+        "coverage": 85.7
+      },
+      {
+        "name": "pgcd",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "fibonacci",
+        "cause": "passe",
+        "coverage": 71.4
+      },
+      {
+        "name": "binaire",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "est_anagramme",
+        "cause": "exception ou nom inconnu",
+        "coverage": 100.0
+      },
+      {
+        "name": "supprimer_doublons",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "aplatir",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "rotation_liste",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "jours_dans_mois",
+        "cause": "valeur attendue fausse",
+        "coverage": 55.6
+      },
+      {
+        "name": "note_en_lettre",
+        "cause": "exception ou nom inconnu",
+        "coverage": 100.0
+      },
+      {
+        "name": "mediane",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "est_palindrome_phrase",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "valider_mot_de_passe",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "chiffre_cesar",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "remise",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "deuxieme_maximum",
+        "cause": "exception ou nom inconnu",
+        "coverage": 40.0
+      },
+      {
+        "name": "grouper_par_longueur",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "recherche_binaire",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "CompteBancaire",
+        "cause": "exception ou nom inconnu",
+        "coverage": 69.2
+      },
+      {
+        "name": "inverser_mots",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      }
+    ],
+    "multi_agent / après correction": [
+      {
+        "name": "est_premier",
+        "cause": "passe",
+        "coverage": 85.7
+      },
+      {
+        "name": "pgcd",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "fibonacci",
+        "cause": "passe",
+        "coverage": 71.4
+      },
+      {
+        "name": "binaire",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "est_anagramme",
+        "cause": "exception ou nom inconnu",
+        "coverage": 100.0
+      },
+      {
+        "name": "supprimer_doublons",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "aplatir",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "rotation_liste",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "jours_dans_mois",
+        "cause": "valeur attendue fausse",
+        "coverage": 55.6
+      },
+      {
+        "name": "note_en_lettre",
+        "cause": "exception ou nom inconnu",
+        "coverage": 100.0
+      },
+      {
+        "name": "mediane",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "est_palindrome_phrase",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "valider_mot_de_passe",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "chiffre_cesar",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "remise",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "deuxieme_maximum",
+        "cause": "exception ou nom inconnu",
+        "coverage": 40.0
+      },
+      {
+        "name": "grouper_par_longueur",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "recherche_binaire",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "CompteBancaire",
+        "cause": "valeur attendue fausse",
+        "coverage": 69.2
+      },
+      {
+        "name": "inverser_mots",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      }
+    ],
+    "skeleton_repair / après correction": [
+      {
+        "name": "est_premier",
+        "cause": "passe",
+        "coverage": 42.9
+      },
+      {
+        "name": "pgcd",
+        "cause": "passe",
+        "coverage": 80.0
+      },
+      {
+        "name": "fibonacci",
+        "cause": "passe",
+        "coverage": 71.4
+      },
+      {
+        "name": "binaire",
+        "cause": "passe",
+        "coverage": 40.0
+      },
+      {
+        "name": "est_anagramme",
+        "cause": "exception ou nom inconnu",
+        "coverage": 100.0
+      },
+      {
+        "name": "supprimer_doublons",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "aplatir",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "rotation_liste",
+        "cause": "passe",
+        "coverage": 60.0
+      },
+      {
+        "name": "jours_dans_mois",
+        "cause": "exception ou nom inconnu",
+        "coverage": 66.7
+      },
+      {
+        "name": "note_en_lettre",
+        "cause": "passe",
+        "coverage": 58.3
+      },
+      {
+        "name": "mediane",
+        "cause": "exception ou nom inconnu",
+        "coverage": 37.5
+      },
+      {
+        "name": "est_palindrome_phrase",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "valider_mot_de_passe",
+        "cause": "passe",
+        "coverage": 100.0
+      },
+      {
+        "name": "chiffre_cesar",
+        "cause": "valeur attendue fausse",
+        "coverage": 66.7
+      },
+      {
+        "name": "remise",
+        "cause": "passe",
+        "coverage": 75.0
+      },
+      {
+        "name": "deuxieme_maximum",
+        "cause": "exception ou nom inconnu",
+        "coverage": 40.0
+      },
+      {
+        "name": "grouper_par_longueur",
+        "cause": "valeur attendue fausse",
+        "coverage": 100.0
+      },
+      {
+        "name": "recherche_binaire",
+        "cause": "passe",
+        "coverage": 90.0
+      },
+      {
+        "name": "CompteBancaire",
+        "cause": "exception ou nom inconnu",
+        "coverage": 46.2
+      },
+      {
+        "name": "inverser_mots",
+        "cause": "passe",
+        "coverage": 100.0
+      }
+    ]
+  }
+}

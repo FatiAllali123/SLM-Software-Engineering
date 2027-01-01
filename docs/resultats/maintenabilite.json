@@ -1,0 +1,1514 @@
+{
+  "summary": {
+    "files": 133,
+    "mean_maintainability_index": 65.1,
+    "ranks": {
+      "A": 131,
+      "B": 2,
+      "C": 0
+    },
+    "sloc": 10476,
+    "debt_signals": 54,
+    "skipped": []
+  },
+  "files": {
+    "agents/__init__.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 0,
+      "comments": 0,
+      "functions": 0,
+      "max_complexity": 0,
+      "signals": []
+    },
+    "agents/analysis.py": {
+      "maintainability_index": 76.8,
+      "rank": "A",
+      "sloc": 38,
+      "comments": 1,
+      "functions": 2,
+      "max_complexity": 8,
+      "signals": []
+    },
+    "agents/compare_runs.py": {
+      "maintainability_index": 60.1,
+      "rank": "A",
+      "sloc": 53,
+      "comments": 0,
+      "functions": 5,
+      "max_complexity": 16,
+      "signals": [
+        {
+          "line": 29,
+          "function": "compare_reports",
+          "signal": "complexité 16 (seuil 10)"
+        }
+      ]
+    },
+    "agents/conftest.py": {
+      "maintainability_index": 76.7,
+      "rank": "A",
+      "sloc": 6,
+      "comments": 0,
+      "functions": 1,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "agents/cost.py": {
+      "maintainability_index": 73.2,
+      "rank": "A",
+      "sloc": 38,
+      "comments": 0,
+      "functions": 5,
+      "max_complexity": 4,
+      "signals": []
+    },
+    "agents/debugging.py": {
+      "maintainability_index": 65.2,
+      "rank": "A",
+      "sloc": 47,
+      "comments": 0,
+      "functions": 3,
+      "max_complexity": 8,
+      "signals": []
+    },
+    "agents/devops.py": {
+      "maintainability_index": 50.2,
+      "rank": "A",
+      "sloc": 114,
+      "comments": 2,
+      "functions": 8,
+      "max_complexity": 17,
+      "signals": [
+        {
+          "line": 95,
+          "function": "main",
+          "signal": "complexité 17 (seuil 10)"
+        }
+      ]
+    },
+    "agents/devops_checks.py": {
+      "maintainability_index": 9.9,
+      "rank": "B",
+      "sloc": 410,
+      "comments": 21,
+      "functions": 14,
+      "max_complexity": 50,
+      "signals": [
+        {
+          "line": 80,
+          "function": "detect_kind",
+          "signal": "complexité 13 (seuil 10)"
+        },
+        {
+          "line": 106,
+          "function": "unpinned_pip_packages",
+          "signal": "complexité 15 (seuil 10)"
+        },
+        {
+          "line": 165,
+          "function": "check_dockerfile",
+          "signal": "complexité 50 (seuil 10)"
+        },
+        {
+          "line": 255,
+          "function": "check_workflow",
+          "signal": "complexité 43 (seuil 10)"
+        },
+        {
+          "line": 318,
+          "function": "check_requirements",
+          "signal": "complexité 20 (seuil 10)"
+        },
+        {
+          "line": 358,
+          "function": "check_log",
+          "signal": "complexité 16 (seuil 10)"
+        },
+        {
+          "line": 452,
+          "function": "deployment_readiness",
+          "signal": "complexité 16 (seuil 10)"
+        }
+      ]
+    },
+    "agents/devops_eval_set.py": {
+      "maintainability_index": 55.6,
+      "rank": "A",
+      "sloc": 155,
+      "comments": 7,
+      "functions": 4,
+      "max_complexity": 20,
+      "signals": [
+        {
+          "line": 135,
+          "function": "evaluate_cases",
+          "signal": "complexité 20 (seuil 10)"
+        }
+      ]
+    },
+    "agents/devops_fixes.py": {
+      "maintainability_index": 28.9,
+      "rank": "A",
+      "sloc": 235,
+      "comments": 8,
+      "functions": 14,
+      "max_complexity": 23,
+      "signals": [
+        {
+          "line": 54,
+          "function": "_docker_edits",
+          "signal": "complexité 16 (seuil 10)"
+        },
+        {
+          "line": 116,
+          "function": "_workflow_edits",
+          "signal": "complexité 23 (seuil 10)"
+        },
+        {
+          "line": 165,
+          "function": "_requirements_edits",
+          "signal": "complexité 13 (seuil 10)"
+        }
+      ]
+    },
+    "agents/documentation.py": {
+      "maintainability_index": 59.5,
+      "rank": "A",
+      "sloc": 31,
+      "comments": 0,
+      "functions": 1,
+      "max_complexity": 7,
+      "signals": []
+    },
+    "agents/eval_set_v2.py": {
+      "maintainability_index": 51.1,
+      "rank": "A",
+      "sloc": 402,
+      "comments": 2,
+      "functions": 4,
+      "max_complexity": 13,
+      "signals": [
+        {
+          "line": 444,
+          "function": "verify_eval_set",
+          "signal": "complexité 13 (seuil 10)"
+        }
+      ]
+    },
+    "agents/eval_set_v2_reference.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 417,
+      "comments": 0,
+      "functions": 0,
+      "max_complexity": 0,
+      "signals": []
+    },
+    "agents/eval_stats.py": {
+      "maintainability_index": 76.6,
+      "rank": "A",
+      "sloc": 15,
+      "comments": 0,
+      "functions": 2,
+      "max_complexity": 3,
+      "signals": []
+    },
+    "agents/evaluate_ablation.py": {
+      "maintainability_index": 63.5,
+      "rank": "A",
+      "sloc": 69,
+      "comments": 0,
+      "functions": 3,
+      "max_complexity": 8,
+      "signals": []
+    },
+    "agents/evaluate_final.py": {
+      "maintainability_index": 66.6,
+      "rank": "A",
+      "sloc": 57,
+      "comments": 1,
+      "functions": 3,
+      "max_complexity": 8,
+      "signals": []
+    },
+    "agents/evaluate_q3.py": {
+      "maintainability_index": 59.4,
+      "rank": "A",
+      "sloc": 94,
+      "comments": 11,
+      "functions": 1,
+      "max_complexity": 10,
+      "signals": [
+        {
+          "line": 10,
+          "function": "run_evaluation",
+          "signal": "lignes 117 (seuil 60)"
+        }
+      ]
+    },
+    "agents/evaluate_quality.py": {
+      "maintainability_index": 57.8,
+      "rank": "A",
+      "sloc": 97,
+      "comments": 2,
+      "functions": 8,
+      "max_complexity": 14,
+      "signals": [
+        {
+          "line": 85,
+          "function": "evaluate_quality",
+          "signal": "complexité 14 (seuil 10)"
+        }
+      ]
+    },
+    "agents/evaluate_repair.py": {
+      "maintainability_index": 64.8,
+      "rank": "A",
+      "sloc": 66,
+      "comments": 0,
+      "functions": 3,
+      "max_complexity": 18,
+      "signals": [
+        {
+          "line": 29,
+          "function": "evaluate_repair",
+          "signal": "complexité 18 (seuil 10)"
+        }
+      ]
+    },
+    "agents/evaluate_v2.py": {
+      "maintainability_index": 39.5,
+      "rank": "A",
+      "sloc": 191,
+      "comments": 2,
+      "functions": 10,
+      "max_complexity": 44,
+      "signals": [
+        {
+          "line": 103,
+          "function": "evaluate_v2",
+          "signal": "complexité 44 (seuil 10)"
+        },
+        {
+          "line": 103,
+          "function": "evaluate_v2",
+          "signal": "lignes 103 (seuil 60)"
+        }
+      ]
+    },
+    "agents/exceptions.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 15,
+      "comments": 0,
+      "functions": 3,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "agents/final_q3_experiment.py": {
+      "maintainability_index": 66.2,
+      "rank": "A",
+      "sloc": 68,
+      "comments": 12,
+      "functions": 1,
+      "max_complexity": 12,
+      "signals": [
+        {
+          "line": 16,
+          "function": "generate_final_table",
+          "signal": "complexité 12 (seuil 10)"
+        },
+        {
+          "line": 16,
+          "function": "generate_final_table",
+          "signal": "lignes 80 (seuil 60)"
+        }
+      ]
+    },
+    "agents/graph.py": {
+      "maintainability_index": 60.0,
+      "rank": "A",
+      "sloc": 98,
+      "comments": 7,
+      "functions": 12,
+      "max_complexity": 8,
+      "signals": [
+        {
+          "line": 44,
+          "function": "build_graph",
+          "signal": "lignes 74 (seuil 60)"
+        }
+      ]
+    },
+    "agents/hardening.py": {
+      "maintainability_index": 81.3,
+      "rank": "A",
+      "sloc": 25,
+      "comments": 1,
+      "functions": 3,
+      "max_complexity": 6,
+      "signals": []
+    },
+    "agents/injection_filter.py": {
+      "maintainability_index": 59.6,
+      "rank": "A",
+      "sloc": 90,
+      "comments": 3,
+      "functions": 7,
+      "max_complexity": 7,
+      "signals": []
+    },
+    "agents/llm_client_stub.py": {
+      "maintainability_index": 84.1,
+      "rank": "A",
+      "sloc": 16,
+      "comments": 1,
+      "functions": 1,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "agents/llm_protocol.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 18,
+      "comments": 1,
+      "functions": 1,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "agents/logger.py": {
+      "maintainability_index": 85.8,
+      "rank": "A",
+      "sloc": 20,
+      "comments": 2,
+      "functions": 2,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "agents/maintainability.py": {
+      "maintainability_index": 46.6,
+      "rank": "A",
+      "sloc": 103,
+      "comments": 0,
+      "functions": 6,
+      "max_complexity": 12,
+      "signals": [
+        {
+          "line": 63,
+          "function": "python_files",
+          "signal": "complexité 12 (seuil 10)"
+        }
+      ]
+    },
+    "agents/mcp_client.py": {
+      "maintainability_index": 68.9,
+      "rank": "A",
+      "sloc": 44,
+      "comments": 3,
+      "functions": 7,
+      "max_complexity": 6,
+      "signals": []
+    },
+    "agents/mcp_server.py": {
+      "maintainability_index": 72.7,
+      "rank": "A",
+      "sloc": 45,
+      "comments": 0,
+      "functions": 6,
+      "max_complexity": 5,
+      "signals": []
+    },
+    "agents/pipeline.py": {
+      "maintainability_index": 35.0,
+      "rank": "A",
+      "sloc": 228,
+      "comments": 13,
+      "functions": 10,
+      "max_complexity": 32,
+      "signals": [
+        {
+          "line": 187,
+          "function": "run_pipeline",
+          "signal": "complexité 32 (seuil 10)"
+        },
+        {
+          "line": 187,
+          "function": "run_pipeline",
+          "signal": "lignes 92 (seuil 60)"
+        }
+      ]
+    },
+    "agents/pr_review.py": {
+      "maintainability_index": 40.5,
+      "rank": "A",
+      "sloc": 152,
+      "comments": 1,
+      "functions": 11,
+      "max_complexity": 16,
+      "signals": [
+        {
+          "line": 82,
+          "function": "review_file",
+          "signal": "complexité 16 (seuil 10)"
+        }
+      ]
+    },
+    "agents/prompts.py": {
+      "maintainability_index": 97.8,
+      "rank": "A",
+      "sloc": 92,
+      "comments": 26,
+      "functions": 0,
+      "max_complexity": 0,
+      "signals": []
+    },
+    "agents/provenance.py": {
+      "maintainability_index": 76.1,
+      "rank": "A",
+      "sloc": 35,
+      "comments": 1,
+      "functions": 2,
+      "max_complexity": 4,
+      "signals": []
+    },
+    "agents/repo_analyzer.py": {
+      "maintainability_index": 56.3,
+      "rank": "A",
+      "sloc": 100,
+      "comments": 2,
+      "functions": 3,
+      "max_complexity": 12,
+      "signals": [
+        {
+          "line": 45,
+          "function": "analyze_devops_files",
+          "signal": "complexité 12 (seuil 10)"
+        },
+        {
+          "line": 92,
+          "function": "analyze_repository",
+          "signal": "complexité 11 (seuil 10)"
+        }
+      ]
+    },
+    "agents/repo_info.py": {
+      "maintainability_index": 56.2,
+      "rank": "A",
+      "sloc": 67,
+      "comments": 1,
+      "functions": 5,
+      "max_complexity": 10,
+      "signals": []
+    },
+    "agents/review.py": {
+      "maintainability_index": 54.8,
+      "rank": "A",
+      "sloc": 41,
+      "comments": 0,
+      "functions": 2,
+      "max_complexity": 7,
+      "signals": []
+    },
+    "agents/safe_fs.py": {
+      "maintainability_index": 59.5,
+      "rank": "A",
+      "sloc": 73,
+      "comments": 10,
+      "functions": 7,
+      "max_complexity": 14,
+      "signals": [
+        {
+          "line": 53,
+          "function": "resolve_inside_root",
+          "signal": "complexité 14 (seuil 10)"
+        }
+      ]
+    },
+    "agents/schemas.py": {
+      "maintainability_index": 65.0,
+      "rank": "A",
+      "sloc": 14,
+      "comments": 0,
+      "functions": 0,
+      "max_complexity": 0,
+      "signals": []
+    },
+    "agents/security.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 55,
+      "comments": 21,
+      "functions": 1,
+      "max_complexity": 3,
+      "signals": []
+    },
+    "agents/static_checks.py": {
+      "maintainability_index": 36.3,
+      "rank": "A",
+      "sloc": 129,
+      "comments": 0,
+      "functions": 10,
+      "max_complexity": 18,
+      "signals": [
+        {
+          "line": 84,
+          "function": "_check_function",
+          "signal": "complexité 18 (seuil 10)"
+        },
+        {
+          "line": 115,
+          "function": "_check_call",
+          "signal": "complexité 11 (seuil 10)"
+        }
+      ]
+    },
+    "agents/test_agents.py": {
+      "maintainability_index": 41.7,
+      "rank": "A",
+      "sloc": 153,
+      "comments": 10,
+      "functions": 20,
+      "max_complexity": 3,
+      "signals": []
+    },
+    "agents/test_context_ablation.py": {
+      "maintainability_index": 44.5,
+      "rank": "A",
+      "sloc": 107,
+      "comments": 7,
+      "functions": 17,
+      "max_complexity": 4,
+      "signals": []
+    },
+    "agents/test_debugging.py": {
+      "maintainability_index": 48.0,
+      "rank": "A",
+      "sloc": 96,
+      "comments": 9,
+      "functions": 13,
+      "max_complexity": 4,
+      "signals": []
+    },
+    "agents/test_devops.py": {
+      "maintainability_index": 14.8,
+      "rank": "B",
+      "sloc": 363,
+      "comments": 23,
+      "functions": 69,
+      "max_complexity": 6,
+      "signals": []
+    },
+    "agents/test_devops_fixes.py": {
+      "maintainability_index": 28.4,
+      "rank": "A",
+      "sloc": 122,
+      "comments": 0,
+      "functions": 17,
+      "max_complexity": 9,
+      "signals": []
+    },
+    "agents/test_eval_set_v2.py": {
+      "maintainability_index": 34.1,
+      "rank": "A",
+      "sloc": 68,
+      "comments": 0,
+      "functions": 12,
+      "max_complexity": 5,
+      "signals": []
+    },
+    "agents/test_final.py": {
+      "maintainability_index": 53.1,
+      "rank": "A",
+      "sloc": 74,
+      "comments": 7,
+      "functions": 12,
+      "max_complexity": 4,
+      "signals": []
+    },
+    "agents/test_generation.py": {
+      "maintainability_index": 41.5,
+      "rank": "A",
+      "sloc": 107,
+      "comments": 1,
+      "functions": 8,
+      "max_complexity": 11,
+      "signals": [
+        {
+          "line": 84,
+          "function": "run_test_generation",
+          "signal": "complexité 11 (seuil 10)"
+        }
+      ]
+    },
+    "agents/test_hardening.py": {
+      "maintainability_index": 46.4,
+      "rank": "A",
+      "sloc": 142,
+      "comments": 13,
+      "functions": 26,
+      "max_complexity": 7,
+      "signals": []
+    },
+    "agents/test_maintainability.py": {
+      "maintainability_index": 45.3,
+      "rank": "A",
+      "sloc": 37,
+      "comments": 0,
+      "functions": 7,
+      "max_complexity": 3,
+      "signals": []
+    },
+    "agents/test_pipeline.py": {
+      "maintainability_index": 48.6,
+      "rank": "A",
+      "sloc": 111,
+      "comments": 8,
+      "functions": 10,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "agents/test_pr_review.py": {
+      "maintainability_index": 39.9,
+      "rank": "A",
+      "sloc": 82,
+      "comments": 1,
+      "functions": 14,
+      "max_complexity": 4,
+      "signals": []
+    },
+    "agents/test_prompt_variants.py": {
+      "maintainability_index": 39.4,
+      "rank": "A",
+      "sloc": 94,
+      "comments": 2,
+      "functions": 15,
+      "max_complexity": 4,
+      "signals": []
+    },
+    "agents/test_q3.py": {
+      "maintainability_index": 64.4,
+      "rank": "A",
+      "sloc": 54,
+      "comments": 5,
+      "functions": 11,
+      "max_complexity": 2,
+      "signals": []
+    },
+    "agents/test_quality_and_security.py": {
+      "maintainability_index": 45.8,
+      "rank": "A",
+      "sloc": 154,
+      "comments": 17,
+      "functions": 22,
+      "max_complexity": 4,
+      "signals": []
+    },
+    "agents/test_repo_analyzer.py": {
+      "maintainability_index": 70.2,
+      "rank": "A",
+      "sloc": 33,
+      "comments": 4,
+      "functions": 4,
+      "max_complexity": 2,
+      "signals": []
+    },
+    "agents/test_repo_info.py": {
+      "maintainability_index": 42.1,
+      "rank": "A",
+      "sloc": 96,
+      "comments": 3,
+      "functions": 18,
+      "max_complexity": 4,
+      "signals": []
+    },
+    "agents/test_runner.py": {
+      "maintainability_index": 61.7,
+      "rank": "A",
+      "sloc": 77,
+      "comments": 3,
+      "functions": 3,
+      "max_complexity": 11,
+      "signals": [
+        {
+          "line": 56,
+          "function": "_statement_lines",
+          "signal": "complexité 11 (seuil 10)"
+        }
+      ]
+    },
+    "agents/test_safe_fs.py": {
+      "maintainability_index": 40.9,
+      "rank": "A",
+      "sloc": 93,
+      "comments": 1,
+      "functions": 16,
+      "max_complexity": 3,
+      "signals": []
+    },
+    "Backend/__init__.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 0,
+      "comments": 0,
+      "functions": 0,
+      "max_complexity": 0,
+      "signals": []
+    },
+    "Backend/app/__init__.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 0,
+      "comments": 0,
+      "functions": 0,
+      "max_complexity": 0,
+      "signals": []
+    },
+    "Backend/app/adapters/__init__.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 0,
+      "comments": 0,
+      "functions": 0,
+      "max_complexity": 0,
+      "signals": []
+    },
+    "Backend/app/adapters/llm.py": {
+      "maintainability_index": 67.4,
+      "rank": "A",
+      "sloc": 74,
+      "comments": 6,
+      "functions": 7,
+      "max_complexity": 7,
+      "signals": []
+    },
+    "Backend/app/adapters/loader.py": {
+      "maintainability_index": 95.1,
+      "rank": "A",
+      "sloc": 10,
+      "comments": 0,
+      "functions": 1,
+      "max_complexity": 4,
+      "signals": []
+    },
+    "Backend/app/adapters/pipeline.py": {
+      "maintainability_index": 47.3,
+      "rank": "A",
+      "sloc": 156,
+      "comments": 3,
+      "functions": 11,
+      "max_complexity": 16,
+      "signals": [
+        {
+          "line": 152,
+          "function": "run_task",
+          "signal": "complexité 16 (seuil 10)"
+        }
+      ]
+    },
+    "Backend/app/approval_store.py": {
+      "maintainability_index": 69.5,
+      "rank": "A",
+      "sloc": 72,
+      "comments": 1,
+      "functions": 7,
+      "max_complexity": 2,
+      "signals": []
+    },
+    "Backend/app/audit.py": {
+      "maintainability_index": 61.8,
+      "rank": "A",
+      "sloc": 113,
+      "comments": 6,
+      "functions": 10,
+      "max_complexity": 6,
+      "signals": []
+    },
+    "Backend/app/config.py": {
+      "maintainability_index": 86.5,
+      "rank": "A",
+      "sloc": 41,
+      "comments": 25,
+      "functions": 1,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "Backend/app/errors.py": {
+      "maintainability_index": 86.4,
+      "rank": "A",
+      "sloc": 21,
+      "comments": 2,
+      "functions": 3,
+      "max_complexity": 2,
+      "signals": []
+    },
+    "Backend/app/main.py": {
+      "maintainability_index": 76.2,
+      "rank": "A",
+      "sloc": 50,
+      "comments": 4,
+      "functions": 5,
+      "max_complexity": 4,
+      "signals": []
+    },
+    "Backend/app/request_id.py": {
+      "maintainability_index": 96.4,
+      "rank": "A",
+      "sloc": 14,
+      "comments": 0,
+      "functions": 2,
+      "max_complexity": 2,
+      "signals": []
+    },
+    "Backend/app/routes/__init__.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 0,
+      "comments": 0,
+      "functions": 0,
+      "max_complexity": 0,
+      "signals": []
+    },
+    "Backend/app/routes/_common.py": {
+      "maintainability_index": 71.4,
+      "rank": "A",
+      "sloc": 39,
+      "comments": 5,
+      "functions": 2,
+      "max_complexity": 5,
+      "signals": []
+    },
+    "Backend/app/routes/analyze.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 7,
+      "comments": 0,
+      "functions": 1,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "Backend/app/routes/approvals.py": {
+      "maintainability_index": 62.3,
+      "rank": "A",
+      "sloc": 67,
+      "comments": 2,
+      "functions": 3,
+      "max_complexity": 9,
+      "signals": []
+    },
+    "Backend/app/routes/devops.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 7,
+      "comments": 0,
+      "functions": 1,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "Backend/app/routes/execute.py": {
+      "maintainability_index": 78.3,
+      "rank": "A",
+      "sloc": 26,
+      "comments": 3,
+      "functions": 2,
+      "max_complexity": 3,
+      "signals": []
+    },
+    "Backend/app/routes/generate_tests.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 7,
+      "comments": 0,
+      "functions": 1,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "Backend/app/routes/health.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 8,
+      "comments": 0,
+      "functions": 1,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "Backend/app/routes/review.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 7,
+      "comments": 0,
+      "functions": 1,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "Backend/app/sandbox.py": {
+      "maintainability_index": 53.4,
+      "rank": "A",
+      "sloc": 212,
+      "comments": 25,
+      "functions": 11,
+      "max_complexity": 10,
+      "signals": [
+        {
+          "line": 179,
+          "function": "_execute",
+          "signal": "lignes 62 (seuil 60)"
+        }
+      ]
+    },
+    "Backend/app/schemas.py": {
+      "maintainability_index": 55.8,
+      "rank": "A",
+      "sloc": 107,
+      "comments": 5,
+      "functions": 5,
+      "max_complexity": 3,
+      "signals": []
+    },
+    "Backend/app/secret_filter/__init__.py": {
+      "maintainability_index": 78.3,
+      "rank": "A",
+      "sloc": 28,
+      "comments": 0,
+      "functions": 2,
+      "max_complexity": 8,
+      "signals": []
+    },
+    "Backend/app/secret_filter/context.py": {
+      "maintainability_index": 55.0,
+      "rank": "A",
+      "sloc": 102,
+      "comments": 18,
+      "functions": 8,
+      "max_complexity": 25,
+      "signals": [
+        {
+          "line": 111,
+          "function": "find",
+          "signal": "complexité 25 (seuil 10)"
+        }
+      ]
+    },
+    "Backend/app/secret_filter/encodings.py": {
+      "maintainability_index": 65.1,
+      "rank": "A",
+      "sloc": 36,
+      "comments": 0,
+      "functions": 3,
+      "max_complexity": 10,
+      "signals": []
+    },
+    "Backend/app/secret_filter/engine.py": {
+      "maintainability_index": 67.8,
+      "rank": "A",
+      "sloc": 37,
+      "comments": 5,
+      "functions": 4,
+      "max_complexity": 5,
+      "signals": []
+    },
+    "Backend/app/secret_filter/entropy.py": {
+      "maintainability_index": 67.1,
+      "rank": "A",
+      "sloc": 42,
+      "comments": 1,
+      "functions": 5,
+      "max_complexity": 8,
+      "signals": []
+    },
+    "Backend/app/secret_filter/fragments.py": {
+      "maintainability_index": 60.2,
+      "rank": "A",
+      "sloc": 56,
+      "comments": 3,
+      "functions": 3,
+      "max_complexity": 24,
+      "signals": [
+        {
+          "line": 36,
+          "function": "find",
+          "signal": "complexité 24 (seuil 10)"
+        }
+      ]
+    },
+    "Backend/app/secret_filter/literals.py": {
+      "maintainability_index": 72.9,
+      "rank": "A",
+      "sloc": 16,
+      "comments": 1,
+      "functions": 1,
+      "max_complexity": 3,
+      "signals": []
+    },
+    "Backend/app/secret_filter/models.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 19,
+      "comments": 4,
+      "functions": 2,
+      "max_complexity": 2,
+      "signals": []
+    },
+    "Backend/app/secret_filter/patterns.py": {
+      "maintainability_index": 80.1,
+      "rank": "A",
+      "sloc": 61,
+      "comments": 15,
+      "functions": 2,
+      "max_complexity": 5,
+      "signals": []
+    },
+    "Backend/app/secret_filter/urls.py": {
+      "maintainability_index": 57.0,
+      "rank": "A",
+      "sloc": 58,
+      "comments": 6,
+      "functions": 3,
+      "max_complexity": 24,
+      "signals": [
+        {
+          "line": 37,
+          "function": "find",
+          "signal": "complexité 24 (seuil 10)"
+        }
+      ]
+    },
+    "Backend/app/tasks.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 7,
+      "comments": 0,
+      "functions": 0,
+      "max_complexity": 0,
+      "signals": []
+    },
+    "Backend/app/validation.py": {
+      "maintainability_index": 79.3,
+      "rank": "A",
+      "sloc": 23,
+      "comments": 1,
+      "functions": 2,
+      "max_complexity": 6,
+      "signals": []
+    },
+    "Backend/security/__init__.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 0,
+      "comments": 0,
+      "functions": 0,
+      "max_complexity": 0,
+      "signals": []
+    },
+    "Backend/security/holdout_suite.py": {
+      "maintainability_index": 68.3,
+      "rank": "A",
+      "sloc": 69,
+      "comments": 0,
+      "functions": 2,
+      "max_complexity": 7,
+      "signals": []
+    },
+    "Backend/security/injection_suite.py": {
+      "maintainability_index": 56.0,
+      "rank": "A",
+      "sloc": 110,
+      "comments": 1,
+      "functions": 9,
+      "max_complexity": 14,
+      "signals": [
+        {
+          "line": 53,
+          "function": "classify",
+          "signal": "complexité 14 (seuil 10)"
+        }
+      ]
+    },
+    "Backend/tests/__init__.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 2,
+      "comments": 0,
+      "functions": 0,
+      "max_complexity": 0,
+      "signals": []
+    },
+    "Backend/tests/conftest.py": {
+      "maintainability_index": 75.4,
+      "rank": "A",
+      "sloc": 6,
+      "comments": 0,
+      "functions": 1,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "Backend/tests/test_adapters.py": {
+      "maintainability_index": 37.3,
+      "rank": "A",
+      "sloc": 143,
+      "comments": 3,
+      "functions": 27,
+      "max_complexity": 2,
+      "signals": []
+    },
+    "Backend/tests/test_agent_invalid_input.py": {
+      "maintainability_index": 72.2,
+      "rank": "A",
+      "sloc": 17,
+      "comments": 1,
+      "functions": 2,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "Backend/tests/test_approvals.py": {
+      "maintainability_index": 28.4,
+      "rank": "A",
+      "sloc": 103,
+      "comments": 0,
+      "functions": 16,
+      "max_complexity": 4,
+      "signals": []
+    },
+    "Backend/tests/test_audit.py": {
+      "maintainability_index": 39.6,
+      "rank": "A",
+      "sloc": 147,
+      "comments": 8,
+      "functions": 27,
+      "max_complexity": 3,
+      "signals": []
+    },
+    "Backend/tests/test_audit_injection.py": {
+      "maintainability_index": 61.7,
+      "rank": "A",
+      "sloc": 22,
+      "comments": 0,
+      "functions": 2,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "Backend/tests/test_cors.py": {
+      "maintainability_index": 69.4,
+      "rank": "A",
+      "sloc": 10,
+      "comments": 0,
+      "functions": 3,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "Backend/tests/test_devops.py": {
+      "maintainability_index": 42.8,
+      "rank": "A",
+      "sloc": 86,
+      "comments": 3,
+      "functions": 14,
+      "max_complexity": 4,
+      "signals": []
+    },
+    "Backend/tests/test_health.py": {
+      "maintainability_index": 62.2,
+      "rank": "A",
+      "sloc": 14,
+      "comments": 0,
+      "functions": 2,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "Backend/tests/test_injection_cases.py": {
+      "maintainability_index": 44.3,
+      "rank": "A",
+      "sloc": 38,
+      "comments": 0,
+      "functions": 4,
+      "max_complexity": 7,
+      "signals": []
+    },
+    "Backend/tests/test_llm_backend_choice.py": {
+      "maintainability_index": 46.2,
+      "rank": "A",
+      "sloc": 50,
+      "comments": 0,
+      "functions": 11,
+      "max_complexity": 2,
+      "signals": []
+    },
+    "Backend/tests/test_llm_cache.py": {
+      "maintainability_index": 44.9,
+      "rank": "A",
+      "sloc": 101,
+      "comments": 2,
+      "functions": 17,
+      "max_complexity": 4,
+      "signals": []
+    },
+    "Backend/tests/test_prompt_injection_mapping.py": {
+      "maintainability_index": 56.7,
+      "rank": "A",
+      "sloc": 20,
+      "comments": 0,
+      "functions": 3,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "Backend/tests/test_routes.py": {
+      "maintainability_index": 27.3,
+      "rank": "A",
+      "sloc": 111,
+      "comments": 0,
+      "functions": 19,
+      "max_complexity": 2,
+      "signals": []
+    },
+    "Backend/tests/test_sandbox_docker.py": {
+      "maintainability_index": 49.5,
+      "rank": "A",
+      "sloc": 126,
+      "comments": 5,
+      "functions": 18,
+      "max_complexity": 3,
+      "signals": []
+    },
+    "Backend/tests/test_sandbox_pytest.py": {
+      "maintainability_index": 55.2,
+      "rank": "A",
+      "sloc": 32,
+      "comments": 0,
+      "functions": 5,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "Backend/tests/test_sandbox_unit.py": {
+      "maintainability_index": 45.5,
+      "rank": "A",
+      "sloc": 115,
+      "comments": 7,
+      "functions": 20,
+      "max_complexity": 2,
+      "signals": []
+    },
+    "Backend/tests/test_schemas.py": {
+      "maintainability_index": 55.0,
+      "rank": "A",
+      "sloc": 21,
+      "comments": 0,
+      "functions": 4,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "Backend/tests/test_secret_filter.py": {
+      "maintainability_index": 32.4,
+      "rank": "A",
+      "sloc": 284,
+      "comments": 34,
+      "functions": 55,
+      "max_complexity": 4,
+      "signals": []
+    },
+    "Backend/tests/test_secret_filter_dockerfile.py": {
+      "maintainability_index": 64.9,
+      "rank": "A",
+      "sloc": 37,
+      "comments": 1,
+      "functions": 3,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "Backend/tests/test_secrets_api.py": {
+      "maintainability_index": 43.2,
+      "rank": "A",
+      "sloc": 135,
+      "comments": 9,
+      "functions": 24,
+      "max_complexity": 3,
+      "signals": []
+    },
+    "llm/__init__.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 1,
+      "comments": 0,
+      "functions": 0,
+      "max_complexity": 0,
+      "signals": []
+    },
+    "llm/backends/__init__.py": {
+      "maintainability_index": 62.6,
+      "rank": "A",
+      "sloc": 16,
+      "comments": 0,
+      "functions": 1,
+      "max_complexity": 5,
+      "signals": []
+    },
+    "llm/backends/base.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 10,
+      "comments": 5,
+      "functions": 1,
+      "max_complexity": 1,
+      "signals": []
+    },
+    "llm/backends/qwen_base.py": {
+      "maintainability_index": 58.3,
+      "rank": "A",
+      "sloc": 120,
+      "comments": 18,
+      "functions": 2,
+      "max_complexity": 16,
+      "signals": [
+        {
+          "line": 11,
+          "function": "__init__",
+          "signal": "lignes 83 (seuil 60)"
+        },
+        {
+          "line": 95,
+          "function": "generate",
+          "signal": "complexité 16 (seuil 10)"
+        },
+        {
+          "line": 95,
+          "function": "generate",
+          "signal": "lignes 96 (seuil 60)"
+        }
+      ]
+    },
+    "llm/backends/qwen_lora.py": {
+      "maintainability_index": 51.9,
+      "rank": "A",
+      "sloc": 252,
+      "comments": 64,
+      "functions": 7,
+      "max_complexity": 17,
+      "signals": [
+        {
+          "line": 29,
+          "function": "__init__",
+          "signal": "complexité 13 (seuil 10)"
+        },
+        {
+          "line": 29,
+          "function": "__init__",
+          "signal": "lignes 160 (seuil 60)"
+        },
+        {
+          "line": 322,
+          "function": "generate",
+          "signal": "complexité 17 (seuil 10)"
+        },
+        {
+          "line": 322,
+          "function": "generate",
+          "signal": "lignes 119 (seuil 60)"
+        }
+      ]
+    },
+    "llm/backends/qwen_nf4.py": {
+      "maintainability_index": 59.9,
+      "rank": "A",
+      "sloc": 110,
+      "comments": 14,
+      "functions": 2,
+      "max_complexity": 14,
+      "signals": [
+        {
+          "line": 11,
+          "function": "__init__",
+          "signal": "lignes 63 (seuil 60)"
+        },
+        {
+          "line": 76,
+          "function": "generate",
+          "signal": "complexité 14 (seuil 10)"
+        },
+        {
+          "line": 76,
+          "function": "generate",
+          "signal": "lignes 87 (seuil 60)"
+        }
+      ]
+    },
+    "llm/backends/qwen_run1.py": {
+      "maintainability_index": 65.1,
+      "rank": "A",
+      "sloc": 134,
+      "comments": 29,
+      "functions": 2,
+      "max_complexity": 13,
+      "signals": [
+        {
+          "line": 19,
+          "function": "__init__",
+          "signal": "complexité 13 (seuil 10)"
+        },
+        {
+          "line": 19,
+          "function": "__init__",
+          "signal": "lignes 143 (seuil 60)"
+        }
+      ]
+    },
+    "llm/backends/stub.py": {
+      "maintainability_index": 89.6,
+      "rank": "A",
+      "sloc": 27,
+      "comments": 6,
+      "functions": 1,
+      "max_complexity": 4,
+      "signals": []
+    },
+    "llm/client.py": {
+      "maintainability_index": 90.5,
+      "rank": "A",
+      "sloc": 18,
+      "comments": 2,
+      "functions": 2,
+      "max_complexity": 3,
+      "signals": []
+    },
+    "models/__init__.py": {
+      "maintainability_index": 100.0,
+      "rank": "A",
+      "sloc": 14,
+      "comments": 0,
+      "functions": 0,
+      "max_complexity": 0,
+      "signals": []
+    },
+    "models/factory.py": {
+      "maintainability_index": 58.5,
+      "rank": "A",
+      "sloc": 210,
+      "comments": 50,
+      "functions": 4,
+      "max_complexity": 23,
+      "signals": [
+        {
+          "line": 99,
+          "function": "get_llm_client",
+          "signal": "complexité 23 (seuil 10)"
+        },
+        {
+          "line": 99,
+          "function": "get_llm_client",
+          "signal": "lignes 301 (seuil 60)"
+        },
+        {
+          "line": 99,
+          "function": "get_llm_client",
+          "signal": "imbrication 6 (seuil 4)"
+        }
+      ]
+    },
+    "models/llm_client.py": {
+      "maintainability_index": 67.1,
+      "rank": "A",
+      "sloc": 116,
+      "comments": 22,
+      "functions": 6,
+      "max_complexity": 9,
+      "signals": []
+    }
+  }
+}
